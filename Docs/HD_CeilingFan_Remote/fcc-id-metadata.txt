@@ -1,0 +1,32 @@
+FCC ID	Y7ZDL4112T
+Document ID	2391155
+Document Type	Internal Photos
+Description	Internal photos
+Document Title	14-07-RBF-051-01 德禮 _F申303.875_-2-N.DOC
+Applicant	S.Q.M CO., LTD.
+Equipment Class	Remote Control
+Product Code	DL4112T
+Application ID	P1ecPInrkuPStWtiEQ2biA==
+Application Purpose	Original Equipment
+Application Date	2014-09-16
+Frequency Range	303.941 MHz
+FRN	0020542593
+Test Firm	Taiwan Testing and Certification Center
+Certified By	Jones Lin
+Short-Term Confidentiality	No
+Long-Term Confidentiality	No
+Grant Deferral	No
+Modular Equipment	Does not apply
+Composite Device	No
+Composite Part	No
+Submitted	2014-09-16
+Available	2014-09-16
+Created	2014-09-11
+Modified	2014-09-11
+Pages	2
+File Type	Adobe Acrobat PDF
+File Size	386027
+File SHA-256	198bfc2700a706526ac278487bbba6cbc414d9857355d13429dc8ddf0b5d2023
+PDF Metadata Author	SSLIOU
+PDF Metadata Producer	SSLIOU Acrobat Distiller 11.0 (Windows)
+FCC.gov Sources	FCC.gov 2391155
