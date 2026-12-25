@@ -72,10 +72,10 @@ Turn **Use learned codes** on to use saved captures for all six buttons. Unlearn
 
 1. Confirm the handheld controls the fan. Keep DIP switches 1-4 at **off, off, on, on** as [recorded](Docs/HD_CeilingFan_Remote/remote_settings.md). Learning includes the address. Relearn after any change.
 2. On the bridge device page under Configuration press **Learn Fan low**. Within 15 seconds press Low on the handheld for about half a second near the bridge. The original remote can operate the fan during learning.
-3. Wait for **RF status** to show **Saved**. Test **Fan low** with the remote released. Repeat for medium, high, power, reverse and light. Let the blades stop before testing reverse. Wait at least one second between commands.
+3. Wait for **RF status** to show **Saved**. Test **Fan low** with the remote released. Repeat for Fan medium, Fan high, Fan off, Reverse and Light toggle. Let the blades stop before testing reverse. Wait at least one second between commands.
 4. Leave power connected for at least two minutes after learning to allow deferred flash writes. Reboot and verify replay. Learning again replaces only the selected slot on a successful capture. A timeout preserves its previous contents.
 
-The buttons represent presses. The fan supplies no state feedback. “Replay requested” cannot confirm the fan responded. Avoid automatic retries of toggle commands.
+The bridge ignores additional send requests during a transmission and for 500 ms afterward. The buttons represent presses. The fan supplies no state feedback. “Replay requested” cannot confirm the fan responded. Avoid automatic retries of toggle commands.
 
 ## RF evidence and troubleshooting
 
@@ -94,7 +94,7 @@ The radio uses ASK/OOK. The following settings apply only to learned codes. Duri
 
 The upright antenna exits through the rear-left of the lid, 17 mm from the back edge. The **130 × 86 × 46 mm** body includes the raised lid detail and excludes screw heads and antenna. Allow about **97 mm overall** with the modeled antenna. USB-C exits the rear wall opposite the RF lettering, centered 104 mm from the left edge when viewed from the front. The radio slides out on its own carrier.
 
-For the charcoal and cyan finish shown above, print the lid flat and change filament after 2.4 mm, just before the raised circuit trace, antenna collar and three stripes. At 0.2 mm per layer the accent takes three layers. The front RF lettering is recessed for optional paint fill.
+The preview shows an optional cyan accent. For a single-color charcoal lid, print the entire lid without a swap. To match the preview, print the lid flat and change filament after 2.4 mm, just before the raised circuit trace, antenna collar and three stripes. At 0.2 mm per layer the accent takes three layers. The front RF lettering is recessed for optional paint fill.
 
 **Physical fit is untested.** The orange cable in the open view shows an assumed **8 mm diameter bundle**. The model allows **22.5 mm straight from the radio PCB** (including the connector) and a **49 mm centerline radius** through a quarter turn toward the front. The outside radius is 53 mm. The bend clears the closest base feature by about 1 mm. The wire fan-out after the bend is unmodeled. Check lead length, individual pin connections and strain relief before closing. Use this base and lid together.
 
@@ -107,13 +107,32 @@ For the charcoal and cyan finish shown above, print the lid flat and change fila
 | CC1101 bridge | [STL](enclosure/bridge.stl) | [STEP](enclosure/bridge.step) |
 | LED rack | [STL](enclosure/pixelrack.stl) | [STEP](enclosure/pixelrack.step) |
 | White reflector | [STL](enclosure/reflector.stl) | [STEP](enclosure/reflector.step) |
-| Translucent diffuser | [STL](enclosure/diffuser.stl) | [STEP](enclosure/diffuser.step) |
+| Clear diffuser, textured on both faces (recommended) | [Upright STL](enclosure/diffuser-frosted.stl) | [Texture generator](enclosure/frost_diffuser.py) |
+| Smooth diffuser (alternative) | [STL](enclosure/diffuser.stl) | [STEP](enclosure/diffuser.step) |
 | Opaque LED cover | [STL](enclosure/shade.stl) | [STEP](enclosure/shade.step) |
 | Optional fit strip | [STL](enclosure/fitstrip.stl) | [STEP](enclosure/fitstrip.step) |
 
+### Filaments and surface finishes
+
+| Parts | Bambu filament | Finish |
+|---|---|---|
+| Base and lid | PLA Matte Charcoal | Keep the mating surfaces smooth |
+| Reflector | PLA Basic Jade White | Leave as printed to scatter light. Skip foil and polishing. |
+| Diffuser | PETG Translucent Clear | Texture both broad faces as described below |
+| LED rack and fit strip | PETG Basic Black | Use identical settings to test the pressure fit |
+| LED cover, carrier, clamp and bridge | PETG Basic Black suggested | Opaque cover and smooth mechanical interfaces |
+
+### Printing the clear diffuser
+
+**Choose one diffuser.** The [textured STL](enclosure/diffuser-frosted.stl) stands on its 61 × 1.6 mm edge, 40.3 mm tall. Leave **Fuzzy Skin off** for this file. Both faces already have independent random recesses up to 0.10 mm deep at about 0.30 mm spacing. The outer 3 mm at each end stay smooth for the guides. The 2.0 mm tracks allow 0.2 mm nominal clearance per face.
+
+1. Keep the part upright. Start with 0.16 mm layers, 100% rectilinear infill, a 6 mm brim and ironing off. Check the sliced walls for gaps and confirm the texture survives slicing. Fine details may soften in print.
+2. Remove the brim and check the lower edge for flare. Slide the panel into the guides without forcing it. Test the light through the grille at the default 35% brightness before fitting the lid.
+3. To tune the texture in Bambu Studio instead, use the [smooth STL](enclosure/diffuser.stl). Stand it on the long narrow edge. Apply Contour fuzzy skin only to the middle 55 mm with a modifier, leaving 3 mm smooth at each end. Start at 0.10 mm thickness and 0.30 mm point distance. Check both faces in preview.
+
 ### Concealed WS2811 lighting
 
-Four 5 V bullets face an opaque white reflector. Light passes under its lower edge to a 1.6 mm milky white diffuser behind the front slits. The removable cover hides the bodies from above. The front slots are now light windows. Keep the rearward lid and side vents clear. The cyan glow in the preview is illustrative. The lid graphics are colored filament. See [WS2811 grille](#ws2811-grille) for wiring and controls.
+Four 5 V bullets face an opaque white reflector. Light passes under its lower edge to a 1.6 mm clear PETG diffuser with textured faces behind the front slits. The removable cover hides the bodies from above. The front slots are now light windows. Keep the rearward lid and side vents clear. The cyan glow in the preview is illustrative. The lid graphics are colored filament. See [WS2811 grille](#ws2811-grille) for wiring and controls.
 
 **Print the fit strip first** in the same material and orientation as the rack. Its four openings increase from Ø11.2 to 11.4, 11.6 and 12.0 mm. Identify the largest end with calipers. Push one lens through gently until the groove seats. Pick the opening that retains it without damaging the shell. The 1.2 mm rack defaults to Ø11.4 mm for the reported 10.5–11 mm groove and roughly 12 mm shoulders. The model assumes a compressible shoulder, 29.32 mm overall length, a maximum body diameter of 12.16 mm and an estimated groove position. To change the printable rack, edit PixelHole in the macro and regenerate.
 
@@ -135,12 +154,12 @@ After fitting the boards and radio harness, slide the diffuser against the front
 
 ![Empty tray with seven brass inserts and raised board supports](enclosure/tray.png)
 
-1. Print one of each STL at 100% in millimetres. The carrier prints back down and both retainers print upside down. Start with PETG, 0.2 mm layers and four walls. Check bridging over the USB opening and the short retaining lips in your slicer.
+1. Print one of each required part at 100% in millimetres, including just one diffuser. The carrier prints back down and both retainers print upside down. Use the filament table above. Start with 0.2 mm layers and four walls except for the diffuser. Check bridging over the USB opening and the short retaining lips in your slicer.
 2. Check insert fit on a test piece. Heat-set seven **M2.5 brass inserts** flush, five in the empty base and two in the loose carrier and let them cool. All pilot bores are **Ø3.2 × 12 mm**. Use M2.5 machine screws with heads no wider than 5 mm and no taller than 2 mm. The printed clearance holes are Ø2.9 mm.
 3. Connect the leads with pins facing down. With the RF lettering facing you, lower the ESP32 about 3 mm toward the front from its final position and slide it toward the rear under the lips. Check that the buttons and solder joints are clear. Place the clamp over the rear edge with its feet down and seat its single screw against the post.
 4. Lay the carrier flat with the posts up. Seat the radio on the posts, with the header overhanging the heel and the SMA pointing away from the heel. Place the bridge feet on the mounting holes. Tighten both screws evenly, just snug. Confirm the bridge clears the components.
 5. Leave the antenna off. With the SMA pointing up and the bridge facing the left wall, slide the carrier straight down both tracks until seated. Run the leads to the right and curve them toward the front as shown in orange. Check for pinched wires.
-6. Lower the lid over the SMA. Fit the four lid screws, then gently thread on the antenna. Check the coupling seats fully without pressing on the collar. Remove the antenna before lifting the lid.
+6. Install the lighting parts as described under [Concealed WS2811 lighting](#concealed-ws2811-lighting). Lower the lid over the SMA. Fit the four lid screws, then gently thread on the antenna. Check the coupling seats fully without pressing on the collar. Remove the antenna before lifting the lid.
 
 To calculate screw reach into each insert, subtract **2.4 mm** for the lid, **4.6 mm** for the clamp or **5.46 mm** for the bridge plus PCB from the under-head screw length. Verify engagement against your inserts and avoid bottoming out.
 
@@ -149,3 +168,11 @@ To calculate screw reach into each insert, subtract **2.4 mm** for the lid, **4.
 Open [BrittonBridge.FCStd](enclosure/BrittonBridge.FCStd) and select **Dimensions**. Use **StraightReach**, **BendRadius** and **BundleDiameter** for the cable envelope. The **Upright** group holds the radio assembly. Hide it and **FitReferences** to inspect the base. The tracks and decorative features are sized for this shell. Check clearances again after editing. The lid sits beside the tray. Set its Placement X expression to zero and Z to `Dimensions.Height` to inspect the closed case.
 
 Running [BrittonBridge.FCMacro](enclosure/BrittonBridge.FCMacro) in FreeCAD 1.1 rebuilds the default model and overwrites the nine part pairs and the optional fit strip and saved document beside the macro. Save edits separately first. The macro checks simplified component clearances, the cable bend, sampled carrier insertion positions, solid geometry and exported files. The [older generator](enclosure/model.py) produces the legacy square-corner design only.
+
+After regenerating the smooth parts, run `python enclosure/frost_diffuser.py` from the repository root to rebuild the textured STL. It uses only the Python standard library. The FreeCAD model and STEP retain the smooth nominal envelope. The script checks the dimensions before applying the texture.
+
+## Design history
+
+- **Original bridge ([76dd826](https://github.com/rickeranderson/esp32-hdc-rf-fan-controller/commit/76dd826)).** Built-in DL-4112 codes made the first setup possible without learning each button. Optional learning kept a way to capture a different remote address. The original enclosure used square corners.
+- **Rear connections and concealed lighting ([43f24fe](https://github.com/rickeranderson/esp32-hdc-rf-fan-controller/commit/43f24fe)).** Moving the upright antenna toward the back grouped the connections at the rear and left the front for the illuminated grille. The carrier and cable path accommodate the requested 49 mm bend radius. A separate rack, reflector and opaque cover hide the bullet bodies while letting light reach the slots. The yellow glitch and purple pulse replaced the solid transmit colors to make each command visible without implying the fan acknowledged it.
+- **Clear PETG diffuser.** The initial print notes assumed a milky diffuser and suggested PETG throughout. The selected clear filament prompted texture on both faces to soften bright spots. Recessing the texture preserves the existing guide fit without changing the base. Matte charcoal PLA supplies the exterior finish, Jade White scatters reflected light and black PETG keeps the pressure-fit rack opaque. The optical result and mechanical fit still need a physical test.
