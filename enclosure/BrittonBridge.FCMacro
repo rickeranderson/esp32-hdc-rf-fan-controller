@@ -1,0 +1,327 @@
+"""FreeCAD 1.1 macro. Creates an editable document and exports beside this file."""
+import FreeCAD as App
+import FreeCADGui as Gui
+import Part, MeshPart
+from pathlib import Path
+
+out = Path(__file__).resolve().parent
+doc = App.newDocument("BrittonBridge")
+dim = doc.addObject("App::VarSet", "Dimensions")
+for group, values in [
+    ("Shell", dict(Width=130, Depth=86, Height=43, Wall=2, Floor=2.4, Cover=2.4)),
+    ("Lighting", dict(PixelHole=11.4, PixelLength=29.32, PixelDiameter=12.16)),
+    ("Mounting", dict(PadTop=34, UsbCenter=104, RadioCenter=69, BendRadius=49, BundleDiameter=8, StraightReach=22.5,
+                      UsbOpening=17, SmaOpening=10.6, InsertBoreDia=3.2, InsertBoreDepth=12, ClearanceDia=2.9)),
+    ("Boards", dict(EspLength=51.49, EspWidth=25.75, Pcb=1.49, UsbDepth=7.4,
+                    RadioLength=28.12, RadioWidth=15.2, RadioThickness=0.96,
+                    HolePitch=9.65, HoleOffset=7.73, SmaLength=9, SmaDiameter=6.26,
+                    AntennaLength=50, AntennaDiameter=6.49))]:
+    for key, value in values.items():
+        dim.addProperty("App::PropertyLength", key, group)
+        setattr(dim, key, value)
+
+def setval(obj, key, value):
+    if isinstance(value, str):
+        import re
+        obj.setExpression(key, re.sub(r'\b[A-Z]\w*', lambda m: 'Dimensions.'+m[0], value))
+    elif key.startswith("Placement"):
+        setattr(obj.Placement.Base, key[-1], value)
+    else:
+        setattr(obj, key, value)
+
+# Local ESP X runs from the rear toward the front. Rotate all of its fixtures together.
+rearMode=False
+def primitive(kind, name, x, y, z, **kwargs):
+    obj = doc.addObject("Part::"+kind, name)
+    turn=rearMode or name in ("UsbSlot","EspBoard","UsbPlug","WifiAntenna","Shield","BridgeChip","PinStrip","Solder","SwitchBody","Button")
+    if turn:
+        x,y=y,"Depth-("+(x if isinstance(x,str) else str(x)+" mm")+")"
+    obj.Placement = App.Placement(App.Vector(*[v if type(v)!=str else 0 for v in (x,y,z)]), App.Rotation(App.Vector(0,0,1),-90 if turn else 0))
+    for axis, val in zip("xyz", (x,y,z)):
+        if isinstance(val,str):
+            setval(obj, "Placement.Base."+axis, val)
+    for key, val in kwargs.items():
+        setval(obj, key, val)
+    return obj
+
+def block(name, x,y,z, a,b,c):
+    return primitive("Box",name,x,y,z,Length=a,Width=b,Height=c)
+
+def cylinder(name,x,y,z,r,h):
+    return primitive("Cylinder",name,x,y,z,Radius=r,Height=h)
+
+def rounded(box, radius):
+    doc.recompute()
+    f = doc.addObject("Part::Fillet", "CornerRadius")
+    f.Base = box
+    f.Edges = [(i,radius,radius) for i,e in enumerate(box.Shape.Edges,1)
+               if e.BoundBox.ZLength > 0.1]
+    box.Visibility = False
+    return f
+
+def union(name, objects):
+    u = doc.addObject("Part::MultiFuse", name)
+    u.Shapes = objects
+    u.Refine = True
+    for obj in objects:
+        obj.Visibility = False
+    return u
+
+def cut(name, base, tool):
+    c = doc.addObject("Part::Cut", name)
+    c.Base, c.Tool, c.Refine = base, tool, True
+    base.Visibility = tool.Visibility = False
+    return c
+
+shell = cut("Tray", rounded(block("Outside",0,0,0,"Width","Depth","Height"),5),
+            rounded(block("Inside","Wall","Wall","Floor","Width-2*Wall","Depth-2*Wall","Height"),3))
+lid = rounded(block("CoverPlate",0,0,0,"Width","Depth","Cover"),5)
+bosses, drills, holes = [], [], []
+for x in (5.5,"Width-5.5 mm"):
+    for y in (5.5,"Depth-5.5 mm"):
+        bosses.append(cylinder("Boss",x,y,0,4,"Height"))
+        drills.append(cylinder("InsertBore",x,y,"Height-InsertBoreDepth","InsertBoreDia/2","InsertBoreDepth+1 mm"))
+        holes.append(cylinder("Clearance",x,y,-1,"ClearanceDia/2","Cover+2 mm"))
+
+rear = "Wall+0.25 mm+EspLength"
+rx = "Width-Wall-0.5 mm-HoleOffset"
+ry = ["RadioCenter-HolePitch/2","RadioCenter+HolePitch/2"]
+top = "PadTop+Pcb"
+rt = "PadTop+RadioThickness"
+rearMode=True
+pads = [block("Saddle",x,"UsbCenter-9.5 mm",0,5,19,"PadTop") for x in ("Wall",rear+"-5 mm")]
+for y in ("UsbCenter-EspWidth/2-2.75 mm","UsbCenter+EspWidth/2+0.25 mm"):
+    for x in ("Wall",rear+"-8 mm"):
+        pads.append(block("Guide",x,y,0,8,2.5,"PadTop+1.4 mm"))
+for y in ("UsbCenter-12 mm","UsbCenter+9.5 mm"):
+    pads.append(block("Lip",0,y,top+"+0.25 mm","Wall+1.6 mm",2.5,2))
+cx = "62 mm"
+def post(x,y,r,h):
+    pads.append(cylinder("Mount",x,y,0,r,h))
+    drills.append(cylinder("Pilot",x,y,h+"-InsertBoreDepth","InsertBoreDia/2","InsertBoreDepth+1 mm"))
+post(cx,"UsbCenter",3.8,top+"+0.2 mm")
+cap = [block("Crossbar",rear+"-1.3 mm","UsbCenter-11 mm",top+"+2.2 mm","65.5 mm-("+rear+")",22,2.6),
+       block("Hub",cx+"-3.3 mm","UsbCenter-3.3 mm",top+"+0.2 mm",6.6,6.6,2.1)]
+for y in ("UsbCenter-10.4 mm","UsbCenter+9.4 mm"):
+    cap.append(block("Toe",rear+"-1.3 mm",y,top+"+0.2 mm",3,1,2.1))
+    cap.append(block("EndStop",rear+"+0.25 mm",y,"PadTop-0.5 mm",2,1,4))
+clamp = cut("Clamp",union("ClampBlank",cap),cylinder("ClampHole",cx,"UsbCenter","PadTop","ClearanceDia/2",9))
+rearMode=False
+feet, through = [], []
+for y in ry:
+
+    feet.append(cylinder("Foot",rx,y,rt,2.55,2.6))
+    through.append(cylinder("Bolt",rx,y,"PadTop-1 mm","ClearanceDia/2",8))
+feet.append(block("Strap",rx+"-2.55 mm",ry[0]+"-1 mm",rt+"+2.5 mm",5.1,"HolePitch+2 mm",2))
+bridge = cut("Bridge",union("BridgeBlank",feet),union("BridgeDrills",through))
+# Radio built flat for printing, rotated into the two vertical channels below.
+plate = block("Backplate","Width-Wall-20.5 mm","RadioCenter-9.8 mm","PadTop-12 mm",20.1,20.8,3)
+carrier = cut("Carrier",union("RadioMount",[plate,
+    block("Heel","Width-Wall-20.5 mm","RadioCenter-6 mm","PadTop-10 mm",2.5,12,10)]
+    +[cylinder("Pedestal",rx,y,"PadTop-10 mm",2.85,10) for y in ry]),
+    union("Sockets",[cylinder("RadioPilot",rx,y,"PadTop-InsertBoreDepth","InsertBoreDia/2","InsertBoreDepth+1 mm") for y in ry]))
+for delta in (-11.3,8.5):
+    y="RadioCenter+(%g mm)"%delta
+    pads.append(cut("Channel",block("Rail",18.7,y,0,7.6,3,"Height"),
+        block("Track",20.75,"RadioCenter-10.05 mm","Height-20.4 mm",3.5,21.3,22)))
+slots = [block("UsbSlot",-1,"UsbCenter-UsbOpening/2",top+"-3.365 mm","Wall+2 mm","UsbOpening",10)]
+def tilt(o,axis,angle):
+    o.Placement=App.Placement(o.Placement.Base,App.Rotation(App.Vector(*axis),angle))
+    return o
+# Recessed RF stencil and diagonal cooling slots across the front fascia.
+for i in range(11):
+    slots.append(tilt(block("Gill",24+i*4.6,-1,10,2.4,"Wall+2 mm",14),(0,1,0),24))
+for row,line in enumerate(["11100111","10100100","11100111","11000100","10100100"]):
+    for col,v in enumerate(line):
+        if v=="1":
+            slots.append(block("Glyph",7+col*1.7,-1,17+(4-row)*1.7,1.71,1.8,1.71))
+for z,x,w in [(6,10,91),(34,29,91),(6,104,16),(34,10,16)]:
+    slots.append(block("Score",x,-1,z,w,1.8,1.2))
+for i in range(5):
+    slots.append(tilt(block("SideIntake","Width-Wall-1 mm",48+i*4,9,"Wall+2 mm",2,24),(1,0,0),-24))
+# Slide-in optical parts. The lid captures each independently.
+def panelTracks(label,x0,x1,y,t,z,engage):
+    for x in (x0-1.2,x1-engage):
+        pads.append(cut(label,block("GuideStock",x,y-1.4,0,engage+1.2,t+2.8,"Height"),
+                        block("Rebate",x0-0.2,y-0.2,z,x1-x0+0.4,t+0.4,"Height")))
+panelTracks("ScreenGuide",19,80,2.2,1.6,2.4,2)
+panelTracks("ReflectorGuide",19,80,6.8,1.6,23,2)
+panelTracks("SocketGuide",20.8,76.8,23.84,1.2,23,1.6)
+screen=block("Diffuser",19,2.2,2.4,61,1.6,40.3)
+reflector=block("Reflector",19,6.8,23,61,1.6,19.7)
+def alongY(name,x,y,z,r,h):
+    return tilt(cylinder(name,x,y,z,r,h),(1,0,0),-90)
+centers=(29,42,55,68)
+rack=cut("PixelRack",block("SocketPlate",20.8,23.84,23,56,1.2,18.2),
+         union("SocketTools",[alongY("Socket",x,23,32,"PixelHole/2",4) for x in centers]))
+# Lid traps this upside-down tray against the rack. Slots straddle its guides.
+walls=[block("ShadeRoof",19,10,41.2,59,43,1.6),
+       block("ShadeRear",19,51.4,23,59,1.6,19)]
+for x in (19,76.4):
+    for y,length in ((10,11.9),(26.9,25)):
+        walls.append(block("ShadeSide",x,y,23,1.6,length,19))
+for x in (19.0,75.0):
+    walls.append(block("ShadeKey",x,22,40,3.8,4.8,4))
+shade=cut("Shade",union("Hood",walls[:-2]),union("KeySlots",walls[-2:]))
+shade.ViewObject.ShapeColor=(0.18,0.2,0.24)
+coupon=cut("FitStrip",block("SamplePlate",0,100,0,64,18,1.2),
+           union("SampleHoles",[cylinder("Sample",8+i*16,109,-1,r/2,4)
+                                for i,r in enumerate((11.2,11.4,11.6,12))]))
+coupon.Visibility=False
+for item,col in [(screen,(0.08,0.85,0.95)),(reflector,(0.95,0.95,0.95)),(rack,(0.25,0.3,0.36))]:
+    item.ViewObject.ShapeColor=col
+    item.Visibility=True
+base = cut("Base",union("Supports",[shell]+bosses+pads),union("BaseTools",drills+slots))
+vents = [tilt(block("Vent",41+i*4.8,55,-1,2.35,22,"Cover+2 mm"),(0,0,1),-28) for i in range(13)]
+ax="12 mm-RadioThickness/2"
+holes.append(cylinder("SocketAccess",ax,"RadioCenter",-1,"SmaOpening/2","Cover+3 mm"))
+marks=[cylinder("Collar",ax,"RadioCenter","Cover-0.1 mm",7.5,0.7),
+       block("Trace",11,16,"Cover-0.1 mm",2,48,0.7),
+       block("Trace",11,16,"Cover-0.1 mm",45,2,0.7),
+       tilt(block("Trace",56,16,"Cover-0.1 mm",14,2,0.7),(0,0,1),45),
+       block("Trace",65,25.6,"Cover-0.1 mm",26,2,0.7),
+       cylinder("Node",91,26.6,"Cover-0.1 mm",2.2,0.7)]
+for i in range(3):
+    marks.append(tilt(block("Hazard",101+4*i,16,"Cover-0.1 mm",2.2,8,0.7),(0,0,1),-28))
+lid = cut("Lid",union("Panel",[lid]+marks),union("LidTools",holes+vents))
+refs = doc.addObject("App::DocumentObjectGroup","FitReferences")
+pixels=[]
+for x in centers:
+    # Estimated groove position, 1.47 groove width, 6.59 exposed lens.
+    bullet=union("Bullet",[alongY("Lens",x,12.5,32,4,6.60),
+        alongY("Shoulder",x,19.09,32,5.97,4.62),
+        alongY("Waist",x,23.70,32,5.5,1.48),
+        alongY("PixelBody",x,25.17,32,"PixelDiameter/2","PixelLength-12.67 mm")])
+    pixels.append(bullet)
+    refs.addObject(bullet)
+    bullet.ViewObject.ShapeColor=(0.34,0.44,0.38)
+esp = block("EspBoard","Wall+0.25 mm","UsbCenter-EspWidth/2","PadTop","EspLength","EspWidth","Pcb")
+blank = block("BluePCB","Width-Wall-RadioLength-0.5 mm","RadioCenter-RadioWidth/2","PadTop","RadioLength","RadioWidth","RadioThickness")
+radio = cut("RadioBoard",blank,union("MountHoles",[cylinder("Via",rx,y,"PadTop-1 mm",1.66,4) for y in ry]))
+usb = block("UsbPlug","Wall+0.25 mm","UsbCenter-4.5 mm",top,"UsbDepth",9,3.27)
+def axial(name,x,r,h):
+    part = cylinder(name,x,"RadioCenter","PadTop+RadioThickness/2",r,h)
+    part.Placement = App.Placement(part.Placement.Base,App.Rotation(App.Vector(0,1,0),90))
+    return part
+
+sma = axial("SmaBarrel","Width-Wall-0.5 mm","SmaDiameter/2","SmaLength")
+# Allow 5 mm of threaded engagement inside the antenna nut.
+nut = axial("Coupling","Width-Wall+SmaLength-5.5 mm",4.65,8)
+aerial = axial("Antenna","Width-Wall+SmaLength+2.5 mm","AntennaDiameter/2","AntennaLength-8 mm")
+
+steel, dark, gold = (0.7,0.74,0.77),(0.13,0.16,0.19),(0.92,0.64,0.21)
+details = [(block("WifiAntenna",rear+"-7 mm","UsbCenter-9 mm",top,7,18,1),dark),
+           (block("Flange","Width-Wall-1.97 mm","RadioCenter-3.235 mm","PadTop+RadioThickness/2-3.235 mm",1.47,6.47,6.47),gold),
+           (nut,gold),(aerial,dark),
+           (block("Shield","Wall+25 mm","UsbCenter-8 mm",top,18,16,3),steel),
+           (block("BridgeChip","Wall+12 mm","UsbCenter-2 mm",top,4,4,1),dark),
+           (block("RfChip","Width-Wall-20 mm","RadioCenter-2 mm",rt,4,4,1),dark),
+           (block("Crystal","Width-Wall-21 mm","RadioCenter-6 mm",rt,5,2.5,1),steel),
+           (block("RadioHeader","Width-Wall-RadioLength","RadioCenter-5.08 mm","PadTop-18.22 mm",5.08,10.16,18.22),dark)]
+for offset in (-11.43,11.43):
+    y = "UsbCenter+(%g mm)"%offset
+    details.append((block("PinStrip","Wall+2 mm",y+"-1.27 mm","PadTop-18.22 mm",48,2.54,18.22),dark))
+    for n in range(19):
+        details.append((cylinder("Solder","Wall+(%g mm)"%(3.2+n*2.54),y,top,0.67,0.45),steel))
+    by = "UsbCenter+(%g mm)"%(offset*0.66)
+    details.append((block("SwitchBody","Wall+3 mm",by+"-1.5 mm",top,4,3,1.3),steel))
+    details.append((cylinder("Button","Wall+5 mm",by,top+"+1.3 mm",1,0.7),dark))
+for x in (1.77,4.31):
+    for y in (-3.81,-1.27,1.27,3.81):
+        details.append((cylinder("RadioPin","Width-Wall-RadioLength+(%g mm)"%x,
+                                 "RadioCenter+(%g mm)"%y,rt,0.65,0.5),gold))
+for obj,color in [(clamp,(0.9,0.5,0.16)),(bridge,(0.9,0.5,0.16)),(base,(0.14,0.16,0.21)),(lid,(0.24,0.27,0.32)),
+                  (esp,(0.10,0.54,0.44)),(radio,(0.13,0.40,0.72)),
+                  (usb,(0.76,0.78,0.8)),(sma,gold)]+details:
+    if obj not in (base,lid,clamp,bridge):
+        refs.addObject(obj)
+    obj.ViewObject.ShapeColor=color
+    obj.ViewObject.LineWidth=1.0
+    obj.Visibility=True
+module=doc.addObject("App::Part","Upright")
+module.Placement=App.Placement(App.Vector(),App.Rotation(App.Vector(0,1,0),-90))
+setval(module,"Placement.Base.x","PadTop+12 mm")
+setval(module,"Placement.Base.z","Height-Width+Wall+0.1 mm")
+uprightParts=[]
+for item in [carrier,bridge]+list(refs.Group):
+    if item in (carrier,bridge,radio,sma,nut,aerial) or item.Name.startswith(("RfChip","RadioPin","RadioHeader","Flange","Crystal")):
+        if item in refs.Group:
+            refs.removeObject(item)
+        module.addObject(item)
+        uprightParts.append(item)
+carrier.ViewObject.ShapeColor=(0.12,0.62,0.68)
+carrier.Visibility=True
+doc.recompute()
+# Centerline sweep starts at the end of the rigid header envelope.
+wireZ="Height-RadioLength+2.64 mm"
+lead=tilt(cylinder("StraightLead",30.22,"RadioCenter",wireZ,"BundleDiameter/2","StraightReach-18.22 mm"),(0,1,0),90)
+bend=tilt(primitive("Torus","HarnessBend","12 mm+StraightReach","RadioCenter-BendRadius",wireZ,
+                    Radius1="BendRadius",Radius2="BundleDiameter/2",Angle3=90),(0,0,1),0)
+for wire in (lead,bend):
+    wire.ViewObject.ShapeColor=(0.95,0.36,0.05)
+    refs.addObject(wire)
+doc.recompute()
+def world(o):
+    s=o.Shape.copy()
+    if o in uprightParts:
+        s.Placement=module.Placement.multiply(s.Placement)
+    return s
+for obj in (base,lid,clamp,bridge,carrier):
+    assert obj.Shape.isValid() and len(obj.Shape.Solids)==1, obj.Name
+    print(obj.Name, obj.Shape.BoundBox, obj.Shape.Volume)
+assert not [o.Name for o in doc.Objects if "Invalid" in o.State]
+assembled = lid.Shape.copy()
+assembled.translate(App.Vector(0,0,dim.Height.Value))
+import Mesh
+parts = [base,clamp,bridge,carrier,screen,reflector,rack,shade]
+checks=parts+refs.Group+[o for o in uprightParts if o not in parts]
+for i,obj in enumerate(checks):
+    a=world(obj)
+    assert assembled.common(a).Volume < 1e-5,obj.Name
+    if obj in parts:
+        for other in checks[i+1:]:
+            b=world(other)
+            if a.BoundBox.intersect(b.BoundBox):
+                assert a.common(b).Volume < 1e-5,(obj.Name,other.Name)
+# Check the removable assembly including low-profile bridge screw heads.
+moving = [world(o) for o in uprightParts if o not in (aerial,nut)]
+for sign in (-1,1):
+    moving.append(Part.makeCylinder(2.5,2,App.Vector(4.54,dim.RadioCenter.Value+sign*dim.HolePitch.Value/2,dim.Height.Value-0.4-dim.HoleOffset.Value),App.Vector(1,0,0)))
+for dz in (0,5,10,15,20,25,30):
+    trial=Part.makeCompound(moving)
+    trial.translate(App.Vector(0,0,dz))
+    assert trial.common(base.Shape).Volume<1e-5,dz
+for wire in (lead,bend):
+    for other in checks:
+        if other not in (lead,bend):
+            assert wire.Shape.common(world(other)).Volume<1e-5,other.Name
+print("Cable",bend.Shape.BoundBox)
+plug = Part.makeBox(16,8,9,App.Vector(dim.UsbCenter.Value-8,dim.Depth.Value-dim.Wall.Value-0.25,dim.PadTop.Value+dim.Pcb.Value+1.635-4.5))
+assert plug.common(base.Shape).Volume < 1e-5
+for pixel in pixels:
+    for other in checks:
+        if other!=pixel:
+            assert pixel.Shape.common(world(other)).Volume<1e-5,(pixel.Name,other.Name)
+    print(pixel.Name, min(pixel.Shape.distToShape(w.Shape)[0] for w in (lead,bend)))
+for obj in parts+[lid,coupon]:
+    shape=obj.Shape.copy()
+    if obj in (clamp,bridge,shade):
+        shape.rotate(App.Vector(),App.Vector(1,0,0),180)
+    if obj in (screen,reflector,rack):
+        shape.rotate(App.Vector(),App.Vector(1,0,0),90)
+    if obj in (clamp,bridge,carrier,screen,reflector,rack,coupon,shade):
+        b=shape.BoundBox
+        shape.translate(App.Vector(-b.XMin,-b.YMin,-b.ZMin))
+    stem=out/obj.Name.lower()
+    mesh=MeshPart.meshFromShape(Shape=shape,LinearDeflection=0.03,AngularDeflection=0.15,Relative=False)
+    mesh.write(str(stem)+".stl")
+    shape.exportStep(str(stem)+".step")
+    m=Mesh.Mesh(str(stem)+".stl")
+    assert m.isSolid() and m.countComponents()==1,obj.Name
+    step=Part.read(str(stem)+".step")
+    assert step.isValid() and len(step.Solids)==1,obj.Name
+lid.setExpression("Placement.Base.x","Dimensions.Width+10 mm")
+doc.recompute()
+Gui.activeDocument().activeView().viewAxonometric()
+Gui.activeDocument().activeView().fitAll()
+doc.saveAs(str(out/"BrittonBridge.FCStd"))

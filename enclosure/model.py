@@ -36,8 +36,8 @@ lid = box(0,0,0,W,D,2.4)
 for x in (6, W-6):
     for y in (6, D-6):
         base += post(x,y,0,8,H)
-        base -= post(x,y,H-12,2.5,13)
-        lid -= post(x,y,-1,3.5,5)
+        base -= post(x,y,H-12,3.2,13)
+        lid -= post(x,y,-1,2.9,5)
 
 # USB faces left, SMA right. Keep both header rows clear.
 base -= box(-1,usb_y-10,16,wall+2,20,H)
@@ -47,5 +47,5 @@ for x in (10, 31):
 base += box(W-wall-19,sma_y-5,0,13,10,support)
 for y in range(16, 53, 5):
     lid -= box(25,y,-1,22,2,5)
-export(base, 'base')
-export(lid, 'lid')
+export(base, 'legacy-base')
+export(lid, 'legacy-lid')

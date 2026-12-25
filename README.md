@@ -15,6 +15,21 @@ Disconnect USB before wiring. Use short leads, 3.3 V logic and common ground. Us
 
 Fit the antenna before transmitting. Power via the ESP32 USB port. GDO2 receives pulses. GDO0 shares the transmitter pin with the ESPHome CC1101 driver so it can release the line in receive mode.
 
+## WS2811 grille
+
+The four 5 V bullets use **GPIO16** on this ESP-WROOM-32. With power disconnected, connect GPIO16 through a 5 V 74AHCT125 buffer and a 330 Ω series resistor near the first DIN. Tie the active-low enable for that channel to ground. Chain DOUT to DIN. Check the input end and wire markings on your string. Use a regulated 5 V supply rated for the pixels at full white, with a common ground to the USB-powered ESP32. Keep the pixel supply positive separate from the USB supply. See [Adafruit’s pixel wiring recommendations](https://learn.adafruit.com/adafruit-neopixel-uberguide/best-practices). The enclosure model omits the buffer, supply and pixel leads.
+
+In Home Assistant, **Grille** starts at 35% brightness in **Bridge status** on each boot. Select None for a solid color, Rainbow or Scan for animation, or switch the light off. Select Bridge status again to resume automatic colors. Check red, green and blue individually in solid mode. Change `rgb_order: RGB` in fan.yaml if the channels differ.
+
+| Display | Meaning |
+|---|---|
+| Pulsing blue | Waiting for Wi-Fi during the first 30 seconds |
+| Cyan | Online or within the initial 15-second API connection grace period |
+| Red | Wi-Fi unavailable after startup or no API state subscriber after the grace period |
+| Amber | Listening for an RF code |
+| Random yellow glitch | Starts 80 ms before transmission, holds during the RF burst and flickers for another 60 ms afterward |
+| Quick fade into one purple pulse | A 60 ms transition and 360 ms pulse return the grille to its current status. This indicates local transmission only. The fan provides no acknowledgement. |
+
 ## Install
 
 Use ESPHome 2026.12.2 as the reference version. From this directory in PowerShell, with Python installed, skip the first two lines if the local environment is already set up.
@@ -75,8 +90,62 @@ The radio uses ASK/OOK. The following settings apply only to learned codes. Duri
 
 ## Printable enclosure
 
-Print [base](enclosure/base.stl) and [lid](enclosure/lid.stl) in their supplied orientations at 100% in mm. Suggested start is PETG, 0.2 mm layers, three walls and no supports. Closed body is 72 x 66 x 38.4 mm excluding screw heads and external connectors. Use four M3 x 10 mm plastic thread-forming screws in the 2.5 mm pilots. Test one pilot for fit and tighten by hand.
+![Assembled enclosure with vented cover and external antenna](enclosure/preview.png)
 
-With USB on the left and SMA on the right, place both boards component-side up, pins down. Fit low-profile leads first. Use thin insulating foam tape on the two central pads for the ESP32 and the single pad for the radio. Keep the ESP32 antenna end clear of wiring. Align the connectors with the slots and hold the radio when tightening the antenna. Dry-fit before bonding.
+The upright antenna exits through the rear-left of the lid, 17 mm from the back edge. The **130 × 86 × 46 mm** body includes the raised lid detail and excludes screw heads and antenna. Allow about **97 mm overall** with the modeled antenna. USB-C exits the rear wall opposite the RF lettering, centered 104 mm from the left edge when viewed from the front. The radio slides out on its own carrier.
 
-The [ESP32 drawing](Docs/esp32-esp-32d-cp2012-esp32-devkitc-32_04.png) gives 51.5 x 26 mm. The [radio drawing](Docs/cc1101-433mhz_04.png) lists 28 mm length but the width label conflicts with the image proportions. Verify the actual PCB, underside components and cable bends. The supports leave 18.6 mm underneath and 15 mm above their tops including tape and PCB. Adjust support height or slots in [model.py](enclosure/model.py) if needed. Regenerate with Python after installing manifold3d==4.0.0 and numpy using `python enclosure/model.py`. The generator checks for one connected solid per part and two triangles per edge. Physical fit remains untested.
+For the charcoal and cyan finish shown above, print the lid flat and change filament after 2.4 mm, just before the raised circuit trace, antenna collar and three stripes. At 0.2 mm per layer the accent takes three layers. The front RF lettering is recessed for optional paint fill.
+
+**Physical fit is untested.** The orange cable in the open view shows an assumed **8 mm diameter bundle**. The model allows **22.5 mm straight from the radio PCB** (including the connector) and a **49 mm centerline radius** through a quarter turn toward the front. The outside radius is 53 mm. The bend clears the closest base feature by about 1 mm. The wire fan-out after the bend is unmodeled. Check lead length, individual pin connections and strain relief before closing. Use this base and lid together.
+
+| Part | Print | Edit |
+|---|---|---|
+| Base | [STL](enclosure/base.stl) | [STEP](enclosure/base.step) |
+| Vented lid | [STL](enclosure/lid.stl) | [STEP](enclosure/lid.step) |
+| ESP32 rear clamp | [STL](enclosure/clamp.stl) | [STEP](enclosure/clamp.step) |
+| Upright carrier | [STL](enclosure/carrier.stl) | [STEP](enclosure/carrier.step) |
+| CC1101 bridge | [STL](enclosure/bridge.stl) | [STEP](enclosure/bridge.step) |
+| LED rack | [STL](enclosure/pixelrack.stl) | [STEP](enclosure/pixelrack.step) |
+| White reflector | [STL](enclosure/reflector.stl) | [STEP](enclosure/reflector.step) |
+| Translucent diffuser | [STL](enclosure/diffuser.stl) | [STEP](enclosure/diffuser.step) |
+| Opaque LED cover | [STL](enclosure/shade.stl) | [STEP](enclosure/shade.step) |
+| Optional fit strip | [STL](enclosure/fitstrip.stl) | [STEP](enclosure/fitstrip.step) |
+
+### Concealed WS2811 lighting
+
+Four 5 V bullets face an opaque white reflector. Light passes under its lower edge to a 1.6 mm milky white diffuser behind the front slits. The removable cover hides the bodies from above. The front slots are now light windows. Keep the rearward lid and side vents clear. The cyan glow in the preview is illustrative. The lid graphics are colored filament. See [WS2811 grille](#ws2811-grille) for wiring and controls.
+
+**Print the fit strip first** in the same material and orientation as the rack. Its four openings increase from Ø11.2 to 11.4, 11.6 and 12.0 mm. Identify the largest end with calipers. Push one lens through gently until the groove seats. Pick the opening that retains it without damaging the shell. The 1.2 mm rack defaults to Ø11.4 mm for the reported 10.5–11 mm groove and roughly 12 mm shoulders. The model assumes a compressible shoulder, 29.32 mm overall length, a maximum body diameter of 12.16 mm and an estimated groove position. To change the printable rack, edit PixelHole in the macro and regenerate.
+
+After fitting the boards and radio harness, slide the diffuser against the front wall and the opaque white reflector into the next pair of guides. Fit the four bullets to the loose rack on 13 mm centers. Lower the rack into the third pair of guides with lenses forward and the shorter margin below the holes. Route the leads downward behind the bullets, clear of the radio cable. Drop the opaque cover over the rack with the open end facing the reflector and its two notches over the guides. Check the wires clear the cover before closing. The open view omits the cover and LED wires. Check the actual lead bends and light distribution on the bench.
+
+### Board fit
+
+![Open case with the ESP32 in green, CC1101 in blue and removable retainers in orange](enclosure/layout.png)
+
+| Feature | Dimensions in mm | Fit |
+|---|---|---|
+| ESP32 PCB | 51.49 × 25.75 × 1.49 | Two front lips, side guides and one removable rear clamp |
+| USB-C socket | 9 wide × 7.40 deep × 3.27 above PCB | Flush with PCB edge, 2.25 behind outside wall. The 17 × 10 opening clears a centered 16 × 9 cable housing in CAD. |
+| CC1101 PCB | 28.12 × 15.20 × 0.96 | Removable carrier with two posts and a heel near the header |
+| Radio holes | About Ø3.32 | Estimated 9.65 center spacing, 7.73 from the antenna end |
+| SMA | Ø6.26 barrel, Ø10.6 lid opening | Assumes the axis lies midway through the PCB thickness. Check coupling clearance before tightening. |
+
+### Print and assemble
+
+![Empty tray with seven brass inserts and raised board supports](enclosure/tray.png)
+
+1. Print one of each STL at 100% in millimetres. The carrier prints back down and both retainers print upside down. Start with PETG, 0.2 mm layers and four walls. Check bridging over the USB opening and the short retaining lips in your slicer.
+2. Check insert fit on a test piece. Heat-set seven **M2.5 brass inserts** flush, five in the empty base and two in the loose carrier and let them cool. All pilot bores are **Ø3.2 × 12 mm**. Use M2.5 machine screws with heads no wider than 5 mm and no taller than 2 mm. The printed clearance holes are Ø2.9 mm.
+3. Connect the leads with pins facing down. With the RF lettering facing you, lower the ESP32 about 3 mm toward the front from its final position and slide it toward the rear under the lips. Check that the buttons and solder joints are clear. Place the clamp over the rear edge with its feet down and seat its single screw against the post.
+4. Lay the carrier flat with the posts up. Seat the radio on the posts, with the header overhanging the heel and the SMA pointing away from the heel. Place the bridge feet on the mounting holes. Tighten both screws evenly, just snug. Confirm the bridge clears the components.
+5. Leave the antenna off. With the SMA pointing up and the bridge facing the left wall, slide the carrier straight down both tracks until seated. Run the leads to the right and curve them toward the front as shown in orange. Check for pinched wires.
+6. Lower the lid over the SMA. Fit the four lid screws, then gently thread on the antenna. Check the coupling seats fully without pressing on the collar. Remove the antenna before lifting the lid.
+
+To calculate screw reach into each insert, subtract **2.4 mm** for the lid, **4.6 mm** for the clamp or **5.46 mm** for the bridge plus PCB from the under-head screw length. Verify engagement against your inserts and avoid bottoming out.
+
+### Edit in FreeCAD
+
+Open [BrittonBridge.FCStd](enclosure/BrittonBridge.FCStd) and select **Dimensions**. Use **StraightReach**, **BendRadius** and **BundleDiameter** for the cable envelope. The **Upright** group holds the radio assembly. Hide it and **FitReferences** to inspect the base. The tracks and decorative features are sized for this shell. Check clearances again after editing. The lid sits beside the tray. Set its Placement X expression to zero and Z to `Dimensions.Height` to inspect the closed case.
+
+Running [BrittonBridge.FCMacro](enclosure/BrittonBridge.FCMacro) in FreeCAD 1.1 rebuilds the default model and overwrites the nine part pairs and the optional fit strip and saved document beside the macro. Save edits separately first. The macro checks simplified component clearances, the cable bend, sampled carrier insertion positions, solid geometry and exported files. The [older generator](enclosure/model.py) produces the legacy square-corner design only.

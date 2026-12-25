@@ -6,6 +6,10 @@ esphome:
     priority: -100
     then:
       - cc1101.begin_rx: radio
+      - light.turn_on:
+          id: grille
+          brightness: 35%
+          effect: Bridge status
 
 esp32:
   board: esp32dev
@@ -48,8 +52,74 @@ remote_transmitter:
     - cc1101.begin_tx: radio
   on_complete:
     - cc1101.begin_rx: radio
+    - lambda: |-
+        id(tx_active) = false;
+        id(tx_end) = millis();
+        id(tx_flash) = true;
+
+light:
+  - platform: esp32_rmt_led_strip
+    id: grille
+    name: Grille
+    pin: GPIO16
+    chipset: WS2811
+    rgb_order: RGB
+    num_leds: 4
+    restore_mode: ALWAYS_OFF
+    default_transition_length: 0s
+    effects:
+      - addressable_lambda:
+          name: Bridge status
+          update_interval: 20ms
+          lambda: |-
+            const uint32_t now = millis();
+            const uint32_t elapsed = now - id(tx_end);
+            if (id(tx_flash) && elapsed >= 480) id(tx_flash) = false;
+            const bool wifi_ok = wifi::global_wifi_component->is_connected();
+            static bool joined = false;
+            static uint32_t joined_at = 0;
+            if (wifi_ok && !joined) joined_at = now;
+            joined = wifi_ok;
+            Color color(0, 220, 255);
+            if (id(slot) >= 0) color = Color(255, 105, 0);
+            else if (!wifi_ok && now < 30000)
+              color = Color(0, 0, 145 + int(105 * sinf(now * 0.004f)));
+            else if (!wifi_ok || (!api::global_api_server->is_connected_with_state_subscription() && now - joined_at > 15000))
+              color = Color(255, 0, 0);
+            // Hold the last glitch frame during blocking RF output.
+            static int bright = 0;
+            if (id(tx_active) || (id(tx_flash) && elapsed < 60))
+              bright = esphome::random_uint32() % it.size();
+            if (id(tx_active) || (id(tx_flash) && elapsed < 120)) {
+              const float t = id(tx_active) || elapsed < 60 ? 0.f : (elapsed - 60) / 60.f;
+              for (int i = 0; i < it.size(); ++i) {
+                const float yellow = (i == bright ? 255 : 25) * (1.f - t);
+                it[i] = Color(yellow + 60 * t, yellow, 90 * t);
+              }
+              return;
+            }
+            if (id(tx_flash)) {
+              const float phase = (elapsed - 120) / 360.f;
+              const float pulse = sinf(phase * 3.14159265f);
+              const float fade = phase > 0.75f ? (phase - 0.75f) * 4.f : 0.f;
+              color = Color((60 + 110 * pulse) * (1 - fade) + color.r * fade,
+                            color.g * fade, (90 + 165 * pulse) * (1 - fade) + color.b * fade);
+            }
+            it.all() = color;
+      - addressable_rainbow:
+      - addressable_scan:
+          move_interval: 160ms
 
 globals:
+  - id: tx_active
+    type: bool
+    initial_value: 'false'
+  - id: tx_flash
+    type: bool
+    initial_value: 'false'
+  - id: tx_end
+    type: uint32_t
+    initial_value: '0'
   - id: frames
     type: std::array<uint16_t, 150>
     restore_value: true
@@ -92,6 +162,8 @@ script:
     parameters:
       index: int
     then:
+      - wait_until:
+          lambda: return !id(tx_active);
       - lambda: |-
           id(candidate).fill(0);
           id(slot) = index;
@@ -113,6 +185,9 @@ script:
           condition:
             lambda: return id(slot) < 0 && (!id(use_learned).state || id(frames)[25 * index] != 0);
           then:
+            # Let the pixels refresh before the blocking RF burst.
+            - lambda: id(tx_active) = true;
+            - delay: 80ms
             - remote_transmitter.transmit_raw:
                 code: !lambda |-
                   if (id(use_learned).state) return fanrf::burst(id(frames), index);
