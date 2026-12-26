@@ -121,7 +121,7 @@ card(36, 855, 516, 350, "01    Stereo outputs   /   48 kHz", AUDIO)
 label(55, 944, "Left amp     SD_MODE → 5 V", AUDIO, 20, True)
 label(55, 980, "Right amp     SD_MODE at divider junction", AUDIO, 19, True)
 rule(99, 1027, 474, AUDIO, 3)
-for x, text in [(134, "39 kΩ"), (338, "10 kΩ")]:
+for x, text in [(134, "33 kΩ"), (338, "10 kΩ")]:
     rect(x, 1011, 99, 32, WHITE, 0, AUDIO)
     label(x+50, 1033, text, AUDIO, 17, True, "middle")
 svg.append(f'<circle cx="286" cy="1027" r="6" fill="{AUDIO}"/>')

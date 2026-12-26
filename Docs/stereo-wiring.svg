@@ -171,7 +171,7 @@
 <text x="55" y="980" fill="#344fa8" font-size="19" font-family="Arial, Liberation Sans, sans-serif" text-anchor="start" font-weight="700">Right amp     SD_MODE at divider junction</text>
 <path d="M99 1027H474" stroke="#344fa8" stroke-width="3"/>
 <rect x="134" y="1011" width="99" height="32" rx="0" fill="#ffffff" stroke="#344fa8" stroke-width="2"/>
-<text x="184" y="1033" fill="#344fa8" font-size="17" font-family="Arial, Liberation Sans, sans-serif" text-anchor="middle" font-weight="700">39 kΩ</text>
+<text x="184" y="1033" fill="#344fa8" font-size="17" font-family="Arial, Liberation Sans, sans-serif" text-anchor="middle" font-weight="700">33 kΩ</text>
 <rect x="338" y="1011" width="99" height="32" rx="0" fill="#ffffff" stroke="#344fa8" stroke-width="2"/>
 <text x="388" y="1033" fill="#344fa8" font-size="17" font-family="Arial, Liberation Sans, sans-serif" text-anchor="middle" font-weight="700">10 kΩ</text>
 <circle cx="286" cy="1027" r="6" fill="#344fa8"/>
