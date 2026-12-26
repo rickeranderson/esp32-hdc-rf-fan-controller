@@ -1,3 +1,6 @@
+substitutions:
+  voice_overlay: ""
+
 esphome:
   name: ceiling-fan-bridge
   friendly_name: Ceiling fan bridge
@@ -25,7 +28,7 @@ api:
     key: !secret fan_api_key
 ota:
   - platform: esphome
-    password: !secret fan_ota_password
+    encryption:  # Inherit the API key for both the bridge and stereo target.
 
 spi:
   clk_pin: GPIO18
@@ -63,7 +66,7 @@ light:
     name: Grille
     pin: GPIO16
     chipset: WS2811
-    rgb_order: RGB
+    channel_colors: RGB
     num_leds: 4
     restore_mode: ALWAYS_OFF
     default_transition_length: 0s
@@ -86,6 +89,7 @@ light:
               color = Color(0, 0, 145 + int(105 * sinf(now * 0.004f)));
             else if (!wifi_ok || (!api::global_api_server->is_connected_with_state_subscription() && now - joined_at > 15000))
               color = Color(255, 0, 0);
+            ${voice_overlay}
             // Hold the last glitch frame during blocking RF output.
             static int bright = 0;
             if (id(tx_active) || (id(tx_flash) && elapsed < 60))
@@ -185,7 +189,7 @@ script:
           condition:
             lambda: return id(slot) < 0 && (!id(use_learned).state || id(frames)[25 * index] != 0);
           then:
-            # Let the pixels refresh before the blocking RF burst.
+            # Let the pixels refresh before the RF burst.
             - lambda: id(tx_active) = true;
             - delay: 80ms
             - remote_transmitter.transmit_raw:
@@ -195,6 +199,8 @@ script:
             - text_sensor.template.publish:
                 id: feedback
                 state: "Replay requested"
+            - wait_until:
+                lambda: return !id(tx_active);
             - delay: 500ms
           else:
             - text_sensor.template.publish:

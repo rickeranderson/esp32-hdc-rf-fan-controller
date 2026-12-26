@@ -1,0 +1,6 @@
+packages:
+  hardware: !include s3-board.yaml
+esphome:
+  name: britton-array
+logger:
+array_dsp:

@@ -1,0 +1,679 @@
+"""Britton stereo satellite. Run in FreeCAD 1.1. Dimensions in mm.
+Origin at front left of the tray, +Y rear, +Z up. Edit the constants here
+and regenerate. The FCStd contains independent solids in installed positions.
+"""
+import math
+import tempfile
+import zipfile
+from pathlib import Path
+import FreeCAD as App
+import Part
+import Mesh
+import MeshPart
+
+out = Path(__file__).resolve().parent
+W, D, H, T = 244, 148, 60, 3.2
+C, floor, wall = W/2, 3, 2.6
+# Measured parts. Inferred dimensions are called out in the fit notes.
+sp_w, sp_l, sp_h = 44.63, 99.57, 21.07
+hole, margin = 5.64, 1.49
+sp_pitch = (sp_w-hole-2*margin, sp_l-hole-2*margin)
+ear_depth, ear_t, driver_pitch = 10.01, 1.93, 36+7.49
+s3_w, s3_l, s3_t, antenna = 28.09, 56.90, 1.60, 6.27
+usb_l, usb_h, overhang = 7.44, 3.27, .40
+left, right, gap = 3.46, 3.73, 2.93
+usb_w = (s3_w-left-right-gap)/2
+amp_w, amp_l, amp_t, amp_pitch = 17.87, 18.87, 1.59, 12.62
+mic_d, mic_t, mic_pitch = 13.95, .98, 45
+rf_w, rf_l, rf_t, rf_pitch, rf_offset = 15.20, 28.12, .96, 6.32+(3.31+3.33)/2, 6.07+(3.31+3.33)/4
+pixel_l, pixel_d, socket = 29.32, 12.56, 11.65
+groove_start, groove_w, neck, lip = 12.5, 1.62, 11.25, 12.64
+button_d, jack_d = 7.0, 8.0
+foam, mic_seal, ear_pad = 1.6, 1.7, 1.035
+bore, depth = 3.18, 7.2
+service = []
+V = App.Vector
+X, Y, Z = V(1,0,0), V(0,1,0), V(0,0,1)
+signs = (-1, 1)
+ink, slate, dark, rubber = "303541", "505c70", "131923", "d68350"
+ice, gold, metal = "3fdce5", "e4ae54", "bdc8d0"
+base, lid, light, rf, elec, sound, controls, aerial = (
+    "Tray", "Deck", "Lighting", "Radio", "Electronics", "Acoustics", "Controls", "Antenna")
+parts, prints, zones = [], {}, []
+def box(x,y,z,w,d,h,r=0,axis="Z"):
+    a = Part.makeBox(w,d,h,V(x,y,z))
+    if not r:
+        return a
+    return a.makeFillet(r,[e for e in a.Edges if getattr(e.BoundBox,axis+"Length") > .001])
+def cyl(x,y,z,r,h,axis=Z):
+    return Part.makeCylinder(r,h,V(x,y,z),axis)
+def ring(x,y,z,outer,inner,h):
+    return cyl(x,y,z,outer,h).cut(cyl(x,y,z-1,inner,h+2))
+def turn(a,x,y,angle,axis=Z,z=0):
+    a.rotate(V(x,y,z),axis,angle)
+    return a
+def join(a,*more):
+    return a.fuse(list(more)).removeSplitter()
+def cut(a,tools):
+    return a.cut(tools).removeSplitter()
+def add(group,name,a,color,export=None,rotation=None):
+    assert a.isValid() and a.Volume > .001, name
+    parts.append((group,name,a,color))
+    if export:
+        assert len(a.Solids)==1, name
+        prints.setdefault(export,(a,rotation))
+    return a
+def keep(name,a):
+    zones.append((name,a))
+def pilot(x,y,z):
+    return cyl(x,y,z-depth,bore/2,depth+1)
+def nut(x,y,z,flats,h,hole):
+    r=flats/math.sqrt(3)
+    pts=[V(x+r*math.cos(i*math.pi/3),y+r*math.sin(i*math.pi/3),z) for i in range(6)]
+    return Part.Face(Part.makePolygon(pts+[pts[0]])).extrude(V(0,0,h)).cut(cyl(x,y,z-1,hole/2,h+2))
+
+# z is the outer face of the stack, seat is the brass insert mouth.
+# Model the insert at the final bore diameter, with a smooth thread envelope.
+mounts=[]
+def screw(group,x,y,z,seat,up=False,washer=True,limit=depth,side=False,bolt=8):
+    direction=1 if up else -1
+    bearing=z-direction*(.4 if washer else 0)
+    reach=bolt-(seat-bearing)*direction
+    assert 3.4 <= reach <= limit-.39,(x,y,z,reach)
+    length=4 if reach>=4 else 3
+    mounts.append((group,washer,length,bolt,round(reach,3)))
+    def place(shape):
+        return turn(shape,0,0,90,Y) if side else shape
+    if washer:
+        add("DeckBolts" if group==lid else group,"M2.5 washer",place(ring(x,y,min(z,bearing),3,1.35,.4)),metal)
+    head=cyl(x,y,min(bearing,bearing-direction*1.58),2.3,1.58)
+    shaft=cyl(x,y,min(bearing,bearing+direction*bolt),1.25,bolt)
+    add("DeckBolts" if group==lid else group,"M2.5 x %d mm screw"%bolt,place(join(shaft,head)),dark)
+    add(base if group==lid else group,"M2.5 insert",place(ring(x,y,min(seat,seat+direction*length),bore/2,1.25,length)),gold)
+
+tray = box(0,0,0,W,D,H,13).cut(box(wall,wall,floor,W-2*wall,D-2*wall,H,13-wall))
+deck = box(0,0,H,W,D,T,13)
+pads, drains, bosses, openings = [], [], [], []
+# Optional cast feet. Leave 2 mm of floor over each pocket.
+for x in (22,W-22):
+    for y in (12,D-12):
+        drains.append(cyl(x,y,-1,6.7,2))
+        add(base,"Silicone foot",cyl(x,y,-2,6.5,3),rubber)
+for x,y in [(x,y) for x in (9,W-9) for y in (9,D-9)]+[(42,9),(W-42,9),(68,D-9),(W-48,D-9)]:
+    # Corner bosses also join the inside fillet via short gussets.
+    pads.append(cyl(x,y,0,4.3,H))
+    if x in (9,W-9):
+        pads.append(box(1.9 if x==9 else W-10,y-1.5,0,8.1,3,H))
+    else:
+        pads.append(box(x-1.5,2 if y==9 else D-10,0,3,8,H))
+    drains.append(pilot(x,y,H))
+    openings.extend([cyl(x,y,H-1,1.5,T+2),cyl(x,y,H+1,3.25,3)])
+    screw(lid,x,y,H+1,H)
+for sign in signs:
+    for i in range(12):
+        x=C+sign*(5.7+5.4*i)
+        drains.append(turn(box(x-1.55,-1,9,3.1,5,13,1.4,"Y"),x,0,-sign*24,Y,15.5))
+    for i in range(12):
+        drains.append(box(-1 if sign<0 else W-4,37+6.5*i,10,5,3.2,18,1.5,"X"))
+    for i in range(8):
+        drains.append(box(C+sign*(67+5*i)-1.4,D-4,7,2.8,5,14,1.3,"Y"))
+# Captured optical stack. The three panels load from above.
+def tracks(width,y,t,z,top):
+    for sign in signs:
+        x=C+sign*width/2
+        stock=box(x-2.5 if sign<0 else x-2.8,y-1.65,0,5.3,t+3.3,top)
+        slot=box(C-width/2-.25,y-.2,z,width+.5,t+.4,H)
+        pads.append(stock.cut(slot))
+tracks(144,3.2,1.6,floor,42)
+tracks(134,9,1.6,22,42)
+tracks(118,25,1.2,23,41)
+add(light,"Diffuser",box(C-72,3.2,floor,144,1.6,42-floor),ice,"Diffuser")
+add(light,"Bounce plate",box(C-67,9,22,134,1.6,20),"fcf8e8","Reflector",(X,90))
+rack=box(C-59,25,23,118,1.2,18)
+for i in range(8):
+    x=C+13*(i-3.5)
+    rack=rack.cut(cyl(x,24,32,socket/2,4,Y))
+    y=25.6-groove_start-groove_w/2
+    back=groove_start+groove_w
+    bullet=join(cyl(x,y,32,4,6.59,Y),cyl(x,y+6.59,32,5.97,groove_start-6.59,Y),
+                cyl(x,y+groove_start-.65,32,lip/2,.65,Y),
+                cyl(x,y+groove_start,32,neck/2,groove_w,Y),
+                cyl(x,y+back,32,pixel_d/2,pixel_l-back,Y))
+    add(light,"WS2811 %d"%(8-i),bullet,"688d81")  # DIN 1 at the right near A14
+add(light,"Eight sockets",rack,slate,"Rack",(X,90))
+hood=join(box(C-66,3,42,132,42,1.8),box(C-73,3,42,146,11,1.8),
+          box(C-54,24.6,41,108,2,1.1),
+          box(C-64,13,23,1.8,32,20),box(C+62.2,13,23,1.8,32,20),
+          box(C-62.5,43,38.6,125,2,4.4))
+add(light,"Optical hood",hood,ink,"Hood",(X,180))
+for x in (C-57,C+57):
+    for y in (9,42):
+        bosses.append(box(x-3,y-2,45.4,6,4,16))
+        add(light,"Hood preload",box(x-3,y-2,43.8,6,4,1.6),rubber)
+# Low posts with rounded tie windows keep bundles clear of the cover.
+def tie(x,y):
+    a=box(x-4,y-1.75,0,8,3.5,8,1)
+    pads.append(a.cut(box(x-2.5,y-3,4,5,6,2,0.8,"Y")))
+for x,y in [(49,56),(209,53),(67,68),(149,55),(57,96),(196,102),(34,116),(210,116),(135,62)]:
+    tie(x,y)
+
+# Upright CC1101. Component side against the pedestals, header to +X.
+rx,ry,rz = 70,119,56
+face=rx-rf_t/2
+holes=[ry+sign*rf_pitch/2 for sign in signs]
+radio=box(face,ry-rf_w/2,rz-rf_l,rf_t,rf_w,rf_l)
+carrier=[box(57,ry-11,33,3,22,22.2),box(59,ry-5,33,face-59,10,2)]
+sockets=[]
+for y,diam in zip(holes,(3.31,3.33)):
+    z=rz-rf_offset
+    radio=radio.cut(cyl(face-1,y,z,diam/2,3,X))
+    carrier.append(cyl(59,y,z,2.8,face-59,X))
+    sockets.append(cyl(face-depth,y,z,bore/2,depth+1,X))
+    screw(rf,-z,y,face+rf_t,face,side=True)
+add(rf,"CC1101",radio,"237bc0")
+add(rf,"RF components",box(face-2,ry-6,36,2,12,8),metal)
+add(rf,"Drop-in carrier",cut(join(*carrier),sockets),slate,"Carrier",(Y,-90))
+for sign in signs:
+    stock=box(55.4,ry+sign*10.4-2.4,0,6.2,4.8,H)
+    pads.append(stock.cut(box(56.75,ry-11.25,33,3.5,22.5,30)))
+    add(rf,"Carrier pad",box(57,ry+sign*9-1,55.2,3,2,4.8),rubber)
+add(rf,"SMA flange",box(rx-3.235,ry-3.235,rz,6.47,6.47,1.47),gold)
+add(rf,"SMA barrel",cyl(rx,ry,rz+1.47,3.13,7.53),gold)
+openings.append(cyl(rx,ry,H-1,5.3,6))
+add(aerial,"Threaded coupling",ring(rx,ry,60,4.65,3.15,8),gold)
+add(aerial,"Whip",cyl(rx,ry,68,3.245,42),dark)
+zc=rz-rf_l+2.54
+add(rf,"Header",box(face+rf_t,ry-5.08,zc-2.54,18.22,10.16,5.08),dark)
+start=V(face+rf_t+18.22,ry,zc)
+p=V(rx+22.5,ry,zc)
+bend=Part.Arc(p,p+V(49/math.sqrt(2),49/math.sqrt(2)-49,0),p+V(49,-49,0)).toShape()
+path=Part.Wire([Part.makeLine(start,p),bend])
+add(rf,"R49 harness",path.makePipeShell([Part.Wire([Part.makeCircle(4,start,X)])],True,False),"fba049")
+
+# Both boards face the open service bay at the front. USB entry and
+# cable lift volumes are tested separately with the populated deck off.
+rear=81.60   # USB-side PCB edge
+nose=rear+s3_l
+for label,cx,z,color in [("Main A",170,16,"238c70"),("Array B",104.5,40,"2476a6")]:
+    add(elec,label,box(cx-s3_w/2,rear,z,s3_w,s3_l,s3_t),color)
+    add(elec,label+" antenna",box(cx-9,nose,z+s3_t,18,antenna,1.1),dark)
+    add(elec,label+" shield",box(cx-9,nose-17,z+s3_t,18,17,3.14),metal)
+    add(elec,label+" components",box(cx-10,nose-46,z+s3_t,20,29,2.9),dark)
+    if label=="Main A":
+        # Radio looks out through the nonconductive rear wall.
+        keep("WiFi",box(cx-15,nose+antenna,8,30,15,25))
+    mid=z+s3_t+usb_h/2
+    for i in range(2):
+        x=cx-s3_w/2+left+usb_w/2+i*(usb_w+gap)
+        start_y=rear-overhang
+        add(elec,label+" USB",box(x-usb_w/2,start_y,z+s3_t,usb_w,usb_l,usb_h,1.3,"Y"),metal)
+        # 22 mm overmould, 8 mm engagement stroke, free vertical approach.
+        service.append((label+" plug "+str(i),box(x-7,start_y-30,mid-4.5,14,30,H+10)))
+        service.append((label+" cable "+str(i),box(x-2.5,start_y-35.5,mid-2.5,5,14,H+10)))
+        bx=cx+(i*2-1)*7
+        add(elec,label+" tactile switch",box(bx-1.7,rear+7.5,z+s3_t,3.4,2.8,1.9,.4),metal)
+        service.append((label+" button access",cyl(bx,rear+8.9,z+s3_t+1.91,1.65,55)))
+    for sign in signs:
+        edge=cx+sign*s3_w/2
+        for y in (nose-4,rear+9):
+            x=edge+sign*4.1
+            # Independent saddle under the PCB, free space for through-hole tails.
+            pads.append(box(cx+sign*8.7-2,y-2.5,0,4,5,z,1))
+            pads.append(cyl(x,y,0,3.75,z+s3_t))
+            drains.append(pilot(x,y,z+s3_t))
+            tab=join(cyl(x,y,z+s3_t,3.6,2.2),
+                     box(min(x,edge-sign*.6),y-1.65,z+s3_t,4.7,3.3,2.2))
+            add(base,label+" clamp",tab.cut(cyl(x,y,z,1.45,6)),slate,"Clamp")
+            screw(base,x,y,z+s3_t+2.2,z+s3_t)
+        pads.append(box(cx+sign*10.7-1.1,nose+.25,0,2.2,2,z+1.5))
+        # USB-side stops fit between the board edge and the plug entry plane.
+        pads.append(box(cx+sign*12.6-1.25,rear,0,2.5,2.5,z))
+        pads.append(box(cx+sign*14.5-1.2,rear-1.60,0,2.4,1.4,z+1.45))
+# Direct solder, rear output pair. Keep metal heads clear of wire pads.
+for x in (33,W-33):
+    y,z=76,10
+    board=box(x-amp_w/2,y-amp_l/2,z,amp_w,amp_l,amp_t)
+    for sign,diam in zip(signs,(2.67,2.64)):
+        px,py=x+sign*amp_pitch/2,y+amp_l/2-2.48
+        board=board.cut(cyl(px,py,z-1,diam/2,4))
+        pads.append(cyl(px,py,0,2.95,z))
+        drains.append(pilot(px,py,z))
+        screw(elec,px,py,z+amp_t,z,washer=False)
+        pads.append(cyl(x+sign*5,y-4.5,0,1.45,z))
+        add(elec,"Speaker solder",cyl(x+sign*1.27,py-1,z+amp_t,1.1,2.2),gold)
+    add(elec,"MAX98357A",board,"8858bb")
+    add(elec,"Amp IC",box(x-2,y-2,z+amp_t,4,4,1.34),dark)
+    add(elec,"Input solder",box(x-8,y-9,z-2,16,2,2),gold)
+for x,y in [(33,98),(W-33,98),(194,54)]:
+    # Lead channel opens toward the front. Two shelves support the can.
+    collar=ring(x,y,0,7.3,5.5,10).cut(box(x-4,y-9,2.9,8,10,8))
+    ledge=cyl(x,y,0,5.8,6.5).cut(box(x-4,y-8,2.9,8,16,5))
+    pads.append(join(collar,ledge))
+    add(elec,"Reservoir",cyl(x,y,6.5,5.10,17.29),dark)
+    add(elec,"Cap top",cyl(x,y,23.79,4.65,.06),metal)
+    keep("Cap leads",box(x-3.5,y-8,3.1,7,10,3.3))
+
+# Mini distribution board and solder islands above the floor.
+cx,cy,z=103,60.4,10.5
+dist=box(cx-25.41,cy-19.08,z,50.82,38.16,1.59,1.5)
+for sign in signs:
+    px=cx+sign*20.27
+    dist=dist.cut(cyl(px,cy,z-1,1.59,4))
+    pads.append(cyl(px,cy,0,3.6,z))
+    drains.append(pilot(px,cy,z))
+    screw(elec,px,cy,z+1.59,z)
+    for j in signs:
+        dist=dist.cut(cyl(cx+sign*22.21,cy+j*15.875,z-1,1.005,4))
+    for k in range(17):
+        add(elec,"Power pads",box(cx+(k-8)*2.54-.8,cy+sign*9.5-5.9,z+1.59,1.6,11.8,.08,.5),gold)
+add(elec,"Distribution PCB",dist,"254a44")
+keep("Power wiring underneath",box(cx-16,cy-15,z-4,32,30,4))
+
+# Rear jack. Face and nut clamp the wall, leads turn toward distribution.
+px,pz=137,16
+drains.append(cyl(px,D-4,pz,jack_d/2,6,Y))
+def along_y(a):
+    return turn(a,px,0,-90,X,0)
+add(elec,"Jack bezel",along_y(ring(px,-pz,D,4.905,2.8,3.98).cut(cyl(px,-pz,D+3.8,3.95,1))),dark)
+add(elec,"Barrel liner",along_y(ring(px,-pz,D+3.8,3.95,2.8,0.18)),metal)
+add(elec,"Jack pin",cyl(px,D,pz,1,3.6,Y),gold)
+add(elec,"Jack shank",cyl(px,D-8.22,pz,7.61/2,8.22,Y),dark)
+add(elec,"Jack nut",along_y(nut(px,-pz,D-wall-1.81,10.88,1.81,7.7)),metal)
+for j,col in zip(signs,("121a29","e35247")):
+    add(elec,"Jack lead",cyl(px+j*2,D-8.22-17,pz,1.5,17,Y),col)
+keep("Lead turn",box(px-5,110,pz-5,10,12,10))
+# Rear engraving seen from +Y. Simple 5 V DC strokes.
+for dx,segments in [(0,"afgcd"),(11,"adef"),(16,"adef")]:
+    strokes=dict(a=(0,4,3,.65),d=(0,0,3,.65),f=(0,2,.65,2.5),
+                 g=(0,2,3,.65),c=(2.35,0,.65,2.5),e=(0,0,.65,2.5))
+    for ch in segments:
+        u,v,w,h=strokes[ch]
+        drains.append(box(px+9.5-dx-u-w,D-.55,25+v,w,1,h))
+for j in signs:
+    drains.append(turn(box(px+2.7+j*.75-.35,D-.55,25,.70,1,4.7),px+2.7+j*.75,0,j*18,Y,27.3))
+drains.append(box(px-4.5,D-.55,25.45,.7,1,3.75))
+
+# Cast grommet with a one-piece flanged PETG compression stop.
+face_z=H-foam
+tab_z=face_z-ear_depth-ear_t
+def grommet(u,v,z,pad):
+    return join(ring(u,v,z,2.75,2.15,ear_t),
+                ring(u,v,z-pad,3.8,2.15,pad),ring(u,v,z+ear_t,3.8,2.15,pad))
+def mounting_pattern(x,y):
+    return [(x+i*sp_pitch[0]/2,y+j*sp_pitch[1]/2) for i in signs for j in signs]
+for sign in signs:
+    x,y=C+sign*90,D/2
+    ears=mounting_pattern(x,y)
+    flange=box(x-sp_w/2,y-sp_l/2,tab_z,sp_w,sp_l,ear_t,4)
+    body=box(x-sp_w/2,y-sp_l/2,face_z-sp_h,sp_w,sp_l,sp_h,2)
+    # Corner scallops expose both sides of the mounting ears.
+    relief=[]
+    for u,v in ears:
+        i,j=(1 if u>x else -1),(1 if v>y else -1)
+        relief.extend([cyl(u,v,30,4.32,33),
+                       box(u if i>0 else u-6,v-4.32,30,6,8.64,33),
+                       box(u-4.32,v if j>0 else v-6,30,8.64,6,33)])
+        flange=flange.cut(cyl(u,v,tab_z-1,hole/2,ear_t+2))
+        z=tab_z+ear_t+ear_pad
+        bosses.append(cyl(u,v,z,3.65,H-z+1))
+        openings.append(cyl(u,v,z-1,bore/2,depth+1))
+        add(sound,"Ear bushing",grommet(u,v,tab_z,ear_pad),rubber)
+        stop=join(ring(u,v,z-4,2.05,1.425,4),ring(u,v,z-5,3.8,1.425,1))
+        add(sound,"Compression stop",stop,slate,"Stop")
+        screw(sound,u,v,z-5,z,True,bolt=12)
+    body=join(cut(body,relief),flange)
+    for j in signs:
+        v=y+j*driver_pitch/2
+        body=body.cut(cyl(x,v,face_z-2,18,4))
+        add(sound,"Driver" if j>0 else "Radiator",cyl(x,v,face_z-2,17.95,1),slate if j>0 else metal)
+        add(sound,"Foam seal",ring(x,v,face_z,21.2,19.35,foam),rubber)
+        # Mirrored slotted fields confined to the foam's clear diameter.
+        for n in range(-4,5):
+            dy=4*n
+            length=2*math.sqrt(17.7**2-dy**2)+2.2
+            slot=box(x-length/2,v+dy-1.25,H-1,length,2.5,6,1.2)
+            openings.append(turn(slot,x,v,sign*19))
+    add(sound,"Left speaker" if sign<0 else "Right speaker",body,dark)
+    add(sound,"Lead exit",cyl(x-sign*10,y+sp_l/2,tab_z+.8,1.55,10,Y),rubber)
+    # Shallow engraved surround. Printable face remains planar.
+    groove=box(x-23,y-51,H+T-.55,46,102,1.5,18).cut(box(x-21.8,y-49.8,H+T-1,43.6,99.6,3,16.8))
+    openings.append(groove)
+    for j in signs:
+        openings.append(box(x-6,y+j*45-.8,H+T-.6,12,1.6,1,.75))
+        add(lid,"Paint stripe",box(x-6,y+j*45-.8,H+T-.6,12,1.6,.6,.75),ice)
+
+# Label/port side against the gasket. X sides open for both solder rows.
+for n,x,y in [(1,C,20+mic_pitch*math.sqrt(3)/2),(2,C-mic_pitch/2,20),(3,C+mic_pitch/2,20)]:
+    z=H-mic_seal-mic_t
+    mic=ring(x,y,z,mic_d/2,.415,mic_t).common(box(x-6.825,y-7,z-1,13.65,14,3))
+    for sign in signs:
+        mic=mic.cut(cyl(x+sign*7.03,y,z-1,1,3))
+        add(sound,"Mic solder",box(x+sign*4.6-.8,y-3.4,z-2.4,1.6,6.8,2.4),gold)
+    add(sound,"M%d INMP441"%n,mic,"1c545c")
+    add(sound,"Mic capsule",box(x-1.6,y-2.2,z-1.05,3.2,4.4,1.05),dark)
+    add(sound,"Port gasket",ring(x,y,z+mic_t,3.5,1.75,mic_seal),rubber)
+    openings.extend([cyl(x,y,H-1,1.6,6),ring(x,y,H+T-.55,4.3,3,1)])
+    add(lid,"Paint ring",ring(x,y,H+T-.55,4.3,3,.55),ice)
+    seat=ring(x,y,z-1,9,mic_d/2+.28,H-z+1.5).cut(box(x-11,y-4,z-2,22,8,7))
+    bosses.extend(seat.Solids)
+    for sign in signs:
+        v=y+sign*11.1
+        bosses.append(cyl(x,v,z-1,3.35,H-z+1.5))
+        openings.append(cyl(x,v,z-2,bore/2,6.1))
+        add(sound,"Mic pad",box(x-2.5,y+sign*5.65-.65,z-1,5,1.3,1),rubber)
+        screw(sound,x,v,z-4.2,z-1,True,limit=5.1)
+    strap=box(x-3.4,y-14.4,z-4.2,6.8,28.8,3.2,3.2)
+    strap=cut(strap,[box(x-3.6,y-3.05,z-5,7.2,6.10,5)]+[cyl(x,y+j*11.1,z-5,1.45,5) for j in signs])
+    # Link both ends around the capsule without crossing the wires.
+    strap=join(*strap.Solids,ring(x,y,z-4.2,3.6,2.75,3.2))
+    add(sound,"Mic bridge",strap,slate,"MicBridge")
+
+# Service insert. Through aperture plus a shallow lip carrying four screws.
+openings.extend([box(C-38,75,H-1,76,46,6,5),box(C-46.3,72.7,H+1.55,92.6,50.6,3,7)])
+panel=box(C-46,73,H+1.55,92,50,T-1.55,6.8)
+for x in (C-42,C+42):
+    for y in (80,116):
+        bosses.append(cyl(x,y,H-6.7,3.6,8))
+        openings.append(cyl(x,y,H+1.55-depth,bore/2,depth+1))
+        panel=panel.cut(cyl(x,y,H,1.5,6))
+        screw(controls,x,y,H+T,H+1.55)
+for i in (-1,0,1):
+    x,y=C+35*i,104
+    openings.append(cyl(x,y,H-1,5.6,4))
+    seat=H+1.55
+    panel=panel.cut(cyl(x,y,H,button_d/2,6))
+    add(controls,"Rear button body",cyl(x,y,seat-8.4,4,6.13),dark)
+    add(controls,"Button collar",cyl(x,y,seat-2.27,9.27/2,2.27),dark)
+    add(controls,"Threaded button",cyl(x,y,seat,6.63/2,5.64),metal)
+    add(controls,"Button nut",nut(x,y,H+T,9.80,2.07,6.7),metal)
+    add(controls,"Plunger",cyl(x,y,seat+5.64,2.55,3.4),dark)
+    for j,col in zip(signs,("111822","e35247")):
+        add(controls,"Button tail",cyl(x,y+j*1.75,seat-20.59,1.35,12.19),col)
+    keep("Button wire bend",box(x-2.7,y-4,seat-20.59,5.4,8,12.19))
+    # Recessed, paint-fillable symbols on the fixed face of the panel.
+    v,h=88,H+T-.6
+    if i:
+        marks=[box(x-4,v-.75,h,8,1.5,.6,.65)]
+        if i>0:
+            marks=[join(marks[0],box(x-.75,v-4,h,1.5,8,.6,.65))]
+    else:
+        cup=ring(x,v,h,4,2.9,.6).cut(box(x-5,v,h-1,10,6,3))
+        marks=[box(x-1.7,v-2,h,3.4,6.5,.6,1.65),
+               join(cup,box(x-.6,v-5.9,h,1.2,2.4,.6),box(x-2.6,v-6.25,h,5.2,1.05,.6,.45),
+                    *[box(x+j*3.45-.55,v-.1,h,1.1,1.45,.6) for j in signs])]
+    for mark in marks:
+        panel=panel.cut(mark)
+        add(controls,"Key marking",mark,ice)
+add(controls,"Control insert",panel,slate,"Controls")
+add(base,"Lower shell",cut(join(tray,*pads),drains),ink,"Tray")
+add(lid,"Acoustic deck",cut(join(deck,*bosses),openings),"363e4d","Deck",(X,180))
+print("Built",len(parts),"parts",flush=True)
+
+# Check installed solids and the cable/antenna keep-outs. USB plug
+# gauges are alternatives and intentionally not checked against one another.
+issues=[]
+def check(n,a,m,b):
+    if a.BoundBox.intersect(b.BoundBox):
+        if min(a.BoundBox.ZMax,b.BoundBox.ZMax)-max(a.BoundBox.ZMin,b.BoundBox.ZMin)<1e-6:
+            return
+        v=a.common(b).Volume
+        if abs(v) > .0001:
+            issues.append((n,m,v))
+            print("Conflict",n,m,v,flush=True)
+for i,(g,n,a,c) in enumerate(parts):
+    for _,m,b,_ in parts[:i]:
+        check(n,a,m,b)
+    for m,b in zones:
+        if (m=="WiFi" and n=="Lower shell") or (m=="Button wire bend" and n=="Button tail"):
+            continue
+        check(n,a,m,b)
+    if g not in (lid,controls,sound,aerial,"DeckBolts") and n!="Hood preload":
+        for m,b in service:
+            check(n,a,m,b)
+assert len(mounts)==42, mounts
+print("Fit checks",len(parts),len(service),len(mounts),flush=True)
+# Remove the threaded whip first. Sample the vertical lift until all
+# hanging parts clear the tray, including the speaker backs and plug flange.
+for g,n,a,c in parts:
+    if g not in (lid,controls,sound) and n!="Hood preload":
+        continue
+    for f,m,b,_ in parts:
+        if f in (lid,controls,sound,aerial,"DeckBolts") or m=="Hood preload":
+            continue
+        if a.BoundBox.ZMin >= b.BoundBox.ZMax-.0001:
+            continue
+        for dz in (1,3,6,12,18,24,30):
+            if a.BoundBox.ZMin+dz>=b.BoundBox.ZMax-.0001:
+                break
+            moved=a.copy()
+            moved.translate(V(0,0,dz))
+            check(n+" lift "+str(dz),moved,m,b)
+assert not issues, issues
+print("Assembly OK",flush=True)
+# Coupons first. Seat the real module on the flat gauge before committing
+# to the full deck. A through hole locates each actual screw axis.
+prints["TestSpeaker"]=(cut(box(-23,-51,0,46,102,1.6,4),
+    [cyl(u,v,-1,1.45,4) for u,v in mounting_pattern(0,0)]+
+    [cyl(0,j*driver_pitch/2,-1,19.35,4) for j in signs]),None)
+prints["TestPixels"]=(cut(box(0,0,0,64,18,1.2,2),
+    [cyl(8+16*i,9,-1,d/2,4) for i,d in enumerate([11.45,11.65,11.85,12.05])]),None)
+prints["TestInserts"]=(cut(box(0,0,0,53,12,9,2),
+    [pilot(7,6,9),pilot(7+rf_pitch,6,9)]+
+    [pilot(33+i*amp_pitch,6,9) for i in (0,1)]),None)
+prints["TestButtons"]=(cut(box(0,0,0,54,18,1.65,2),
+    [cyl(9+18*i,9,-1,d/2,4) for i,d in enumerate((6.85,7,7.15))]),None)
+prints["TestJack"]=(cut(box(0,0,0,54,2.6,18),
+    [cyl(9+18*i,-1,9,d/2,5,Y) for i,d in enumerate((7.85,8,8.15))]),None)
+
+# Tooling is separate from the installed assembly. All parts in this
+# group are at mould coordinates, before the print rotations are applied.
+tooling=[]
+def tool(name,shape,color,angle=None,export=True):
+    assert shape.isValid() and len(shape.Solids)==1, name
+    if export:
+        prints.setdefault(name,(shape,angle))
+    tooling.append(("Tooling",name,shape,color))
+    return shape
+
+def split_mould(count,y,prefix):
+    length=13*count+21
+    # Split longitudinally through all the cores. The two backs print flat.
+    low=box(0,y-7.5,0,length,7.5,22,2,"Y")
+    high=box(0,y,0,length,7.5,22,2,"Y")
+    cuts=[]
+    castings=[]
+    cores=[]
+    for i in range(count):
+        x=17+13*i
+        casting=grommet(x,y,9.2,1.2)
+        castings.append(casting)
+        # Keep the 4.30 core in contact with the rubber, clearance only
+        # above and below. Trim the small amount of flash at both ends.
+        cuts.extend([cyl(x,y,8,3.8,1.2),cyl(x,y,9.2,2.75,ear_t),
+                     cyl(x,y,9.2+ear_t,3.8,1.2),
+                     cyl(x,y,4,2.25,4),cyl(x,y,10.4+ear_t,2.25,12),
+                     cyl(x-3.05,y,12,.70,11),cyl(x+3.05,y,12,.40,11),
+                     Part.makeCone(.70,1.55,1.5,V(x-3.05,y,20.5),Z)])
+        core=join(cyl(x,y,4,2.15,20),cyl(x,y,24,3.5,3))
+        cores.append(core)
+    # Locator dowels moulded into one half, clearance pockets in the other.
+    loc=[(6,11),(length-6,11)]
+    low=join(low,*[cyl(x,y-.5,z,1.85,2.5,Y) for x,z in loc])
+    high=cut(high,[cyl(x,y-.1,z,2.05,2.45,Y) for x,z in loc])
+    xs=[6,length-6]+([length/2] if count>1 else [])
+    for x in xs:
+        for z in (4,18):
+            # Centre pair clears the fill and vent passages.
+            low=low.cut(cyl(x,y-5.2,z,bore/2,5.5,Y))
+            high=high.cut(cyl(x,y-.5,z,1.5,8.5,Y))
+    a=tool(prefix+"A",cut(low,cuts),"408f91",(X,90))
+    b=tool(prefix+"B",cut(high,cuts),"295975",(X,-90))
+    check(prefix+"A",a,prefix+"B",b)
+    for k,(core,casting) in enumerate(zip(cores,castings)):
+        tool("CorePin",core,"ebae55",(X,180))
+        for half in (a,b):
+            check(prefix,half,"core",core)
+            check(prefix,half,"free grommet",casting)
+        check("Pin",core,"free grommet",casting)
+        tool("15A free grommet",casting,rubber,export=False)
+
+def open_mould():
+    # Scrape flush across a single plane. Independent open cavities.
+    mic=box(0,28,0,82,30,5,3)
+    for i in range(6):
+        x=8.5+13*i
+        gasket=ring(x,37,3,3.5,1.75,2)
+        mic=mic.cut(gasket)
+        tool("10A free gasket",gasket,"f2c28a",export=False)
+    for i in range(8):
+        pad=box(6+9.3*i,48,3.8,5,1.3,1.2)
+        mic=mic.cut(pad)
+        tool("10A pad",pad,"f2c28a",export=False)
+    tool("MicMould",mic,"408f91")
+    feet=box(92,28,0,84,30,6,3)
+    for i in range(4):
+        foot=cyl(104+20*i,43,3,6.5,3)
+        feet=feet.cut(foot)
+        tool("15A foot",foot,rubber,export=False)
+    tool("FootMould",feet,"295975")
+split_mould(12,0,"BushMould")
+split_mould(1,-26,"TrialMould")
+open_mould()
+assert not issues, issues
+
+def frost(folder):
+    # Adapted from enclosure/frost_diffuser.py. Recess independent textures
+    # on the broad faces, keeping both end margins flat for the tracks.
+    from random import Random
+    from struct import Struct, pack
+    from math import hypot
+    record = Struct("<12fH")
+    size = prints["Diffuser"][0].BoundBox
+    width, height, thickness = size.XLength, size.ZLength, size.YLength
+    rng = Random(4112)
+    margin = 3
+    pitch = 0.30
+    depth = 0.10
+
+    def grid(length, border):
+        span = length - 2 * border
+        n = round(span / pitch)
+        return [0] + [border + span*i/n for i in range(n+1)] + [length]
+
+    xs, zs = grid(width, margin), grid(height, 0.48)
+    mesh = bytearray(84)
+
+    def triangle(a, b, c):
+        x,y,z = (v-u for u,v in zip(a,b))
+        i,j,k = (v-u for u,v in zip(a,c))
+        normal = (y*k-z*j, z*i-x*k, x*j-y*i)
+        size = hypot(*normal)
+        mesh.extend(record.pack(*(v/size for v in normal), *a, *b, *c, 0))
+
+    def quad(a,b,c,d):
+        triangle(a,b,c)
+        triangle(a,c,d)
+
+    # Recess texture into the nominal solid so no peaks protrude into the wall.
+    for side in (0,1):
+        def vertex(x,z):
+            d = rng.random()*depth if margin < x < width-margin and 0.48 < z < height-0.48 else 0
+            return (x, thickness-d if side else d, z)
+        rows = [[vertex(x,z) for x in xs] for z in zs]
+        for lower, upper in zip(rows,rows[1:]):
+            for a,b,c,d in zip(lower,lower[1:],upper[1:],upper):
+                if side:
+                    quad(d,c,b,a)
+                else:
+                    quad(a,b,c,d)
+        # Join corresponding boundary segments without T-junctions.
+        x = width if side else 0
+        for a,b in zip(zs,zs[1:]):
+            if not side:
+                a,b = b,a
+            quad((x,0,a),(x,thickness,a),(x,thickness,b),(x,0,b))
+        z = height if side else 0
+        for a,b in zip(xs,xs[1:]):
+            if not side:
+                a,b = b,a
+            quad((a,0,z),(b,0,z),(b,thickness,z),(a,thickness,z))
+
+    mesh[80:84] = pack("<I", (len(mesh)-84)//record.size)
+    (folder / "DiffuserFrosted.stl").write_bytes(mesh)
+    m=Mesh.Mesh(str(folder/"DiffuserFrosted.stl"))
+    assert m.isSolid() and m.countComponents()==1
+
+# Archive in build orientation. The FCStd keeps assembly coordinates.
+with tempfile.TemporaryDirectory() as tmp:
+    folder=Path(tmp)
+    for name,(src,rotation) in prints.items():
+        shape=src.copy()
+        if rotation:
+            shape.rotate(V(),*rotation)
+        b=shape.BoundBox
+        shape.translate(V(-b.XMin,-b.YMin,-b.ZMin))
+        stl,step=[folder/(name+ext) for ext in (".stl",".step")]
+        mesh=MeshPart.meshFromShape(Shape=shape,LinearDeflection=.025,AngularDeflection=.14,Relative=False)
+        mesh.write(str(stl))
+        reread=Mesh.Mesh(str(stl))
+        assert reread.isSolid() and reread.countComponents()==1,name
+        shape.exportStep(str(step))
+        imported=Part.read(str(step))
+        assert imported.isValid() and len(imported.Solids)==1,name
+        assert abs(imported.Volume-shape.Volume)<.01,name
+        print("Verified",name,flush=True)
+    frost(folder)
+    with zipfile.ZipFile(out/"Stereo-parts.zip","w",zipfile.ZIP_DEFLATED) as bundle:
+        for f in sorted(folder.iterdir()):
+            bundle.write(f,f.name)
+
+
+if App.GuiUp:
+    import FreeCADGui as Gui
+    def feature(doc,group,n,a,c):
+        obj=doc.addObject("Part::Feature","Component")
+        obj.Label=n
+        obj.Shape=a
+        obj.ViewObject.ShapeColor=tuple(int(c[i:i+2],16)/255. for i in (0,2,4))
+        obj.ViewObject.DisplayMode="Shaded"
+        obj.ViewObject.Deviation=.15
+        group.addObject(obj)
+        return obj
+
+    mould=App.newDocument("StereoCasting")
+    families={name:mould.addObject("App::DocumentObjectGroup",name)
+              for name in ("Production","Trial","Microphones","Feet","RemovableCores","CastParts")}
+    for g,n,a,c in tooling:
+        group=("CastParts" if n.startswith(("15A","10A")) else
+               "RemovableCores" if n=="CorePin" else "Production" if n.startswith("Bush") else
+               "Trial" if n.startswith("Trial") else "Microphones" if n=="MicMould" else "Feet")
+        piece=feature(mould,families[group],n,a,c)
+        if n.endswith("MouldA"):
+            piece.Visibility=False
+    mould.recompute()
+    assert not [o.Name for o in mould.Objects if "Invalid" in o.State]
+    view=Gui.activeDocument().activeView()
+    view.setCameraOrientation(App.Rotation(Z,8).multiply(App.Rotation(X,42)))
+    view.fitAll()
+    mould.saveAs(str(out/"Casting.FCStd"))
+    doc=App.newDocument("StereoRev4")
+    groups={}
+    for g,n,a,c in parts:
+        # All lid-side components can be hidden in one operation.
+        side="LiftOffDeck" if g in (sound,lid,controls) or n=="Hood preload" else "Chassis"
+        if g in (aerial,"DeckBolts"):
+            side="UnscrewFirst"
+        if side not in groups:
+            groups[side]=doc.addObject("App::DocumentObjectGroup",side)
+        key=side+g
+        if key not in groups:
+            groups[key]=doc.addObject("App::DocumentObjectGroup",g+"Parts")
+            groups[side].addObject(groups[key])
+        feature(doc,groups[key],n,a,c)
+    doc.recompute()
+    assert not [o.Name for o in doc.Objects if "Invalid" in o.State]
+    view=Gui.activeDocument().activeView()
+    view.setCameraOrientation(App.Rotation(Z,16).multiply(App.Rotation(X,54)))
+    view.fitAll()
+    doc.saveAs(str(out/"Stereo.FCStd"))
+    print("Saved",doc.FileName)

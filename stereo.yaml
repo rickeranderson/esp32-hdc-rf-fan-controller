@@ -1,0 +1,201 @@
+substitutions:
+  voice_overlay: |-
+            if (id(slot) < 0 && wifi_ok) {
+              if (!id(array_mic).online()) color=Color(255,45,0);
+              else if (id(voice_phase)==1) color=Color(0,255,95);
+              else if (id(voice_phase)==2) color=Color(145,0,245);
+              else if (id(voice_phase)==3) color=Color(200,245,255);
+            }
+globals:
+  - id: voice_phase
+    type: int
+    initial_value: "0"
+packages:
+  bridge: !include fan.yaml
+  hardware: !include s3-board.yaml
+esphome:
+  name: britton-stereo
+  friendly_name: Britton stereo
+spi:
+  interface: spi2
+  clk_pin: GPIO12
+  mosi_pin: GPIO11
+  miso_pin: GPIO13
+cc1101:
+  cs_pin: GPIO10
+  gdo0_pin:
+    number: GPIO4
+    allow_other_uses: true
+remote_transmitter:
+  non_blocking: true
+  pin:
+    number: GPIO4
+    allow_other_uses: true
+remote_receiver:
+  pin: GPIO5
+light:
+  - id: !extend grille
+    pin: GPIO14
+    num_leds: 8
+    rmt_symbols: 96
+
+microphone:
+  - platform: array_link
+    id: array_mic
+i2s_audio:
+  - id: stereo_bus
+    i2s_bclk_pin: GPIO6
+    i2s_lrclk_pin: GPIO7
+speaker:
+  - platform: i2s_audio
+    id: amps
+    dac_type: external
+    i2s_dout_pin: GPIO8
+    channel: stereo
+    bits_per_sample: 16bit
+    sample_rate: 48000
+  - platform: mixer
+    id: mix
+    output_speaker: amps
+    source_speakers:
+      - id: speech
+      - id: music
+  - platform: resampler
+    id: speech_out
+    output_speaker: speech
+    sample_rate: 48000
+    bits_per_sample: 16
+  - platform: resampler
+    id: music_out
+    output_speaker: music
+    sample_rate: 48000
+    bits_per_sample: 16
+media_player:
+  - platform: speaker
+    id: stereo
+    name: Stereo
+    volume_initial: 20%
+    announcement_pipeline:
+      speaker: speech_out
+      format: FLAC
+      sample_rate: 48000
+      num_channels: 1
+    media_pipeline:
+      speaker: music_out
+      format: FLAC
+      sample_rate: 48000
+      num_channels: 2
+micro_wake_word:
+  id: wake
+  microphone: array_mic
+  models:
+    - model: okay_nabu
+  on_wake_word_detected:
+    - if:
+        condition: &can_start
+          and:
+            - binary_sensor.is_on: array_ready
+            - lambda: return id(array_mic).online();
+            - voice_assistant.connected:
+            - not:
+                voice_assistant.is_running:
+        then:
+          - voice_assistant.start:
+              wake_word: !lambda return wake_word;
+voice_assistant:
+  id: assist
+  microphone: array_mic
+  media_player: stereo
+  micro_wake_word: wake
+  on_client_connected:
+    - script.execute: arm_wake
+  on_client_disconnected:
+    - script.execute: abort_voice
+  on_listening:
+    - lambda: id(voice_phase) = 1;
+    - mixer_speaker.apply_ducking:
+        id: music
+        decibel_reduction: 18
+        duration: 100ms
+  on_stt_vad_end:
+    - lambda: id(voice_phase) = 2;
+  on_tts_start:
+    - lambda: id(voice_phase) = 3;
+  on_error:
+    - script.execute: restore_voice
+    - script.execute: arm_wake
+  on_end:
+    - script.execute: restore_voice
+    - script.execute: arm_wake
+script:
+  - id: restore_voice
+    mode: restart
+    then:
+      - lambda: id(voice_phase) = 0;
+      - mixer_speaker.apply_ducking:
+          id: music
+          decibel_reduction: 0
+          duration: 400ms
+  - id: abort_voice
+    mode: restart
+    then:
+      - script.stop: arm_wake
+      - micro_wake_word.stop:
+      - voice_assistant.stop:
+      - script.execute: restore_voice
+  - id: arm_wake
+    mode: restart
+    then:
+      - delay: 250ms
+      - if:
+          condition: *can_start
+          then:
+            - micro_wake_word.start:
+interval:
+  - interval: 3s
+    then:
+      - if:
+          condition:
+            and:
+              - *can_start
+              - not:
+                  micro_wake_word.is_running:
+          then:
+            - script.execute: arm_wake
+binary_sensor:
+  - platform: template
+    id: array_ready
+    name: Array link
+    device_class: connectivity
+    lambda: return id(array_mic).online();
+    filters:
+      - delayed_on: 500ms
+    on_press:
+      - script.execute: arm_wake
+    on_release:
+      - script.execute: abort_voice
+  - platform: gpio
+    id: key18
+    pin: {number: GPIO18, mode: INPUT_PULLUP, inverted: true}
+    filters:
+      - delayed_on_off: 20ms
+    on_press:
+      - if:
+          condition: *can_start
+          then:
+            - micro_wake_word.stop:
+            - voice_assistant.start:
+  - platform: gpio
+    id: key21
+    pin: {number: GPIO21, mode: INPUT_PULLUP, inverted: true}
+    filters:
+      - delayed_on_off: 20ms
+    on_press:
+      - media_player.volume_up: stereo
+  - platform: gpio
+    id: key47
+    pin: {number: GPIO47, mode: INPUT_PULLUP, inverted: true}
+    filters:
+      - delayed_on_off: 20ms
+    on_press:
+      - media_player.volume_down: stereo

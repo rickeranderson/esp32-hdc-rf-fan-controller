@@ -1,0 +1,105 @@
+# Britton stereo satellite · hardware revision 4
+
+[Assembly](Stereo.FCStd) · [Casting tools](Casting.FCStd) · [STLs and STEPs](Stereo-parts.zip) · [Foam cutting sheet](Foam-templates.pdf) · [Parts and dimensions](../README.md#stereo-parts-and-dimensions) · [Wiring](../README.md#system-schematic)
+
+![Assembled enclosure with front illumination and three keys](exterior.png)
+
+The 244 × 148 mm tray opens from above. The top surface is 63.20 mm above the tray bottom and the whip reaches 110 mm. The optional feet raise both by 2 mm. Face the illuminated grille to identify left and right. In the assembly, the origin is the outside front-left bottom corner and Y increases toward the barrel jack. All dimensions are in mm.
+
+## First prints
+
+Print the five gauges with the same orientation, material and settings as the matching parts. Test several pixels. The hole sizes below run from smallest to largest. Mark them in the slicer preview before removing the gauges from the plate.
+
+| Gauge | Fit check |
+|---|---|
+| TestSpeaker | Align four Ø2.90 holes over the mounting ears using straight pins through the stops in the bushings, one corner at a time if needed. Check the 36.01 × 90.95 pattern and both Ø38.70 openings at 43.49 spacing. Check all four corners for clearance around the Ø7.60 flanges. |
+| TestPixels | Try Ø12.05, 11.85, 11.65 and 11.45 in that order. The rack uses Ø11.65 in 1.20 stock. Seat the first groove 12.50 from the lens tip. Check the lip rebounds and holds without tearing. |
+| TestInserts | Seat Ø3.50 × 4 inserts flush in Ø3.18 bores. Trial fit the CC1101 on the 9.64 pair and an amplifier on the 12.62 pair. Check the screw heads clear copper and components. |
+| TestButtons | Ø6.85, 7.00 and 7.15 in the 1.65 panel. Check nut engagement, lead bending and full travel at Ø7.00. |
+| TestJack | Ø7.85, 8.00 and 8.15 in the 2.60 wall. Check the bezel seats, the nut engages and the actual mating plug inserts fully at Ø8.00. |
+
+Print one Stop, one CorePin and the TrialMould pair next. Cast a bushing, fit it through a real ear and check the seated stack before printing the full set. Correct any fit issues in [the macro](Stereo.FCMacro) before committing to the tray and deck.
+
+## Printing
+
+Use the [print quantities and bounding dimensions](../README.md#printed-parts-list). Check bed exclusions, purge lines and brim width around the 244 mm parts. The archive uses print orientations. Review bridging and local supports at the jack, deck recesses and control ledge. Keep the acoustic openings, optical tracks and bores clear.
+
+- Print Tray, Deck and Controls in Bambu PLA Matte Charcoal. The deck prints face down. The cyan symbols, stripes and rings are recessed paint fills. Keep paint out of the microphone ports.
+- Use black PETG for Carrier, Clamp, MicBridge, Rack, Hood and Stop. Keep the hood opaque. Print each stop flange down and check the bore and sleeve length.
+- Use Bambu PLA Basic Jade White for Reflector and leave the broad reflecting face smooth.
+- Choose one Diffuser variant in Bambu PETG Translucent Clear. Print upright with a brim, 0.16 layers, solid infill and fuzzy skin off. The frosted STL has texture on both broad faces and smooth ends. The smooth version also has a STEP file.
+- Use a rigid filament for the molds and core pins. Print the split halves on their backs, open tools cavity up and pins grip down. Use fine layers and inspect the seams, core surfaces and small passages before pouring.
+
+## Hardware and screw reach
+
+Fit all heat-set inserts flush before installing electronics. Use **42 M2.5 inserts, Ø3.50 × 4**, 34 screws of length 8, eight of length 12 and 38 washers Ø6 × 0.40. Omit washers on the four amplifier screws. Reach is the length extending into the boss including any length beyond the insert. The insert provides at most 4 of engagement. The bores are 7.20 deep except at the microphones, where they are 5.10.
+
+| Joint | Screws | Stack under head | Reach |
+|---|---|---:|---:|
+| Deck to tray | 8 × M2.5 × 8 | 1.00 shelf + 0.40 | 6.60 |
+| S3 clamps | 8 × M2.5 × 8 | 2.20 + 0.40 | 5.40 |
+| Speaker stops | 8 × M2.5 × 12 | 4.00 sleeve + 1.00 flange + 0.40 | 6.60 |
+| Button panel | 4 × M2.5 × 8 | 1.65 + 0.40 | 5.95 |
+| Amplifiers | 4 × M2.5 × 8 | 1.59 | 6.41 |
+| Radio carrier | 2 × M2.5 × 8 | 0.96 + 0.40 | 6.64 |
+| Distribution board | 2 × M2.5 × 8 | 1.59 + 0.40 | 6.01 |
+| Mic bridges | 6 × M2.5 × 8 | 3.20 + 0.40 | 4.40 |
+
+Check that melted material has left each blind bore clear. Stop if a screw bottoms before the stack seats. Trial fit the supplied Ø4.60 heads and washers in the Ø6.50 deck recesses.
+
+## Casting the silicone
+
+![Split speaker bushing mold with removable cores and open microphone and foot molds](casting.png)
+
+[Open Casting.FCStd](Casting.FCStd) to see the free shapes and tool layout. Both A halves start hidden to expose the cavities. Hide CastParts and RemovableCores to inspect the negatives. The estimates below are net cavity volumes. Allow extra for gates, vents, mixing and transfer. Use the ratio, working time and full cure time for the exact kit. Test a small batch against the printed surface and any release agent first. Keep the two silicone kits and mixing tools separate.
+
+### Speaker bushings · 15A silicone
+
+1. Use TrialMouldA/B for one bushing and BushMouldA/B for twelve. Install four trial or six production Ø3.50 × 4 inserts from the mating face of A, flush in the 5.20 deep bores. Use M2.5 × 12 screws with washers through B. The nominal reach into A is 4.10.
+2. Dry fit the Ø3.70 dowels into the Ø4.10 pockets. Seat each Ø4.30 core against the bottom of its channel. Leave the grip 2 above the top edge. Check that the Ø1.40 fill gate and Ø0.80 vent are clear.
+3. Wet the cavity details in both halves with mixed silicone, place the pins and close the tool. Tighten the screws evenly from the center outward. Stand the tool with the grips up. Add silicone through the flared gates until it emerges at the vents. Each part takes about 0.092 mL, or 1.10 mL for twelve before waste.
+4. After curing, remove the screws, separate the halves, withdraw the pins and trim flash from the flanges and bore. Inspect for voids, especially around the narrow waist. Select eight sound bushings.
+5. Fit each Ø5.50 waist into a Ø5.64 ear hole with one flange on each side. Slide the rigid stop through from the screw side. The 4.33 free height compresses to 4.00 when the sleeve meets the boss. The ear is 1.93 thick, leaving 2.07 total for the two flanges. Check the speaker sits level and the stop carries the screw load.
+
+### Microphone seals · Dragon Skin 10
+
+Fill MicMould on a level surface and scrape flush. The six Ø7 / Ø3.50 × 2 rings and eight 5 × 1.30 × 1.20 pads take about 0.41 mL together. Demold after cure. Select three rings and six pads. Reject torn rings and remove flash from each bore. Follow the [Smooth-On Dragon Skin instructions](https://www.smooth-on.com/product-line/dragon-skin/) for your version.
+
+### Optional feet · 15A silicone
+
+FootMould makes four Ø13 × 3 discs, about 1.59 mL total. Seat them in the 1 deep recesses with a compatible adhesive after checking adhesion on scrap.
+
+## Cutting the foam
+
+Print the [foam sheet](Foam-templates.pdf) at **100% or actual size**. Verify the 100 mm line and 20 mm square. Keep the release liner on the 2 × 10 EVA tape while cutting. Make sixteen quarter arcs. Join four arcs per seal with butt joints without stretching, gaps or overlaps. Check the four completed rings against the layout before sticking them onto the fixed rims. Leave the moving faces clear.
+
+Cut four 6 × 4 hood pads and six 3 × 2 pieces for two three-layer radio stacks. The small circular foam patterns are backups only. Use the cast Dragon Skin rings in the normal build.
+
+## Build the tray
+
+![Tray with electronics and internal USB access exposed](layout.png)
+
+1. With all power disconnected, mount the CC1101 to the carrier with the components toward the pedestals and header toward the S3 pair. Slide the carrier into the rear guides. Fit the two radio stacks at the retention points. Route the harness before installing B. The model reserves Ø8, a 22.50 straight reach from the board center plane and an R49 bend.
+2. Seat the rear jack, tighten its nut and mount the distribution board on the two centerline holes. Verify pad continuity, wiring and polarity against the [revision 4 schematic](../Docs/stereo-wiring.svg). Mount both amplifiers with their speaker outputs toward the rear. Direct solder the leads. Secure the three capacitors in their pockets.
+3. Fit A and B with both USB pairs facing the front grille. Turn each of the eight clamp tabs over the nearest PCB edge. Keep solder clear of the radio harness, the antenna area and the USB approach. Test one cable at a time with the lid off. Follow the [isolated flashing procedure](../README.md#flash-and-test-the-stereo-pair).
+4. Slide in the clear diffuser and white reflector. Seat the eight bullets facing forward in the rack. Pixel 1 is on the right near A14. Route the string through the open back of the hood, lower the rack into the guides and fit the hood. Place the four foam pads at the deck contact points.
+5. Leave service loops for the speakers, microphones and buttons. Keep wires out of the deck screw paths. Route each speaker pair to its own amplifier.
+
+![Rear jack, ventilation and removable whip](rear.png)
+
+## Populate and close the deck
+
+![Underside of the populated deck with speaker stops, mic bridges and control leads](underside.png)
+
+1. Install the buttons from below the panel and fit their nuts above. From the front, the keys are minus, Assist and plus. Check the lead bends and connect the panel harness.
+2. Center one cast ring over each Ø3.20 microphone port. Place the label and sound port side of the PCB against the ring. M1 sits at rear center, M2 front left and M3 front right. Route the solder rows out the sides. Fit two pads per board and seat the bridge around the capsule. Check each sound path stays open.
+3. Mount the speakers with leads toward the rear. Align the foam seals with the grille fields. Seat the stops and tighten the four corners of each speaker gradually in a diagonal pattern. Confirm the foam contacts the deck continuously at the target 1.60 thickness. Check diaphragm travel.
+4. With the whip off, connect the harnesses, lower the deck vertically over the SMA and check for pinched wiring. Seat the eight perimeter screws evenly. Install the antenna and verify full coupling engagement before radio use. To open, disconnect power and remove the whip and eight screws first.
+
+![Order of the removable deck, panel, hood and tray](exploded.png)
+
+## Regenerate and verify
+
+Run [Stereo.FCMacro](Stereo.FCMacro) in FreeCAD 1.1 in a working copy. It writes both FCStd files and the archive alongside the macro. Hide UnscrewFirst and LiftOffDeck to inspect the tray. Run `python concept/foam_templates.py` with ReportLab installed to recreate the foam PDF. Adjust the template source separately if seal sizes change. The images are separate renders.
+
+The macro checks installed solids, modeled cable and antenna clearances, USB plug access, sampled vertical lid removal and exported files. Actual shrinkage, button travel, cable flexibility, acoustic sealing and RF performance require the hardware. Finish with the [bench acceptance list](../README.md#hardware-acceptance-checklist).

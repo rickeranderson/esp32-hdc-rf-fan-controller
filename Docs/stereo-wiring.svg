@@ -1,0 +1,259 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1680" height="1600" viewBox="0 0 1680 1600" role="img" aria-labelledby="title desc">
+<title id="title">Britton • Dual ESP32-S3 wiring • Revision 4</title>
+<desc id="desc">Pin-level interconnect for the main controller, array processor, radio, stereo amplifiers, microphones, grille, controls and power. Read the accompanying README before applying power.</desc>
+<rect x="0" y="0" width="1680" height="1600" rx="0" fill="#f1f5f8" stroke="none" stroke-width="2"/>
+<rect x="0" y="0" width="1680" height="121" rx="0" fill="#132d45" stroke="none" stroke-width="2"/>
+<text x="38" y="55" fill="#ffffff" font-size="38" font-family="Arial, Liberation Sans, sans-serif" text-anchor="start" font-weight="700">Britton   /   Stereo voice satellite</text>
+<text x="1640" y="49" fill="#87e1d3" font-size="21" font-family="Arial, Liberation Sans, sans-serif" text-anchor="end" font-weight="700">WIRING    /    REV 04     •     2 × ESP32-S3 N16R8</text>
+<text x="40" y="92" fill="#ffffff" font-size="20" font-family="Arial, Liberation Sans, sans-serif" text-anchor="start" font-weight="400">A and B identify boards. Numbers are GPIOs. Match named nets across panels. All grounds are common. Never join the two 3V3 rails.</text>
+<rect x="36" y="152" width="246" height="392" rx="9" fill="#ffffff" stroke="#006962" stroke-width="2"/>
+<rect x="36" y="152" width="246" height="51" rx="8" fill="#006962" stroke="none" stroke-width="2"/>
+<rect x="36" y="192" width="246" height="11" rx="0" fill="#006962" stroke="none" stroke-width="2"/>
+<text x="54" y="186" fill="#ffffff" font-size="21" font-family="Arial, Liberation Sans, sans-serif" text-anchor="start" font-weight="700">CC1101   /   RF</text>
+<rect x="434" y="152" width="270" height="668" rx="9" fill="#ffffff" stroke="#132d45" stroke-width="2"/>
+<rect x="434" y="152" width="270" height="51" rx="8" fill="#132d45" stroke="none" stroke-width="2"/>
+<rect x="434" y="192" width="270" height="11" rx="0" fill="#132d45" stroke="none" stroke-width="2"/>
+<text x="452" y="186" fill="#ffffff" font-size="21" font-family="Arial, Liberation Sans, sans-serif" text-anchor="start" font-weight="700">A    Main controller</text>
+<rect x="976" y="152" width="270" height="668" rx="9" fill="#ffffff" stroke="#132d45" stroke-width="2"/>
+<rect x="976" y="152" width="270" height="51" rx="8" fill="#132d45" stroke="none" stroke-width="2"/>
+<rect x="976" y="192" width="270" height="11" rx="0" fill="#132d45" stroke="none" stroke-width="2"/>
+<text x="994" y="186" fill="#ffffff" font-size="21" font-family="Arial, Liberation Sans, sans-serif" text-anchor="start" font-weight="700">B    Array processor</text>
+<rect x="1398" y="152" width="246" height="392" rx="9" fill="#ffffff" stroke="#703697" stroke-width="2"/>
+<rect x="1398" y="152" width="246" height="51" rx="8" fill="#703697" stroke="none" stroke-width="2"/>
+<rect x="1398" y="192" width="246" height="11" rx="0" fill="#703697" stroke="none" stroke-width="2"/>
+<text x="1416" y="186" fill="#ffffff" font-size="21" font-family="Arial, Liberation Sans, sans-serif" text-anchor="start" font-weight="700">3 × INMP441</text>
+<text x="265" y="251" fill="#006962" font-size="19" font-family="Arial, Liberation Sans, sans-serif" text-anchor="end" font-weight="700">SCK</text>
+<text x="451" y="251" fill="#006962" font-size="19" font-family="Arial, Liberation Sans, sans-serif" text-anchor="start" font-weight="700">12</text>
+<text x="358.0" y="235" fill="#006962" font-size="17" font-family="Arial, Liberation Sans, sans-serif" text-anchor="middle" font-weight="700">SPI2 clock</text>
+<path d="M282 244H434" stroke="#006962" stroke-width="2.5"/>
+<path d="M282 244l12 -6v12Z" fill="#006962"/>
+<text x="265" y="294" fill="#006962" font-size="19" font-family="Arial, Liberation Sans, sans-serif" text-anchor="end" font-weight="700">MOSI</text>
+<text x="451" y="294" fill="#006962" font-size="19" font-family="Arial, Liberation Sans, sans-serif" text-anchor="start" font-weight="700">11</text>
+<text x="358.0" y="278" fill="#006962" font-size="17" font-family="Arial, Liberation Sans, sans-serif" text-anchor="middle" font-weight="700">Data in</text>
+<path d="M282 287H434" stroke="#006962" stroke-width="2.5"/>
+<path d="M282 287l12 -6v12Z" fill="#006962"/>
+<text x="265" y="337" fill="#006962" font-size="19" font-family="Arial, Liberation Sans, sans-serif" text-anchor="end" font-weight="700">MISO</text>
+<text x="451" y="337" fill="#006962" font-size="19" font-family="Arial, Liberation Sans, sans-serif" text-anchor="start" font-weight="700">13</text>
+<text x="358.0" y="321" fill="#006962" font-size="17" font-family="Arial, Liberation Sans, sans-serif" text-anchor="middle" font-weight="700">Data out</text>
+<path d="M282 330H434" stroke="#006962" stroke-width="2.5"/>
+<path d="M434 330l-12 -6v12Z" fill="#006962"/>
+<text x="265" y="380" fill="#006962" font-size="19" font-family="Arial, Liberation Sans, sans-serif" text-anchor="end" font-weight="700">CSN</text>
+<text x="451" y="380" fill="#006962" font-size="19" font-family="Arial, Liberation Sans, sans-serif" text-anchor="start" font-weight="700">10</text>
+<text x="358.0" y="364" fill="#006962" font-size="17" font-family="Arial, Liberation Sans, sans-serif" text-anchor="middle" font-weight="700">Select</text>
+<path d="M282 373H434" stroke="#006962" stroke-width="2.5"/>
+<path d="M282 373l12 -6v12Z" fill="#006962"/>
+<text x="265" y="423" fill="#006962" font-size="19" font-family="Arial, Liberation Sans, sans-serif" text-anchor="end" font-weight="700">GDO0</text>
+<text x="451" y="423" fill="#006962" font-size="19" font-family="Arial, Liberation Sans, sans-serif" text-anchor="start" font-weight="700">4</text>
+<text x="358.0" y="407" fill="#006962" font-size="17" font-family="Arial, Liberation Sans, sans-serif" text-anchor="middle" font-weight="700">TX</text>
+<path d="M282 416H434" stroke="#006962" stroke-width="2.5"/>
+<path d="M282 416l12 -6v12Z" fill="#006962"/>
+<text x="265" y="466" fill="#006962" font-size="19" font-family="Arial, Liberation Sans, sans-serif" text-anchor="end" font-weight="700">GDO2</text>
+<text x="451" y="466" fill="#006962" font-size="19" font-family="Arial, Liberation Sans, sans-serif" text-anchor="start" font-weight="700">5</text>
+<text x="358.0" y="450" fill="#006962" font-size="17" font-family="Arial, Liberation Sans, sans-serif" text-anchor="middle" font-weight="700">RX</text>
+<path d="M282 459H434" stroke="#006962" stroke-width="2.5"/>
+<path d="M434 459l-12 -6v12Z" fill="#006962"/>
+<text x="54" y="496" fill="#006962" font-size="18" font-family="Arial, Liberation Sans, sans-serif" text-anchor="start" font-weight="400">3V3-A  /  GND</text>
+<text x="54" y="524" fill="#006962" font-size="18" font-family="Arial, Liberation Sans, sans-serif" text-anchor="start" font-weight="400">303.941 MHz   •   ASK</text>
+<text x="687" y="251" fill="#132d45" font-size="19" font-family="Arial, Liberation Sans, sans-serif" text-anchor="end" font-weight="700">39</text>
+<text x="993" y="251" fill="#132d45" font-size="19" font-family="Arial, Liberation Sans, sans-serif" text-anchor="start" font-weight="700">12</text>
+<text x="840.0" y="235" fill="#132d45" font-size="17" font-family="Arial, Liberation Sans, sans-serif" text-anchor="middle" font-weight="700">SCLK</text>
+<path d="M704 244H976" stroke="#132d45" stroke-width="2.5"/>
+<path d="M976 244l-12 -6v12Z" fill="#132d45"/>
+<text x="687" y="294" fill="#132d45" font-size="19" font-family="Arial, Liberation Sans, sans-serif" text-anchor="end" font-weight="700">40</text>
+<text x="993" y="294" fill="#132d45" font-size="19" font-family="Arial, Liberation Sans, sans-serif" text-anchor="start" font-weight="700">11</text>
+<text x="840.0" y="278" fill="#132d45" font-size="17" font-family="Arial, Liberation Sans, sans-serif" text-anchor="middle" font-weight="700">MOSI   /   stereo ref</text>
+<path d="M704 287H976" stroke="#132d45" stroke-width="2.5"/>
+<path d="M976 287l-12 -6v12Z" fill="#132d45"/>
+<text x="687" y="337" fill="#132d45" font-size="19" font-family="Arial, Liberation Sans, sans-serif" text-anchor="end" font-weight="700">41</text>
+<text x="993" y="337" fill="#132d45" font-size="19" font-family="Arial, Liberation Sans, sans-serif" text-anchor="start" font-weight="700">13</text>
+<text x="840.0" y="321" fill="#132d45" font-size="17" font-family="Arial, Liberation Sans, sans-serif" text-anchor="middle" font-weight="700">MISO   /   speech</text>
+<path d="M704 330H976" stroke="#132d45" stroke-width="2.5"/>
+<path d="M704 330l12 -6v12Z" fill="#132d45"/>
+<text x="687" y="380" fill="#132d45" font-size="19" font-family="Arial, Liberation Sans, sans-serif" text-anchor="end" font-weight="700">42</text>
+<text x="993" y="380" fill="#132d45" font-size="19" font-family="Arial, Liberation Sans, sans-serif" text-anchor="start" font-weight="700">10</text>
+<text x="840.0" y="364" fill="#132d45" font-size="17" font-family="Arial, Liberation Sans, sans-serif" text-anchor="middle" font-weight="700">CS   /   active low</text>
+<path d="M704 373H976" stroke="#132d45" stroke-width="2.5"/>
+<path d="M976 373l-12 -6v12Z" fill="#132d45"/>
+<text x="687" y="423" fill="#132d45" font-size="19" font-family="Arial, Liberation Sans, sans-serif" text-anchor="end" font-weight="700">17</text>
+<text x="993" y="423" fill="#132d45" font-size="19" font-family="Arial, Liberation Sans, sans-serif" text-anchor="start" font-weight="700">18</text>
+<text x="840.0" y="407" fill="#132d45" font-size="17" font-family="Arial, Liberation Sans, sans-serif" text-anchor="middle" font-weight="700">READY   /   high</text>
+<path d="M704 416H976" stroke="#132d45" stroke-width="2.5"/>
+<path d="M704 416l12 -6v12Z" fill="#132d45"/>
+<path d="M704 459H976" stroke="#132d45" stroke-width="2"/>
+<text x="840" y="450" fill="#132d45" font-size="17" font-family="Arial, Liberation Sans, sans-serif" text-anchor="middle" font-weight="700">Common return</text>
+<text x="687" y="466" fill="#132d45" font-size="19" font-family="Arial, Liberation Sans, sans-serif" text-anchor="end" font-weight="700">GND</text>
+<text x="993" y="466" fill="#132d45" font-size="19" font-family="Arial, Liberation Sans, sans-serif" text-anchor="start" font-weight="700">GND</text>
+<text x="1229" y="251" fill="#703697" font-size="19" font-family="Arial, Liberation Sans, sans-serif" text-anchor="end" font-weight="700">4</text>
+<text x="1415" y="251" fill="#703697" font-size="19" font-family="Arial, Liberation Sans, sans-serif" text-anchor="start" font-weight="700">All SCK</text>
+<text x="1322.0" y="235" fill="#703697" font-size="17" font-family="Arial, Liberation Sans, sans-serif" text-anchor="middle" font-weight="700">BCLK</text>
+<path d="M1246 244H1398" stroke="#703697" stroke-width="2.5"/>
+<path d="M1398 244l-12 -6v12Z" fill="#703697"/>
+<text x="1229" y="294" fill="#703697" font-size="19" font-family="Arial, Liberation Sans, sans-serif" text-anchor="end" font-weight="700">5</text>
+<text x="1415" y="294" fill="#703697" font-size="19" font-family="Arial, Liberation Sans, sans-serif" text-anchor="start" font-weight="700">All WS</text>
+<text x="1322.0" y="278" fill="#703697" font-size="17" font-family="Arial, Liberation Sans, sans-serif" text-anchor="middle" font-weight="700">WS</text>
+<path d="M1246 287H1398" stroke="#703697" stroke-width="2.5"/>
+<path d="M1398 287l-12 -6v12Z" fill="#703697"/>
+<text x="1229" y="337" fill="#703697" font-size="19" font-family="Arial, Liberation Sans, sans-serif" text-anchor="end" font-weight="700">6</text>
+<text x="1415" y="337" fill="#703697" font-size="19" font-family="Arial, Liberation Sans, sans-serif" text-anchor="start" font-weight="700">M1 + M2 SD</text>
+<text x="1322.0" y="321" fill="#703697" font-size="17" font-family="Arial, Liberation Sans, sans-serif" text-anchor="middle" font-weight="700">Data 0</text>
+<path d="M1246 330H1398" stroke="#703697" stroke-width="2.5"/>
+<path d="M1246 330l12 -6v12Z" fill="#703697"/>
+<text x="1229" y="380" fill="#703697" font-size="19" font-family="Arial, Liberation Sans, sans-serif" text-anchor="end" font-weight="700">7</text>
+<text x="1415" y="380" fill="#703697" font-size="19" font-family="Arial, Liberation Sans, sans-serif" text-anchor="start" font-weight="700">M3 SD</text>
+<text x="1322.0" y="364" fill="#703697" font-size="17" font-family="Arial, Liberation Sans, sans-serif" text-anchor="middle" font-weight="700">Data 1</text>
+<path d="M1246 373H1398" stroke="#703697" stroke-width="2.5"/>
+<path d="M1246 373l12 -6v12Z" fill="#703697"/>
+<text x="1416" y="408" fill="#703697" font-size="18" font-family="Arial, Liberation Sans, sans-serif" text-anchor="start" font-weight="700">L/R straps</text>
+<text x="1416" y="437" fill="#703697" font-size="18" font-family="Arial, Liberation Sans, sans-serif" text-anchor="start" font-weight="400">M1 rear → GND</text>
+<text x="1416" y="465" fill="#703697" font-size="18" font-family="Arial, Liberation Sans, sans-serif" text-anchor="start" font-weight="400">M2 front L → 3V3-B</text>
+<text x="1416" y="493" fill="#703697" font-size="18" font-family="Arial, Liberation Sans, sans-serif" text-anchor="start" font-weight="400">M3 front R → GND</text>
+<text x="1416" y="521" fill="#703697" font-size="18" font-family="Arial, Liberation Sans, sans-serif" text-anchor="start" font-weight="400">VDD = 3V3-B</text>
+<text x="451" y="503" fill="#132d45" font-size="18" font-family="Arial, Liberation Sans, sans-serif" text-anchor="start" font-weight="700">SPI3 master   /   Wi-Fi</text>
+<text x="451" y="530" fill="#476179" font-size="18" font-family="Arial, Liberation Sans, sans-serif" text-anchor="start" font-weight="400">A17 internal pull-down</text>
+<text x="993" y="503" fill="#132d45" font-size="18" font-family="Arial, Liberation Sans, sans-serif" text-anchor="start" font-weight="700">SPI2 slave   /   USB only</text>
+<text x="993" y="530" fill="#476179" font-size="18" font-family="Arial, Liberation Sans, sans-serif" text-anchor="start" font-weight="400">B10 via 10 kΩ to 3V3-B</text>
+<rect x="36" y="570" width="246" height="250" rx="9" fill="#ffffff" stroke="#344fa8" stroke-width="2"/>
+<rect x="36" y="570" width="246" height="51" rx="8" fill="#344fa8" stroke="none" stroke-width="2"/>
+<rect x="36" y="610" width="246" height="11" rx="0" fill="#344fa8" stroke="none" stroke-width="2"/>
+<text x="54" y="604" fill="#ffffff" font-size="21" font-family="Arial, Liberation Sans, sans-serif" text-anchor="start" font-weight="700">2 × MAX98357A</text>
+<text x="265" y="665" fill="#344fa8" font-size="19" font-family="Arial, Liberation Sans, sans-serif" text-anchor="end" font-weight="700">Both BCLK</text>
+<text x="451" y="665" fill="#344fa8" font-size="19" font-family="Arial, Liberation Sans, sans-serif" text-anchor="start" font-weight="700">6</text>
+<text x="358.0" y="649" fill="#344fa8" font-size="17" font-family="Arial, Liberation Sans, sans-serif" text-anchor="middle" font-weight="700">Clock</text>
+<path d="M282 658H434" stroke="#344fa8" stroke-width="2.5"/>
+<path d="M282 658l12 -6v12Z" fill="#344fa8"/>
+<text x="265" y="708" fill="#344fa8" font-size="19" font-family="Arial, Liberation Sans, sans-serif" text-anchor="end" font-weight="700">Both LRC</text>
+<text x="451" y="708" fill="#344fa8" font-size="19" font-family="Arial, Liberation Sans, sans-serif" text-anchor="start" font-weight="700">7</text>
+<text x="358.0" y="692" fill="#344fa8" font-size="17" font-family="Arial, Liberation Sans, sans-serif" text-anchor="middle" font-weight="700">WS</text>
+<path d="M282 701H434" stroke="#344fa8" stroke-width="2.5"/>
+<path d="M282 701l12 -6v12Z" fill="#344fa8"/>
+<text x="265" y="751" fill="#344fa8" font-size="19" font-family="Arial, Liberation Sans, sans-serif" text-anchor="end" font-weight="700">Both DIN</text>
+<text x="451" y="751" fill="#344fa8" font-size="19" font-family="Arial, Liberation Sans, sans-serif" text-anchor="start" font-weight="700">8</text>
+<text x="358.0" y="735" fill="#344fa8" font-size="17" font-family="Arial, Liberation Sans, sans-serif" text-anchor="middle" font-weight="700">L + R</text>
+<path d="M282 744H434" stroke="#344fa8" stroke-width="2.5"/>
+<path d="M282 744l12 -6v12Z" fill="#344fa8"/>
+<text x="54" y="791" fill="#344fa8" font-size="18" font-family="Arial, Liberation Sans, sans-serif" text-anchor="start" font-weight="700">5 V  /  GND</text>
+<text x="451" y="593" fill="#344fa8" font-size="19" font-family="Arial, Liberation Sans, sans-serif" text-anchor="start" font-weight="700">I²S playback taps</text>
+<text x="518" y="664" fill="#344fa8" font-size="20" font-family="Arial, Liberation Sans, sans-serif" text-anchor="start" font-weight="400">A6    →   A1</text>
+<text x="518" y="707" fill="#344fa8" font-size="20" font-family="Arial, Liberation Sans, sans-serif" text-anchor="start" font-weight="400">A7    →   A2</text>
+<text x="518" y="750" fill="#344fa8" font-size="20" font-family="Arial, Liberation Sans, sans-serif" text-anchor="start" font-weight="400">A8    →   A15</text>
+<text x="451" y="793" fill="#344fa8" font-size="18" font-family="Arial, Liberation Sans, sans-serif" text-anchor="start" font-weight="700">Fit all three jumpers</text>
+<text x="993" y="593" fill="#703697" font-size="19" font-family="Arial, Liberation Sans, sans-serif" text-anchor="start" font-weight="700">I²S clock jumpers</text>
+<text x="993" y="632" fill="#703697" font-size="19" font-family="Arial, Liberation Sans, sans-serif" text-anchor="start" font-weight="400">B4   →   B8      BCLK</text>
+<text x="993" y="666" fill="#703697" font-size="19" font-family="Arial, Liberation Sans, sans-serif" text-anchor="start" font-weight="400">B5   →   B9      WS</text>
+<text x="993" y="716" fill="#703697" font-size="19" font-family="Arial, Liberation Sans, sans-serif" text-anchor="start" font-weight="700">SD pull-downs</text>
+<text x="993" y="753" fill="#703697" font-size="18" font-family="Arial, Liberation Sans, sans-serif" text-anchor="start" font-weight="400">B6 via 100 kΩ to GND</text>
+<text x="993" y="787" fill="#703697" font-size="18" font-family="Arial, Liberation Sans, sans-serif" text-anchor="start" font-weight="400">B7 via 100 kΩ to GND</text>
+<rect x="1398" y="570" width="246" height="250" rx="9" fill="#ffffff" stroke="#703697" stroke-width="2"/>
+<rect x="1398" y="570" width="246" height="51" rx="8" fill="#703697" stroke="none" stroke-width="2"/>
+<rect x="1398" y="610" width="246" height="11" rx="0" fill="#703697" stroke="none" stroke-width="2"/>
+<text x="1416" y="604" fill="#ffffff" font-size="21" font-family="Arial, Liberation Sans, sans-serif" text-anchor="start" font-weight="700">Array geometry</text>
+<text x="1416" y="655" fill="#703697" font-size="18" font-family="Arial, Liberation Sans, sans-serif" text-anchor="start" font-weight="400">Rear M1 is the timing</text>
+<text x="1416" y="684" fill="#703697" font-size="18" font-family="Arial, Liberation Sans, sans-serif" text-anchor="start" font-weight="400">reference. M2 and M3</text>
+<text x="1416" y="713" fill="#703697" font-size="18" font-family="Arial, Liberation Sans, sans-serif" text-anchor="start" font-weight="400">sit at the front.</text>
+<text x="1416" y="742" fill="#703697" font-size="18" font-family="Arial, Liberation Sans, sans-serif" text-anchor="start" font-weight="400">45 mm triangle</text>
+<text x="1416" y="771" fill="#703697" font-size="18" font-family="Arial, Liberation Sans, sans-serif" text-anchor="start" font-weight="400">Keep bottom ports</text>
+<text x="1416" y="800" fill="#703697" font-size="18" font-family="Arial, Liberation Sans, sans-serif" text-anchor="start" font-weight="400">clear of adhesive.</text>
+<text x="840" y="512" fill="#132d45" font-size="19" font-family="Arial, Liberation Sans, sans-serif" text-anchor="middle" font-weight="700">8 MHz   /   mode 1</text>
+<text x="840" y="542" fill="#476179" font-size="18" font-family="Arial, Liberation Sans, sans-serif" text-anchor="middle" font-weight="400">652 bytes every 10 ms</text>
+<path d="M738 567H942" stroke="#c4d2de" stroke-width="2"/>
+<text x="840" y="611" fill="#132d45" font-size="19" font-family="Arial, Liberation Sans, sans-serif" text-anchor="middle" font-weight="700">A → B   /   16 kHz</text>
+<text x="840" y="641" fill="#476179" font-size="18" font-family="Arial, Liberation Sans, sans-serif" text-anchor="middle" font-weight="400">160 samples per side</text>
+<path d="M738 666H942" stroke="#c4d2de" stroke-width="2"/>
+<text x="840" y="710" fill="#132d45" font-size="19" font-family="Arial, Liberation Sans, sans-serif" text-anchor="middle" font-weight="700">B → A   /   16 kHz</text>
+<text x="840" y="740" fill="#476179" font-size="18" font-family="Arial, Liberation Sans, sans-serif" text-anchor="middle" font-weight="400">160 mono samples</text>
+<path d="M738 765H942" stroke="#c4d2de" stroke-width="2"/>
+<text x="840" y="800" fill="#132d45" font-size="18" font-family="Arial, Liberation Sans, sans-serif" text-anchor="middle" font-weight="700">Home Assistant ↔ A only</text>
+<rect x="36" y="855" width="516" height="350" rx="9" fill="#ffffff" stroke="#344fa8" stroke-width="2"/>
+<rect x="36" y="855" width="516" height="51" rx="8" fill="#344fa8" stroke="none" stroke-width="2"/>
+<rect x="36" y="895" width="516" height="11" rx="0" fill="#344fa8" stroke="none" stroke-width="2"/>
+<text x="54" y="889" fill="#ffffff" font-size="21" font-family="Arial, Liberation Sans, sans-serif" text-anchor="start" font-weight="700">01    Stereo outputs   /   48 kHz</text>
+<text x="55" y="944" fill="#344fa8" font-size="20" font-family="Arial, Liberation Sans, sans-serif" text-anchor="start" font-weight="700">Left amp     SD_MODE → 5 V</text>
+<text x="55" y="980" fill="#344fa8" font-size="19" font-family="Arial, Liberation Sans, sans-serif" text-anchor="start" font-weight="700">Right amp     SD_MODE at divider junction</text>
+<path d="M99 1027H474" stroke="#344fa8" stroke-width="3"/>
+<rect x="134" y="1011" width="99" height="32" rx="0" fill="#ffffff" stroke="#344fa8" stroke-width="2"/>
+<text x="184" y="1033" fill="#344fa8" font-size="17" font-family="Arial, Liberation Sans, sans-serif" text-anchor="middle" font-weight="700">39 kΩ</text>
+<rect x="338" y="1011" width="99" height="32" rx="0" fill="#ffffff" stroke="#344fa8" stroke-width="2"/>
+<text x="388" y="1033" fill="#344fa8" font-size="17" font-family="Arial, Liberation Sans, sans-serif" text-anchor="middle" font-weight="700">10 kΩ</text>
+<circle cx="286" cy="1027" r="6" fill="#344fa8"/>
+<text x="55" y="1034" fill="#344fa8" font-size="19" font-family="Arial, Liberation Sans, sans-serif" text-anchor="start" font-weight="700">5 V</text>
+<text x="480" y="1034" fill="#344fa8" font-size="18" font-family="Arial, Liberation Sans, sans-serif" text-anchor="start" font-weight="700">GND</text>
+<text x="285" y="1061" fill="#344fa8" font-size="16" font-family="Arial, Liberation Sans, sans-serif" text-anchor="middle" font-weight="700">SD</text>
+<text x="55" y="1090" fill="#132d45" font-size="18" font-family="Arial, Liberation Sans, sans-serif" text-anchor="start" font-weight="400">Check SD with module fitted. Left &gt; 1.4 V.</text>
+<text x="55" y="1120" fill="#132d45" font-size="18" font-family="Arial, Liberation Sans, sans-serif" text-anchor="start" font-weight="400">Right 0.77–1.4 V. One 8 Ω speaker per amp.</text>
+<text x="55" y="1150" fill="#132d45" font-size="18" font-family="Arial, Liberation Sans, sans-serif" text-anchor="start" font-weight="400">Wire each speaker across its own OUT+ and OUT−.</text>
+<text x="55" y="1180" fill="#132d45" font-size="18" font-family="Arial, Liberation Sans, sans-serif" text-anchor="start" font-weight="400">Keep all speaker terminals isolated from GND.</text>
+<rect x="582" y="855" width="516" height="350" rx="9" fill="#ffffff" stroke="#006962" stroke-width="2"/>
+<rect x="582" y="855" width="516" height="51" rx="8" fill="#006962" stroke="none" stroke-width="2"/>
+<rect x="582" y="895" width="516" height="11" rx="0" fill="#006962" stroke="none" stroke-width="2"/>
+<text x="600" y="889" fill="#ffffff" font-size="21" font-family="Arial, Liberation Sans, sans-serif" text-anchor="start" font-weight="700">02    Grille   /   8 × WS2811</text>
+<text x="602" y="944" fill="#006962" font-size="19" font-family="Arial, Liberation Sans, sans-serif" text-anchor="start" font-weight="700">A14   →   330 Ω   →   DIN 1</text>
+<text x="602" y="984" fill="#006962" font-size="19" font-family="Arial, Liberation Sans, sans-serif" text-anchor="start" font-weight="700">3.3 V data     •     5 V pixel supply</text>
+<path d="M630 1026H1050" stroke="#006962" stroke-width="3"/>
+<rect x="614" y="1007" width="38" height="38" rx="8" fill="#006962" stroke="none" stroke-width="2"/>
+<text x="633" y="1032" fill="#ffffff" font-size="18" font-family="Arial, Liberation Sans, sans-serif" text-anchor="middle" font-weight="700">1</text>
+<rect x="673" y="1007" width="38" height="38" rx="8" fill="#006962" stroke="none" stroke-width="2"/>
+<text x="692" y="1032" fill="#ffffff" font-size="18" font-family="Arial, Liberation Sans, sans-serif" text-anchor="middle" font-weight="700">2</text>
+<rect x="732" y="1007" width="38" height="38" rx="8" fill="#006962" stroke="none" stroke-width="2"/>
+<text x="751" y="1032" fill="#ffffff" font-size="18" font-family="Arial, Liberation Sans, sans-serif" text-anchor="middle" font-weight="700">3</text>
+<rect x="791" y="1007" width="38" height="38" rx="8" fill="#006962" stroke="none" stroke-width="2"/>
+<text x="810" y="1032" fill="#ffffff" font-size="18" font-family="Arial, Liberation Sans, sans-serif" text-anchor="middle" font-weight="700">4</text>
+<rect x="850" y="1007" width="38" height="38" rx="8" fill="#006962" stroke="none" stroke-width="2"/>
+<text x="869" y="1032" fill="#ffffff" font-size="18" font-family="Arial, Liberation Sans, sans-serif" text-anchor="middle" font-weight="700">5</text>
+<rect x="909" y="1007" width="38" height="38" rx="8" fill="#006962" stroke="none" stroke-width="2"/>
+<text x="928" y="1032" fill="#ffffff" font-size="18" font-family="Arial, Liberation Sans, sans-serif" text-anchor="middle" font-weight="700">6</text>
+<rect x="968" y="1007" width="38" height="38" rx="8" fill="#006962" stroke="none" stroke-width="2"/>
+<text x="987" y="1032" fill="#ffffff" font-size="18" font-family="Arial, Liberation Sans, sans-serif" text-anchor="middle" font-weight="700">7</text>
+<rect x="1027" y="1007" width="38" height="38" rx="8" fill="#006962" stroke="none" stroke-width="2"/>
+<text x="1046" y="1032" fill="#ffffff" font-size="18" font-family="Arial, Liberation Sans, sans-serif" text-anchor="middle" font-weight="700">8</text>
+<text x="602" y="1070" fill="#132d45" font-size="18" font-family="Arial, Liberation Sans, sans-serif" text-anchor="start" font-weight="400">WS2811   •   DOUT to next DIN, 5 V in parallel.</text>
+<text x="602" y="1104" fill="#132d45" font-size="18" font-family="Arial, Liberation Sans, sans-serif" text-anchor="start" font-weight="400">Fit the resistor close to the first input.</text>
+<text x="602" y="1138" fill="#132d45" font-size="18" font-family="Arial, Liberation Sans, sans-serif" text-anchor="start" font-weight="400">Keep data short and run GND alongside it.</text>
+<text x="602" y="1172" fill="#132d45" font-size="18" font-family="Arial, Liberation Sans, sans-serif" text-anchor="start" font-weight="400">Check for flicker during RF and audio tests.</text>
+<rect x="1128" y="855" width="516" height="350" rx="9" fill="#ffffff" stroke="#a34317" stroke-width="2"/>
+<rect x="1128" y="855" width="516" height="51" rx="8" fill="#a34317" stroke="none" stroke-width="2"/>
+<rect x="1128" y="895" width="516" height="11" rx="0" fill="#a34317" stroke="none" stroke-width="2"/>
+<text x="1146" y="889" fill="#ffffff" font-size="21" font-family="Arial, Liberation Sans, sans-serif" text-anchor="start" font-weight="700">03    Controls   /   internal pull-ups</text>
+<text x="1148" y="943" fill="#a34317" font-size="19" font-family="Arial, Liberation Sans, sans-serif" text-anchor="start" font-weight="700">Normally open   •   one contact to GND</text>
+<text x="1148" y="984" fill="#132d45" font-size="19" font-family="Arial, Liberation Sans, sans-serif" text-anchor="start" font-weight="400">Left</text>
+<text x="1306" y="984" fill="#132d45" font-size="19" font-family="Arial, Liberation Sans, sans-serif" text-anchor="start" font-weight="400">Volume −</text>
+<text x="1516" y="984" fill="#a34317" font-size="19" font-family="Arial, Liberation Sans, sans-serif" text-anchor="start" font-weight="700">A47</text>
+<text x="1148" y="1019" fill="#132d45" font-size="19" font-family="Arial, Liberation Sans, sans-serif" text-anchor="start" font-weight="400">Centre</text>
+<text x="1306" y="1019" fill="#132d45" font-size="19" font-family="Arial, Liberation Sans, sans-serif" text-anchor="start" font-weight="400">Assist</text>
+<text x="1516" y="1019" fill="#a34317" font-size="19" font-family="Arial, Liberation Sans, sans-serif" text-anchor="start" font-weight="700">A18</text>
+<text x="1148" y="1054" fill="#132d45" font-size="19" font-family="Arial, Liberation Sans, sans-serif" text-anchor="start" font-weight="400">Right</text>
+<text x="1306" y="1054" fill="#132d45" font-size="19" font-family="Arial, Liberation Sans, sans-serif" text-anchor="start" font-weight="400">Volume +</text>
+<text x="1516" y="1054" fill="#a34317" font-size="19" font-family="Arial, Liberation Sans, sans-serif" text-anchor="start" font-weight="700">A21</text>
+<path d="M1148 1075H1624" stroke="#decbbf" stroke-width="2"/>
+<text x="1148" y="1109" fill="#132d45" font-size="18" font-family="Arial, Liberation Sans, sans-serif" text-anchor="start" font-weight="400">Momentary buttons with 20 ms debounce.</text>
+<text x="1148" y="1141" fill="#132d45" font-size="18" font-family="Arial, Liberation Sans, sans-serif" text-anchor="start" font-weight="400">Leave A9 and B EN free. Keep B5 → B9.</text>
+<text x="1148" y="1173" fill="#132d45" font-size="18" font-family="Arial, Liberation Sans, sans-serif" text-anchor="start" font-weight="400">Microphones stay powered while B is on.</text>
+<rect x="36" y="1239" width="1608" height="270" rx="9" fill="#ffffff" stroke="#132d45" stroke-width="2"/>
+<rect x="36" y="1239" width="1608" height="51" rx="8" fill="#132d45" stroke="none" stroke-width="2"/>
+<rect x="36" y="1279" width="1608" height="11" rx="0" fill="#132d45" stroke="none" stroke-width="2"/>
+<text x="54" y="1273" fill="#ffffff" font-size="21" font-family="Arial, Liberation Sans, sans-serif" text-anchor="start" font-weight="700">04    Power distribution     /     Regulated 5 V, 4 A provisional budget     •     Common GND</text>
+<text x="56" y="1330" fill="#132d45" font-size="20" font-family="Arial, Liberation Sans, sans-serif" text-anchor="start" font-weight="700">5 V jack → distribution PCB</text>
+<text x="56" y="1372" fill="#132d45" font-size="18" font-family="Arial, Liberation Sans, sans-serif" text-anchor="start" font-weight="400">A and B via verified 5 V inputs</text>
+<text x="56" y="1406" fill="#132d45" font-size="18" font-family="Arial, Liberation Sans, sans-serif" text-anchor="start" font-weight="400">Left amp and right amp</text>
+<text x="56" y="1440" fill="#132d45" font-size="18" font-family="Arial, Liberation Sans, sans-serif" text-anchor="start" font-weight="400">Eight-pixel chain</text>
+<text x="56" y="1474" fill="#132d45" font-size="18" font-family="Arial, Liberation Sans, sans-serif" text-anchor="start" font-weight="400">Separate high-current returns</text>
+<text x="433" y="1330" fill="#132d45" font-size="20" font-family="Arial, Liberation Sans, sans-serif" text-anchor="start" font-weight="700">Local rails</text>
+<text x="433" y="1372" fill="#132d45" font-size="18" font-family="Arial, Liberation Sans, sans-serif" text-anchor="start" font-weight="400">3V3-A → CC1101 VDD</text>
+<text x="433" y="1406" fill="#132d45" font-size="18" font-family="Arial, Liberation Sans, sans-serif" text-anchor="start" font-weight="400">3V3-B → M1, M2, M3 VDD</text>
+<text x="433" y="1440" fill="#132d45" font-size="18" font-family="Arial, Liberation Sans, sans-serif" text-anchor="start" font-weight="400">3.3 V logic on both S3 boards</text>
+<text x="433" y="1474" fill="#132d45" font-size="18" font-family="Arial, Liberation Sans, sans-serif" text-anchor="start" font-weight="400">Fit antenna before RF use</text>
+<path d="M412 1314v168" stroke="#c4d2de" stroke-width="2"/>
+<text x="828" y="1330" fill="#132d45" font-size="20" font-family="Arial, Liberation Sans, sans-serif" text-anchor="start" font-weight="700">Across supply and GND</text>
+<text x="828" y="1372" fill="#132d45" font-size="18" font-family="Arial, Liberation Sans, sans-serif" text-anchor="start" font-weight="400">Each amp   470–1000 µF / 10 V</text>
+<text x="828" y="1406" fill="#132d45" font-size="18" font-family="Arial, Liberation Sans, sans-serif" text-anchor="start" font-weight="400">Pixel 1   1000 µF / 10 V</text>
+<text x="828" y="1440" fill="#132d45" font-size="18" font-family="Arial, Liberation Sans, sans-serif" text-anchor="start" font-weight="400">Each mic   100 nF</text>
+<text x="828" y="1474" fill="#132d45" font-size="18" font-family="Arial, Liberation Sans, sans-serif" text-anchor="start" font-weight="400">Observe capacitor polarity</text>
+<path d="M807 1314v168" stroke="#c4d2de" stroke-width="2"/>
+<text x="1227" y="1330" fill="#132d45" font-size="20" font-family="Arial, Liberation Sans, sans-serif" text-anchor="start" font-weight="700">Isolate before USB flashing</text>
+<text x="1227" y="1372" fill="#132d45" font-size="18" font-family="Arial, Liberation Sans, sans-serif" text-anchor="start" font-weight="400">Unplug jack, feeds and harness.</text>
+<text x="1227" y="1406" fill="#132d45" font-size="18" font-family="Arial, Liberation Sans, sans-serif" text-anchor="start" font-weight="400">B first   /   dsp.yaml</text>
+<text x="1227" y="1440" fill="#132d45" font-size="18" font-family="Arial, Liberation Sans, sans-serif" text-anchor="start" font-weight="400">A second   /   stereo.yaml</text>
+<text x="1227" y="1474" fill="#132d45" font-size="18" font-family="Arial, Liberation Sans, sans-serif" text-anchor="start" font-weight="400">Reconnect only with power off.</text>
+<path d="M1206 1314v168" stroke="#c4d2de" stroke-width="2"/>
+<text x="38" y="1560" fill="#132d45" font-size="18" font-family="Arial, Liberation Sans, sans-serif" text-anchor="start" font-weight="700">BRITTON     /     ESPHome      •      Verify breakout labels, supply inputs and channel selection before use.</text>
+<text x="1642" y="1560" fill="#476179" font-size="17" font-family="Arial, Liberation Sans, sans-serif" text-anchor="end" font-weight="700">BENCH PROTOTYPE     /     REV 04</text>
+</svg>
