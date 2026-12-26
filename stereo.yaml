@@ -1,8 +1,7 @@
 substitutions:
   voice_overlay: |-
             if (id(slot) < 0 && wifi_ok) {
-              if (id(privacy).state) color=Color(95,0,0);
-              else if (!id(array_mic).online()) color=Color(255,45,0);
+              if (!id(array_mic).online()) color=Color(255,45,0);
               else if (id(voice_phase)==1) color=Color(0,255,95);
               else if (id(voice_phase)==2) color=Color(145,0,245);
               else if (id(voice_phase)==3) color=Color(200,245,255);
@@ -95,7 +94,6 @@ micro_wake_word:
     - if:
         condition: &can_start
           and:
-            - binary_sensor.is_off: privacy
             - binary_sensor.is_on: array_ready
             - lambda: return id(array_mic).online();
             - voice_assistant.connected:
@@ -177,16 +175,10 @@ binary_sensor:
     on_release:
       - script.execute: abort_voice
   - platform: gpio
-    name: Mic privacy
-    id: privacy
-    pin: {number: GPIO9, mode: INPUT_PULLUP}
-    on_press:
-      - script.execute: abort_voice
-    on_release:
-      - script.execute: arm_wake
-  - platform: gpio
     id: key18
     pin: {number: GPIO18, mode: INPUT_PULLUP, inverted: true}
+    filters:
+      - delayed_on_off: 20ms
     on_press:
       - if:
           condition: *can_start
@@ -196,10 +188,14 @@ binary_sensor:
   - platform: gpio
     id: key21
     pin: {number: GPIO21, mode: INPUT_PULLUP, inverted: true}
+    filters:
+      - delayed_on_off: 20ms
     on_press:
       - media_player.volume_up: stereo
   - platform: gpio
     id: key47
     pin: {number: GPIO47, mode: INPUT_PULLUP, inverted: true}
+    filters:
+      - delayed_on_off: 20ms
     on_press:
       - media_player.volume_down: stereo

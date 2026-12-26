@@ -9,19 +9,21 @@ Control a Home Decorators Collection Britton 52-inch LED fan (box item 1005 823 
 | RF bridge | [fan.yaml](fan.yaml) | Original ESP-WROOM-32, four pixels and [printable enclosure](#printable-enclosure) |
 | Stereo prototype | [stereo.yaml](stereo.yaml) on A and [dsp.yaml](dsp.yaml) on B | Two ESP32-S3 N16R8 boards, eight pixels, three microphones, two amps and speakers. Bench validation pending. |
 
-**Update both S3 boards together.** Revision 3 changes the SPI frame size and tags. Update both boards before reconnecting the harness. A mixed pair will stay offline. The pin map is unchanged. The original RF bridge remains independent.
+**Update both S3 boards together.** Revision 3 changes the SPI frame size and tags. Update both boards before reconnecting the harness. A mixed pair will stay offline. The electronics below use wiring revision 4 with the same revision 3 SPI protocol. The original RF bridge remains independent.
 
 **These pin maps differ.** The [original bench wiring](#bench-wiring), four-pixel notes and printable parts below apply only to the original bridge. Both builds share the RF commands, learning behavior and yellow glitch followed by a purple pulse.
 
 ## Dual-S3 stereo prototype
 
-![Stereo concept with three microphone ports, mute slider, two speaker grilles and eight concealed pixels](concept/exterior.png)
+[Parts and dimensions](#stereo-parts-and-dimensions) · [CAD and casting](#stereo-enclosure) · [Wiring](#system-schematic) · [Flash both boards](#flash-and-test-the-stereo-pair) · [Home Assistant](#home-assistant-setup) · [Fan package](#optional-bedroom-fan) · [First tests](#first-tests-and-troubleshooting) · [Bench checks](#hardware-acceptance-checklist)
+
+![Stereo enclosure with three microphone ports, three labelled keys, four grille fields and eight concealed pixels](concept/exterior.png)
 
 Board A runs ESPHome, Home Assistant Assist, local **Okay Nabu** detection, the stereo media player, controls, LEDs and CC1101. Board B is a dedicated audio processor with no configured radio or network stack. It runs an ESPHome external component on ESP-IDF. Both targets share [the S3 board configuration](s3-board.yaml) and require 16 MB flash and 8 MB octal PSRAM.
 
 ### System schematic
 
-[Open the full-size vector schematic](Docs/stereo-wiring.svg) to zoom in. A and B identify different boards. Numbers refer to GPIO labels, not header positions.
+[Open the revision 4 schematic](Docs/stereo-wiring.svg) to zoom in. Read GPIO numbers from the named board's silkscreen. The arrows show signal direction. The lower panels show the amplifier divider, pixel chain, momentary buttons and power branches. To regenerate the drawing from the repository root, run `python Docs/stereo_wiring.py` with Python 3.12 or later. The [drawing source](Docs/stereo_wiring.py) lists the connections explicitly. Update it alongside any pin changes.
 
 ![Pin-level wiring for both S3 boards, microphones, RF, amplifiers, speakers, pixels, switches and supply](Docs/stereo-wiring.svg)
 
@@ -41,45 +43,137 @@ Keep the SPI wiring short and route ground alongside it. Reserve A39–42 for th
 - Radio on SPI2. Connect SCK/MOSI/MISO/CSN to 12/11/13/10, GDO0 to 4 and GDO2 to 5. Use A 3V3 and common GND. Fit the antenna before transmitting.
 - Both MAX98357A modules share BCLK 6, LRC 7 and DIN 8. Add three physical jumpers **6 → 1, 7 → 2, 8 → 15** on A. They let the second I²S receiver sample the actual stereo output for echo reduction. Verify the modules use standard I²S.
 - On the left amp connect SD_MODE to 5 V. On the right start with 39 kΩ from 5 V to SD_MODE and 10 kΩ from SD_MODE to ground. Measure with the module connected. Right selection needs 0.77–1.4 V and left needs above 1.4 V. Check onboard pull resistors. Each 8 Ω speaker connects only across its own OUT+ and OUT−. **Never ground or join speaker negatives.** See the [MAX98357A guide](https://learn.adafruit.com/adafruit-max98357-i2s-class-d-mono-amp?view=all).
-- Drive eight 5 V WS2811s from A14 through one enabled 74AHCT125 gate and 330 Ω near DIN. Use the [pixel supply precautions](https://learn.adafruit.com/adafruit-neopixel-uberguide/best-practices). Keep RMT allocation at 96 symbols for the strip so RF receive and transmit can coexist.
-- Momentary switches to ground on 18 (Assist), 21 (volume up), 47 (volume down). Use a maintained DPDT for privacy. In **live**, ground A9 and leave B EN open. In **mute**, open A9 and ground B EN. Use separate poles. A9 has a pull-up, so a disconnected switch leaves voice disabled. The switch stops capture by holding the DSP in reset. It does not disconnect microphone power.
+- Connect **A14 → 330 Ω → DIN 1**. Fit the resistor at the first of eight 5 V WS2811s. Connect DOUT to the next DIN, power in parallel, and add 1,000 µF rated at least 10 V across the first supply input. The tested string accepts direct 3.3 V data. This leaves less logic margin on a 5 V string. Keep the lead short with a ground return alongside it and check for flicker under load. Keep RMT allocation at 96 symbols so the radio can coexist with the pixels.
+- Facing the front grille, wire the normally open keys from left to right to **A47 (−), A18 (Assist), A21 (+)**. Each closes to GND with a 20 ms debounce on both edges. Leave A9 and B EN externally unconnected. There is **no hardware microphone mute**. B powers the microphones whenever its 3V3 rail is live.
 
 **Array board B**
 
-- Feed all three [INMP441s](https://invensense.tdk.com/wp-content/uploads/2015/02/INMP441.pdf) from B 3V3 and common GND. Connect B4 to all SCK pins and B5 to all WS pins. Add two physical jumpers **4 → 8 and 5 → 9** on B. These clock the second receiver from the first.
+- Feed all three [INMP441s](https://product.tdk.com/system/files/dam/doc/product/sw_piezo/mic/mems-mic/data_sheet/inmp441.pdf#page=11) from B 3V3 and common GND. Connect B4 to all SCK pins and B5 to all WS pins. Add two physical jumpers **4 → 8 and 5 → 9** on B. These clock the second receiver from the first.
 - Rear M1 and front-left M2 share SD on B6. Strap M1 L/R low and M2 high to B 3V3. Front-right M3 uses B7 with L/R low. Fit a 100 kΩ pull-down on each SD line. Keep bottom acoustic ports clear.
-- Power the assembled prototype from one regulated 5 V supply with separate branches to each board, amp, LED string and buffer. Start with **5 V, 4 A** as a provisional supply allowance. The initial budget is 1 A for both S3s, 1 A for both amps, 0.48 A for eight pixels and 0.15 A for peripherals (2.63 A combined). Verify peaks and voltage drop on the bench. Fit 470–1000 µF rated at least 10 V across each amp branch and 100 nF at each microphone. Observe capacitor polarity. Verify each clone's 5 V input first. Use a common ground and keep the two 3V3 outputs separate. **Flash each board by USB in isolation** with the external supply and inter-board harness disconnected to avoid backfeeding. See [Espressif's board guide](https://docs.espressif.com/projects/esp-dev-kits/en/latest/esp32s3/esp-dev-kits-en-master-esp32s3.pdf).
+
+**Power for both boards**
+
+Feed regulated 5 V through the rear barrel jack to the distribution board. Verify the plug fit, polarity, jack and lead current rating before applying power. The photographs establish mechanical dimensions only. Meter the board’s connected pad groups, then wire separate power and return branches for each S3, each amp and the pixel chain. Use conductors suitable for the branch current. Do not assume a continuous 5 V rail across the board. Start with **5 V, 4 A** as a provisional supply allowance. The initial budget is 1 A for both S3s, 1 A for both amps, 0.48 A for eight pixels and 0.15 A for peripherals (2.63 A combined). Verify peaks and voltage drop on the bench. Fit 470–1000 µF rated at least 10 V across each amp branch and 100 nF at each microphone. Observe capacitor polarity. Verify each clone's 5 V input first. Use a common ground and keep the two 3V3 outputs separate. **Flash each board by USB in isolation** with the external supply and inter-board harness disconnected to avoid backfeeding. See [Espressif's board guide](https://docs.espressif.com/projects/esp-dev-kits/en/latest/esp32s3/esp-dev-kits-en-master-esp32s3.pdf#page=9).
 
 ### Flash and test the stereo pair
 
-Use the [installation instructions](#install) for the Python environment and secrets. Substitute these targets for fan.yaml. Run the commands from the repository root. The DSP board needs no secrets and uses USB for updates.
+For a built unit, disconnect barrel power, remove the whip, remove the eight deck screws and lift the deck clear of the SMA. Disconnect the lid harness, board feeds, signal harness and peripherals with power off. Leave the five local clock and reference jumpers in place. Both USB-C pairs face the front inside the case. Use one data plug at a time with the boards still clamped down.
+
+Label both ESP32-S3-DevKitC-1 N16R8 boards before connecting either one. Use the same checkout for both builds. The [ESPHome CLI](https://esphome.io/guides/cli/) compiles each YAML file into firmware and writes that image over USB.
+
+| Flash order | Target | Device name | Updates after installation |
+|---|---|---|---|
+| 1 · B · Microphone array | [dsp.yaml](dsp.yaml) | `britton-array` | USB only. No network credentials or Home Assistant entry. |
+| 2 · A · Main controller | [stereo.yaml](stereo.yaml) | `britton-stereo` | USB or [encrypted OTA](#encrypted-updates) using `fan_api_key`. |
+
+**Keep the repository together.** Both builds use `s3-board.yaml` and the local `components/` directory. A also includes `fan.yaml` and `frames.h`. Flashing `fan.yaml` directly selects the original ESP32 board and the wrong pins for the S3. The file under `home-assistant/` goes on the Home Assistant host.
+
+#### Prepare the builds
+
+Open PowerShell in the repository root. These firmware builds were verified with Python 3.12.11 and ESPHome 2026.12.2. The first build needs internet access for the ESP-IDF toolchain, dependencies and wake-word model. Skip the first two commands if the pinned version is already installed.
 
 ```powershell
-.venv/Scripts/esphome compile dsp.yaml
-.venv/Scripts/esphome compile stereo.yaml
-# Connect B alone with EN released
-.venv/Scripts/esphome run dsp.yaml
-# Disconnect B, then connect A alone
-.venv/Scripts/esphome run stereo.yaml
+python -m venv .venv
+.venv/Scripts/python -m pip install esphome==2026.12.2
+if (!(Test-Path secrets.yaml)) { Copy-Item secrets.example.yaml secrets.yaml }
 ```
 
-1. Verify PSRAM and flash sizes in the logs. Disconnect USB, wire the pair unpowered and start in live mode. Add **britton-stereo.local** in Home Assistant with the configured API key and select an Assist pipeline with speech recognition and speech synthesis.
-2. Check **Array link**. It requires consecutive valid frames. **Mic privacy** should turn on and the link should drop when muted. Unmute and allow B to reboot. If the link stays down, check B EN, the clock jumpers, CS, READY and ground. A valid link alone cannot detect a disconnected microphone.
-3. Press Assist, then test “Okay Nabu” from the front and both sides. In Bridge status mode green indicates listening, violet processing and cool white the response phase. Dim red means muted and orange-red indicates a missing link while Wi-Fi is up. Learning and transmission take priority.
-4. Start at low volume and play a left/right test through **Stereo** in Home Assistant. Its two FLAC pipelines feed a 48 kHz stereo mixer. Music ducks by 18 dB during Assist. This is a Home Assistant media player. Native Chromecast, AirPlay, Spotify Connect and Sendspin are not configured.
-5. Repeat speech tests with the fan and then music running. Compare false activations, missed words and dropouts at several volumes. Check RF transmission and learning during playback. Board A uses asynchronous RMT. The original bridge keeps blocking output. Both wait for completion before starting the 500 ms cooldown. Test the power rail under simultaneous audio and LED load before enclosing the boards.
+Edit the ignored `secrets.yaml` beside the firmware files. Set `wifi_ssid` and `wifi_password` for a 2.4 GHz network reachable from Home Assistant. Keep A's existing `fan_api_key` when upgrading. For a new board, run the following once, paste the output into the quoted `fan_api_key` value, and keep a private backup. This key is also used when pairing with Home Assistant.
 
-### Voice recovery and optional fan entity
+```powershell
+.venv/Scripts/python -c "import secrets,base64; print(base64.b64encode(secrets.token_bytes(32)).decode())"
+```
 
-Both the wake word and the Assist key require an unmuted, connected Assist client and a live array. A stops reporting the microphone as running after 150 ms without consecutive valid frames. The link sensor waits 500 ms before coming back on. Disconnecting either side of a voice session stops listening, clears the grille phase and restores music volume. A retries wake-word arming if a reconnect races session cleanup.
+Validate and compile both targets. Stop if either build fails. If you change the secrets or sources, compile again before using `upload`.
 
-For natural speed requests, install [the Home Assistant package](home-assistant/britton.yaml) on the Home Assistant host. With packages enabled, put it under the configured packages directory, for example `config/packages/britton.yaml` when `packages: !include_dir_named packages` is under `homeassistant:`. Replace any previous copy, check the four IDs in the script’s `buttons` mapping against your device registry, validate configuration, restart Home Assistant and expose **Bedroom fan** to Assist. Keep all three sections together. If merging by hand, merge the helper, script and template into their respective sections. See [Home Assistant template fans](https://www.home-assistant.io/integrations/template/#fan).
+```powershell
+.venv/Scripts/esphome config dsp.yaml
+.venv/Scripts/esphome config stereo.yaml
+.venv/Scripts/esphome compile dsp.yaml
+.venv/Scripts/esphome compile stereo.yaml
+```
 
-The fan displays the last requested speed. The package stores that request in `input_select.britton_requested_speed` and restores it without pressing buttons on startup. Control the fan through **Bedroom fan**. Editing the helper only changes the displayed state. A plain turn-on requests low. For an explicit percentage, Home Assistant Core 2026.12.3 runs the percentage action after its turn-on action, so only the percentage action sends the request. Zero maps to off, 1–33% to low (33%), 34–66% to medium (66%) and 67–100% to high (100%). The shared script spaces requests by 750 ms to accommodate the bridge cooldown. RF delivery is unconfirmed. Manual remote use, direct button presses, learning or missed transmissions can leave the display out of sync. Light toggle and reverse remain separate buttons.
+#### Flash B first
+
+1. Remove external 5 V power and disconnect the inter-board harness and powered peripherals. Leave B's EN released. With power off, fit **B4 → B8** and **B5 → B9**. Without these clocks B can reboot on an I²S read timeout after a successful flash.
+2. Connect only B with a USB data cable. Use the native **USB** port for firmware logs. The **UART** bridge on a dual-port board can also program it. Both YAML builds default to `USB_SERIAL_JTAG` logging, so UART may show only boot messages. Identify the new COM port with the first command below or Windows Device Manager.
+3. Replace `COM7` with B's actual port and wait for a successful write and verification.
+
+```powershell
+.venv/Scripts/python -m serial.tools.list_ports
+.venv/Scripts/esphome upload dsp.yaml --device COM7
+```
+
+If the port changes after reset, list ports again. To inspect B on its native USB port, run `.venv/Scripts/esphome logs dsp.yaml --device COM7` with the current port. Look for `britton-array` and PSRAM initialization. The link cannot complete while A is disconnected. Stop the log with Ctrl+C and unplug B.
+
+#### Flash A second
+
+Connect A alone, list ports again and substitute its port for `COM8`. A reused COM number is possible. Verify the target filename before uploading.
+
+```powershell
+.venv/Scripts/python -m serial.tools.list_ports
+.venv/Scripts/esphome upload stereo.yaml --device COM8
+```
+
+Use `.venv/Scripts/esphome logs stereo.yaml --device COM8` on A's native USB port to check for `britton-stereo`, PSRAM and a Wi-Fi address. Record the address if available. Check peripheral operation after assembly. If either upload stalls at connection, close serial monitors, hold **BOOT**, tap **RESET/EN**, release **BOOT**, list the ports again and repeat the upload. Tap **RESET** after a manual download if the application does not start.
+
+**Reconnect with all power off.** Remove USB, connect both boards, the five signal wires and common ground, the peripherals and the antenna. Check all five local audio jumpers, including B5 → B9. Apply regulated power. For network logs use `.venv/Scripts/esphome logs stereo.yaml --device britton-stereo.local`. For later A-only changes with a compatible protocol, use `.venv/Scripts/esphome run stereo.yaml --device OTA`. Repeat the isolated USB procedure for B.
+
+### Home Assistant setup
+
+#### Pair the main controller
+
+1. In **Settings → Devices & services**, configure the discovered **Britton stereo** device or choose **Add integration → ESPHome**. Enter `britton-stereo.local` or A's IP address, port `6053`, and the **value** of `fan_api_key` when asked for the encryption key. [ESPHome integration guide](https://www.home-assistant.io/integrations/esphome/)
+2. Assign A to its room. Confirm **Array link** is connected. Check for the **Stereo** player, **Grille**, **RF status** and the six RF buttons. B sends audio over SPI and has no separate integration.
+3. The buttons and media player work through the integration. The Device Builder app, MQTT, and permission for the device to perform Home Assistant actions are unnecessary for this configuration.
+
+#### Configure Assist and playback
+
+1. In **Settings → Voice assistants**, select or add an assistant with a language, the **Home Assistant** conversation agent, speech-to-text and text-to-speech. Use existing providers or Home Assistant Cloud if configured. For a [fully local setup](https://www.home-assistant.io/voice_control/voice_remote_local_assistant/) on Home Assistant OS, install and start **Speech-to-Phrase** or **Whisper** plus **Piper**, finish their Wyoming discovery under **Devices & services**, then select those engines and a matching language and voice.
+2. On the **Britton stereo** device page, set **Assistant** to that pipeline or choose **Preferred** if it is the default. Check **Wake word** is **Okay Nabu** where offered. A runs `micro_wake_word` locally. No server-side wake-word service is needed.
+3. Start at low volume. Send a stereo channel test from Home Assistant's media browser to **Stereo**. The [speaker media player](https://esphome.io/components/media_player/speaker/) requests 48 kHz FLAC from Home Assistant, stereo for music and mono for announcements. Initial volume is 20%. A21 raises volume and A47 lowers it. Native Chromecast, AirPlay, Spotify Connect and Sendspin are not configured.
+
+#### Optional Bedroom fan
+
+Install this package for a single speed-controlled fan that Assist can operate. Skip it if the six RF buttons are sufficient.
+
+1. Open A's device page and look up the entity IDs of **Fan off**, **Fan low**, **Fan medium** and **Fan high**. Use the send buttons. The **Learn** buttons start RF capture. Leave **Use learned codes** off for built-in commands.
+2. In Home Assistant's configuration directory, create `packages/` and copy [home-assistant/britton.yaml](home-assistant/britton.yaml) to `packages/britton.yaml`. Keep the helper, script and template together. Edit the four entries in the script's `buttons` mapping to match your IDs. The defaults are `button.britton_stereo_fan_off`, `button.britton_stereo_fan_low`, `button.britton_stereo_fan_medium` and `button.britton_stereo_fan_high`.
+3. Enable [Home Assistant packages](https://www.home-assistant.io/docs/configuration/packages/) in `configuration.yaml`. Merge the indented line under your existing `homeassistant:` key if present. Skip this edit if that directory is already included. The supplied file uses the `!include_dir_named` layout.
+
+```yaml
+homeassistant:
+  packages: !include_dir_named packages
+```
+
+4. Run **Developer tools → YAML → Check configuration** and restart Home Assistant after validation succeeds. Look for **Bedroom fan** (normally `fan.bedroom_fan`). If using a different package layout, load the file only once.
+5. Under **Settings → Voice assistants**, select the exposed entity count on the **Assist** card. On the **Expose** tab, [expose Bedroom fan to Assist](https://www.home-assistant.io/voice_control/voice_remote_expose_devices/) if needed. Check that learning controls are excluded. Test the fan in the UI, then say “Okay Nabu, turn on the bedroom fan” and “Okay Nabu, turn off the bedroom fan.”
+
+| Requested speed | RF command | Reported percentage |
+|---|---|---|
+| Off or 0% | Fan off | 0% |
+| Turn on without a speed, or 1–33% | Fan low | 33% |
+| 34–66% | Fan medium | 66% |
+| 67–100% | Fan high | 100% |
+
+The fan **shows the last request**. The helper `input_select.britton_requested_speed` restores that value without transmitting on startup. Editing the helper changes only the display. Home Assistant Core 2026.12.3 calls the percentage action after turn-on for explicit percentages, so the package sends just one command and spaces queued requests by 750 ms. Manual remote use, direct button presses, learning or missed transmissions can leave the display out of sync. **Light toggle** and **Reverse** remain separate buttons.
+
+### First tests and troubleshooting
+
+Press the A18 Assist button and ask for the time. Repeat with “Okay Nabu”. In **Bridge status**, green means listening, violet means processing and cool white means replying. Learning and transmission take priority. Music ducks by 18 dB when listening starts. Ending the request or losing the client or array restores music and clears the voice indicators.
+
+| Symptom | Check |
+|---|---|
+| A is online but the grille is orange-red | Check B power and EN, B4 → B8, B5 → B9, common ground, CS, READY and both SPI pin assignments. Both boards need revision 3. A drops the microphone after 150 ms without valid frames. Allow 500 ms of stable connectivity for **Array link** to return. |
+| Neither trigger starts | Both triggers require a connected Assist client and a live array. A retries wake-word arming every three seconds when eligible. |
+| Button works but wake word fails | Check the selected wake word and test in quiet. A healthy SPI link cannot detect a disconnected mic. Check B6/B7 and the three L/R straps. |
+| No music or spoken reply | Test **Stereo** directly. Check volume, amp power, SD_MODE voltages and whether A can reach Home Assistant's media URL. If music works, check the assistant's TTS provider. |
+| Speech fails mainly during music | Verify A6 → A1, A7 → A2 and A8 → A15. These capture both playback channels for echo cancellation. Test each speaker separately. |
+| Fan speed changes in the UI only | Test a direct **Fan low** press, wait a second, then press **Fan off**. If they work, check the four package IDs. Otherwise check [RF troubleshooting](#rf-evidence-and-troubleshooting). |
 
 ### Processing and limits
 
-[Board A](components/array_link/link.cpp) continuously drains 48 kHz stereo playback even during mute or link loss. Each channel passes through its own [63-tap FIR history](components/array_link/reference.h) before 3:1 decimation. The FIFO holds 1,024 stereo pairs and primes at 320 pairs (20 ms). Both channels share a read cursor and fractional interpolation phase. DMA and READY timestamps estimate relative drift over consecutive one-second windows. A discontinuity invalidates both channels together.
+[Board A](components/array_link/link.cpp) continuously drains 48 kHz stereo playback even during link loss. Each channel passes through its own [63-tap FIR history](components/array_link/reference.h) before 3:1 decimation. The FIFO holds 1,024 stereo pairs and primes at 320 pairs (20 ms). Both channels share a read cursor and fractional interpolation phase. DMA and READY timestamps estimate relative drift over consecutive one-second windows. A discontinuity invalidates both channels together.
 
 SPI3 operates in mode 1 at 8 MHz. Every 10 ms, one [652-byte full-duplex transaction](components/array_bus/frame.h) takes 652 µs of wire time. Revision 3 carries two 160-sample planes of signed 16-bit audio at 16 kHz, left then right. A sends both references with a sample counter or marks both silent. B returns the previous processed speech block in the first plane with a zero-padded second plane and a capture block sequence. Both checksums cover the entire header and payload. A publishes only the 320 bytes of mono speech.
 
@@ -108,22 +202,91 @@ To exercise the fan package in an isolated Python 3.14 environment with `homeass
 
 ### Hardware acceptance checklist
 
+Use A's network logs during powered tests. B's diagnostics use native USB. For live B logging, first verify a power arrangement that prevents USB and the external supply from feeding the same board. Otherwise check B separately with the microphone array and clock jumpers powered from B, and use A's network counters for the assembled pair.
+
 1. Check all six RF commands and the grille. Test range with the actual 433 MHz module before changing hardware. For poor range investigate a front end matched for the 315 MHz band and an antenna tuned near 304 MHz. Keep the carrier at 303.941 MHz.
 2. Verify stereo channels and continuous playback. Compare wake detection during left-only, right-only, identical and independent stereo playback at matched levels. Trigger RF during playback and confirm the radio returns to receive before the cooldown ends.
 3. Log a continuous hour with B live. A reports every ten seconds. Expect roughly 360,000 frames with no unexplained increases in gaps, bad frames, partial reads, DMA overruns, FIFO-full drops or starvation. Depth is in 16 kHz samples before consumption. Check ppm and depth during steady playback. B reports late/bad frames, reference resets, peak sample levels, microphone lags and separate L/R reference offsets in samples. Watch for restarts, a rising slow counter or max_us approaching the 10,000 µs processing budget.
-4. Verify each mic by speaking close to each port separately and checking B peaks in M1/M2/M3 order. Test mute, DSP reset and Home Assistant restart while music is ducked. Confirm volume and colors recover and the wake word works after reconnection.
+4. Verify each mic by speaking close to each port separately and checking B peaks in M1/M2/M3 order. Test the three buttons, DSP reset and Home Assistant restart while music is ducked. Confirm volume and colors recover and the wake word works after reconnection.
 5. Record successful wakes, misses, false triggers and transcription errors at fixed positions in quiet, then at each fan speed, then over music at several volumes. Compare the same phrases at the same distance.
 6. Exercise playback, RF, Assist and full LED load together. Check supply droop, audio interference and resets. Repeat the tests after assembly and compare with the open bench.
 
 
-### Stereo enclosure study
+### Stereo enclosure
 
-![Second processor in blue above the orange RF bend and main S3 in green](concept/layout.png)
+[FreeCAD assembly](concept/Stereo.FCStd) · [Casting molds](concept/Casting.FCStd) · [STL and STEP archive](concept/Stereo-parts.zip) · [1:1 foam patterns](concept/Foam-templates.pdf) · [Print and assembly guide](concept/README.md) · [Generator](concept/Stereo.FCMacro)
 
-[FreeCAD model](concept/Stereo.FCStd) · [Generator](concept/Stereo.FCMacro). The 242 × 130 mm concept retains the 49 mm RF bend, raises the DSP above it, exposes four rear USB openings and places the microphones on a 45 mm triangle. The lid reaches 66 mm at the controls and the antenna reaches 116 mm. The cyan rings and trim illustrate appearance. Only the front pixels are driven. Board and speaker sizes are estimates. The model checks solid overlaps and reserves 30 × 15 × 25 mm ahead of A's antenna. Separate closed-back speaker cups use perimeter seals, foam baffles, compliant pads and wire seals. Each mic has a port gasket, slotted seat and retaining ring. The orange parts represent compliant inserts. The rear inlet, distribution block and open wiring channels reserve routing space. Confirm fasteners, lead exits, gasket compression, antenna position, switches, buffer, wiring and mounts against physical parts. Check that neither speaker radiator is obstructed. **Do not print this as a finished enclosure.**
+The **244 × 148 mm** case opens from above. The deck top is 63.20 mm above the tray bottom and the installed whip reaches 110 mm. Optional feet add 2 mm. The deck carries both speakers, the three microphones and the button panel. Remove the whip and eight perimeter screws first. Both USB-C pairs face inward toward the front grille. The rear barrel jack supplies the assembled unit.
 
+![Exploded view with removable antenna, button panel, populated deck, hood and tray](concept/exploded.png)
+
+**Print the five gauges and cast one trial bushing first.** The CAD checks cover nominal solid geometry. Check actual screw fit, compressed foam, plunger travel, wiring, cable access and plug engagement before a full print. The [build guide](concept/README.md) covers clamp order, casting and print orientation.
+
+### Stereo parts and dimensions
+
+All dimensions are in **mm**. Ø indicates diameter. The middle column records caliper readings and supplied dimensions. The last column separates calculations from chosen fits and allowances. Heights are relative to the outside bottom of the tray. The optional feet add 2 to heights above the table. The tray floor is 3.00, the side walls are 2.60 and the deck skin is 3.20. The original single-board bridge has its own [parts list](#printable-enclosure). Small components without supplied measurements have no guaranteed package clearance. Inspect the real parts during the trial fit.
+
+#### Electronics and panel hardware
+
+| Part and quantity | Measured or supplied | Calculated dimensions and CAD choices |
+|---|---|---|
+| 2 × AITRIP ESP32-S3 DevKitC-1 N16R8 | PCB 56.90 × 28.09 × 1.60, antenna overhang 6.27, USB overhang 0.40. Heights including PCB 4.74 at shield and 4.87 at USB. | Total length 63.57. Shield rises 3.14 and USB rises 3.27. Direct solder, no headers. Board undersides at Z16 (A) and Z40 (B). |
+| 2 × USB-C sockets per S3 | Shell depth 7.44, left and right margins 3.46 and 3.73, gap 2.93 with ports facing the viewer. | Equal widths assumed, (28.09 − 3.46 − 3.73 − 2.93) / 2 = 8.985 each, pitch 11.915. Allow one 14 × 9 × 22 plug body with 8 insertion travel and a 5 wide cable at a time. Onboard switch access gauges are Ø3.30. |
+| 3 × INMP441 | PCB Ø13.95 maximum, 13.65–13.66 along the notches, 12.06 between roots, PCB 0.98, populated 2.03, centered sound port Ø0.83. | Capsule rises 1.05. Modeled footprint 3.20 × 4.40. Seat Ø14.51, deck sound hole Ø3.20. Equilateral 45 pitch gives 38.97 front-to-rear separation. |
+| 2 × MAX98357A | 17.87 × 18.87 × 1.59, populated 2.93. Holes Ø2.67 and 2.64, inner gap 9.96. Edge margins 1.07, 1.15, 1.11 and 1.21. | Components rise 1.34. Hole pitch 9.96 + (2.67 + 2.64) / 2 ≈ 12.62, row about 2.48 from output edge. Direct solder. Verify M2.5 clearance on the gauge. |
+| 2 × DWEII 5 W, 8 Ω speaker modules | 99.57 × 44.63 × 21.07. Recessed body spans 85.42 and 30.50. Four Ø5.64 holes per module, margins 1.49. Tabs 1.93 thick, 10.01 from front and 8.94 from back. | Calculated pitch 90.95 × 36.01 after subtracting Ø5.64 and two margins from each outer span. The 20.88 tab stack differs by 0.19 from overall depth. CAD locates tabs from the front and keeps the full 21.07 envelope. |
+| 2 × moving faces per speaker | Ø36, recessed 1.00. Gap 7.49, end clearances 9.93 and 10.05, side clearances 4.22–4.29. | Pitch 36 + 7.49 = 43.49, centered on the module. Static grille clearance 1.00 + 1.60 = 2.60. Check excursion at volume. |
+| 1 × CC1101 board | 28.12 × 15.20 × 0.96. Holes Ø3.31 and 3.33 with 6.32 inner gap. SMA-end edge to nearest hole edge 6.07. | Pitch 6.32 + 3.32 = **9.64**. Hole row 6.07 + 1.66 = **7.73** from SMA end. |
+| 1 × SMA, whip and harness | Flange width 6.47, thickness 1.47, barrel Ø6.24–6.26, whip Ø6.49, about 50 overall with coupling. | Model uses Ø6.26 × 9 total connector projection including flange, Ø10.6 deck access, Ø9.3 × 8 coupling envelope. Bundle allowance Ø8, 22.5 straight reach from PCB center plane, R49 bend. |
+| 8 × WS2811, 5 V | Length 29.32. Lens Ø8 projects 6.59. Groove starts 12.50 from tip, Ø11.25 × 1.62 wide, lip Ø12.64. Body readings Ø12.16 and Ø12.56, shoulder Ø11.94. | Use maximum body Ø12.56. Groove center 13.31, far edge 14.12. Ø11.65 rack holes at 13 pitch in 1.20 stock give 0.42 axial play. Nominal radial clearance at the neck is 0.20 and the lip overlaps by 0.495 per side. Pixel 1 is at the right by A. |
+| 3 × normally open buttons | Thread Ø6.63 × 5.64, collar Ø9.27 × 2.27, rear depth 8.40 including collar, 20.59 with lead bend. Nut 9.80 across flats × 2.07. | Ø7 holes at 35 pitch. Nut across corners 11.32, projecting thread 5.64 − 1.65 − 2.07 = 1.92. Rear body Ø8.00 and cap Ø5.10 × 3.40 are visual allowances. |
+| 1 × prewired barrel jack | Bezel Ø9.81 × 3.98. Shank 7.61 across, 8.22 behind bezel. Nut width 10.88, thickness 1.81. | Ø8 hole through 2.60 wall. Allow 10.88 across flats, 12.56 across corners. 3.81 body length remains past nut. Check usable thread, flats and polarity. The modeled Ø2 pin and Ø5.60 opening are illustrative. Check the plug against the actual jack. |
+| 1 × solderable distribution PCB | 50.82 × 38.16 × 1.59. Two Ø3.18 holes, inner gap 37.36, end margins 3.39/3.41, side margins 17.47/17.29. Four Ø2.01 corner holes, gaps 42.41 × 29.74, margins about 2.18/2.06. | Use the two centered holes at 40.54 pitch on Z10.50 supports. Corner pitches 44.42 × 31.75 remain unused. Allow 7.50 under the board. |
+| 3 × electrolytics | Each Ø10.20 × 17.35 excluding leads. One 1,000 µF at DIN 1 and two 470–1,000 µF at amps, ≥10 V. | Ø11 pockets, 3.5 below the can for bent leads. Can top Z23.85. |
+| Small electrical parts | 3 × 100 nF, 2 × 100 kΩ, 2 × 10 kΩ, 1 × 39 kΩ, 1 × 330 Ω. Regulated 5 V external supply, hookup wire and disconnects. | Package sizes, wire lengths, plug internals and actual cable bend radii are unmeasured. Fit at the indicated nets, keep solder and wiring out of port and lift paths. |
+
+![Open tray showing the distribution PCB, internal USB sockets, RF carrier, capacitors and amplifier boards](concept/layout.png)
+
+#### Mounts, seals and fasteners
+
+![Deck underside showing the three microphone bridges, speaker fasteners and button panel](concept/underside.png)
+
+| Part | Stock or free size | Installed size or calculation |
+|---|---|---|
+| M2.5 button-head screws | Ø4.60 × 1.58 head. Available lengths 8, 12, 16 and 20. Washers Ø6 × 0.40. | Case uses **34 × 8 and 8 × 12**, with 38 washers. Combined head and washer 1.98. Deck recess Ø6.50 × 2.20. |
+| M2.5 heat-set inserts | Ø3.50 × 4 or × 3, proven Ø3.18 bore. | 42 × 4 long in enclosure. Bore depths 7.20 except 5.10 at microphone bridges. [Reach by location](concept/README.md#hardware-and-screw-reach). |
+| 8 × 15A silicone speaker bushings | Design Ø7.60 flanges × 1.20 each, waist Ø5.50 × 1.93, bore Ø4.30. | 4.33 free → 4.00 seated. Each flange nominally 1.035 under equal load, 13.75% compression. Nominal clearance per side is 0.07 at the ear and 0.10 at the sleeve. |
+| 8 × PETG compression stops | Design Ø4.10 sleeve × 4.00, Ø2.85 through, Ø7.60 × 1 flange. | 5.00 overall. Takes the washer load and limits bushing compression. |
+| 3 × Dragon Skin 10 mic rings and 6 × pads | Design Ø7.00 / Ø3.50 × 2.00 rings, 5 × 1.30 × 1.20 pads. | Target 1.70 ring and 1.00 pad thicknesses. Verify the center port stays open. |
+| 2 mm × 10 mm EVA tape | 4 seals, 4 hood pads and 6 radio pad layers. | Ø42.40 / Ø38.70 seals, 1.85 radial width. Seals and 6 × 4 hood pads seat at 1.60. Two 3 × 2 stacks of three layers seat at 4.80 each. |
+| 4 optional 15A feet | Design Ø13 × 3. | Ø13.40 × 1 pockets give 2 projection before adhesive. |
+| Casting fixture hardware | Production 6 × M2.5 × 12 and trial 4 × M2.5 × 12, each with a washer. | Additional 6 + 4 inserts Ø3.50 × 4. Reuse the screws and washers between molds and for the enclosure. TestInserts takes four more inserts. Allow 56 inserts for the case, both split molds and the gauge together. |
+
+![Rear 5 V barrel input and vents with both USB pairs inside](concept/rear.png)
+
+#### Printed parts list
+
+The following are nominal **print-oriented bounding dimensions**. Quantities for production and trial tooling are separate. See the [materials and casting instructions](concept/README.md#casting-the-silicone).
+
+| STL or STEP name | Quantity | Dimensions |
+|---|---:|---|
+| Tray / Deck / Controls | 1 each | 244 × 148 × 60 / 244 × 148 × 17.80 including bosses / 92 × 50 × 1.65 |
+| Carrier / Clamp / MicBridge | 1 / 8 / 3 | 22.20 × 22 × 12.52 / 8.30 × 7.20 × 2.20 / 7.20 × 28.80 × 3.20 |
+| Stop | 8 | Ø7.60 × 5.00 including flange |
+| Rack / Hood / Reflector | 1 each | 118 × 18 × 1.20 / 146 × 42 × 20.80 / 134 × 20 × 1.60 |
+| Diffuser or DiffuserFrosted | 1 | 144 × 1.60 × 39 upright. Frosted STL recesses up to 0.10 each face. |
+| BushMouldA / BushMouldB | 1 pair | 177 × 22 × 9.50 / 177 × 22 × 7.50. Twelve cavities. |
+| TrialMouldA / TrialMouldB | 1 pair | 34 × 22 × 9.50 / 34 × 22 × 7.50. One cavity. |
+| CorePin | 12, reuse trial pin | Ø4.30 × 20 shaft plus Ø7 × 3 grip, 23 overall |
+| MicMould / FootMould | 1 each | 82 × 30 × 5 / 84 × 30 × 6 |
+| TestSpeaker / TestPixels / TestInserts | 1 each | 46 × 102 × 1.60 / 64 × 18 × 1.20 / 53 × 12 × 9 |
+| TestButtons / TestJack | 1 each | 54 × 18 × 1.65 / 54 × 2.60 × 18 |
+
+![Open silicone molds for microphones and feet, both production halves, pins and cast bushings](concept/casting.png)
 
 ## Bench wiring
+
+**Original ESP-WROOM-32 bridge only.** For the two S3 boards, use the [revision 4 pin map](#system-schematic).
 
 Disconnect USB before wiring. Use short leads, 3.3 V logic and common ground. Use the GPIO numbers printed on the board. With the **component side facing you and SMA pointing right**, the [module drawing](Docs/cc1101-433mhz_05.png) shows the following pairs from top to bottom. Check pin 1 before connecting from underneath because the view flips.
 
@@ -152,6 +315,8 @@ In Home Assistant, **Grille** starts at 35% brightness in **Bridge status** on e
 | Quick fade into one purple pulse | A 60 ms transition and 360 ms pulse return the grille to its current status. This indicates local transmission only. The fan provides no acknowledgement. |
 
 ## Install
+
+This section flashes the original single-board bridge. For the voice satellite, follow [Flash and test the stereo pair](#flash-and-test-the-stereo-pair).
 
 Use ESPHome 2026.12.2 as the reference version. From this directory in PowerShell, with Python installed, skip the first two lines if the local environment is already set up.
 
@@ -195,7 +360,7 @@ Leave **Use learned codes** off and test Fan low, then Fan off. The sketch and [
 | Reverse | 1595 |
 | Light toggle | 1598 |
 
-The sketch uses 303.941 MHz and [Arduino RC-Switch protocol 11](https://github.com/sui77/rc-switch/blob/master/RCSwitch.cpp) with a 332 microsecond pulse. Each press sends 12 bits most significant first followed by sync, three times. In low/high pulse units, zero is 1/2, one is 2/1 and sync is 36/1. Each frame lasts 24.236 ms. ESPHome retains GPIO25 for TX instead of the sketch's GPIO2 and requests 0 dBm. The sketch left power at the library default.
+The sketch uses 303.941 MHz and [Arduino RC-Switch protocol 11](https://github.com/sui77/rc-switch/blob/master/RCSwitch.cpp) with a 332 microsecond pulse. Each press sends 12 bits most significant first followed by sync, three times. In low/high pulse units, zero is 1/2, one is 2/1 and sync is 36/1. Each frame lasts 24.236 ms. The original ESPHome bridge uses GPIO25 for TX and Board A uses GPIO4. Both request 0 dBm. The earlier sketch used GPIO2 and the library's default power.
 
 ## Optional learning
 
@@ -310,4 +475,5 @@ After regenerating the smooth parts, run `python enclosure/frost_diffuser.py` fr
 - **Dual-S3 prototype.** Three microphone inputs occupy both capture peripherals on the array board. A separate SPI link leaves the main board free to play stereo audio, monitor the playback reference and run Assist alongside the existing radio. Keeping the original target lets the RF bridge remain usable while the stereo hardware is tested.
 - **Stereo revision 2.** The timing review exposed a fixed echo window, stale playback buffers and incomplete disconnect cleanup. Adaptive clock matching and delay search address gradual drift, while link monitoring, session cleanup and asynchronous RF reduce service interruptions. The acoustic inserts aim to reduce mechanical coupling before software cancellation.
 - **Stereo revision 3.** Preserve both playback channels through capture, clock matching and SPI so the DSP can learn each speaker path. The Home Assistant package sends one speed request per fan action and derives both state and percentage from the same helper.
+- **Stereo hardware revision 4.** Three debounced buttons, direct pixel data, barrel power and internal USB access. The wiring and enclosure change together. The inter-board audio protocol stays at revision 3.
 - **Revision 3 follow-up.** Tests exposed a missed quiet echo 40 ms behind the louder channel and amplified residuals after abrupt clock slips. Separating the lag searches and realigning the learned filters address both cases without changing the SPI frame or wiring. The bridge and Board A now reuse their API key for encrypted updates, removing the separate OTA password and its ESPHome warning.
