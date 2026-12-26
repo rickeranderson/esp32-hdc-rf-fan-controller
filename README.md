@@ -83,7 +83,9 @@ The fan displays the last requested speed. The package stores that request in `i
 
 SPI3 operates in mode 1 at 8 MHz. Every 10 ms, one [652-byte full-duplex transaction](components/array_bus/frame.h) takes 652 µs of wire time. Revision 3 carries two 160-sample planes of signed 16-bit audio at 16 kHz, left then right. A sends both references with a sample counter or marks both silent. B returns the previous processed speech block in the first plane with a zero-padded second plane and a capture block sequence. Both checksums cover the entire header and payload. A publishes only the 320 bytes of mono speech.
 
-[Board B](components/array_dsp/processor.cpp) starts the secondary receiver first and restarts on microphone DMA loss. The [front end](components/array_dsp/frontend.h) aligns three microphones within ±2 samples, averages them and delays that signal 40 ms. Each speaker gets its own 0–79.94 ms lag search, 512-tap adaptive filter and sample history. The DSP subtracts both predictions from the same microphone sample, then updates both filters from the shared residual normalized by their combined energy. A double-talk guard pauses adaptation and checks for coherent echo before resuming after drift. Missing or discontinuous reference blocks reset both paths. Gain and gating follow cancellation.
+[Board B](components/array_dsp/processor.cpp) starts the secondary receiver first and restarts on microphone DMA loss. The [front end](components/array_dsp/frontend.h) aligns three microphones within ±2 samples, averages them and delays that signal 40 ms. Each speaker gets its own 0–79.94 ms lag search, 512-tap adaptive filter and sample history. Each search subtracts the other speaker's predicted echo so a louder channel is less likely to mask a quieter one. Both filters learn from the same remaining error, normalized by their combined energy.
+
+When someone speaks over playback, the double-talk guard pauses adaptation. A sudden timing jump can resemble speech, so the DSP also checks the stereo prediction one sample earlier and later. It shifts both learned filters together only if the change explains at least 75% of microphone power and cuts prediction error power by at least a factor of four. For up to two seconds after a slip, the filters adapt faster around the main peaks and the gain controller avoids boosting the residual when echo dominates. Missing or discontinuous reference blocks still reset both paths.
 
 Each delay search repositions a 32 ms filter window. Reflections beyond that window, repeated sample slips and speaker distortion can still reduce cancellation. Identical stereo channels provide only a combined path estimate until independent audio returns. Check the real-time processing budget on B with both channels active before increasing tap counts.
 
@@ -100,7 +102,9 @@ cl /EHsc /std:c++17 /Fo.esphome/test_frames.obj /Fe.esphome/test_frames.exe test
 .esphome/test_frames.exe
 ```
 
-[The timing regression](test_echo.cpp) compares final output to simulated microphone input, including gating and gain. The abrupt sample-slip cases are diagnostic only. [The stereo regression](test_stereo.cpp) compares smoothed residual power before gain against a zero-reference control over the last 2.5 s of 14 s trials. It exercises different path delays, clock drift, either speaker alone, identical channels and opposite polarity. Both tests are synthetic. To exercise the fan package in an isolated Python 3.14 environment with `homeassistant==2026.12.3`, run `python test_britton_fan.py` from the repository root. It intercepts button presses locally.
+[The timing regression](test_echo.cpp) checks both pre-gain residual power and final output against simulated microphone input during repeated sample slips at ±50 ppm. It also checks recovery after a one-sample jump in each direction and preservation of an independent near-end signal during playback. [The stereo regression](test_stereo.cpp) compares smoothed residual power before gain against a zero-reference control over the last 2.5 s of 14 s trials. It checks independent delays, clock drift, either speaker alone, identical channels and opposite polarity. With paths 40 ms apart it also requires the quieter path to be located at one quarter and one eighth of the louder path's amplitude, on either channel. Both tests are synthetic.
+
+To exercise the fan package in an isolated Python 3.14 environment with `homeassistant==2026.12.3`, run `python test_britton_fan.py` from the repository root. It intercepts button presses locally.
 
 ### Hardware acceptance checklist
 
@@ -157,16 +161,26 @@ python -m venv .venv
 if (!(Test-Path secrets.yaml)) { Copy-Item secrets.example.yaml secrets.yaml }
 ```
 
-Edit the ignored secrets.yaml. Supply your 2.4 GHz Wi-Fi credentials. Keep existing random API and OTA credentials if already generated. For a fresh copy, replace both placeholders with unique values. These commands generate the API encryption key and OTA password respectively.
+Edit the ignored `secrets.yaml`. Supply your 2.4 GHz Wi-Fi credentials and keep the device's existing `fan_api_key`. For a **new device only**, generate a key with the following command and paste it into `fan_api_key` before building.
 
 ```powershell
 python -c "import secrets,base64; print(base64.b64encode(secrets.token_bytes(32)).decode())"
-python -c "import secrets; print(secrets.token_hex(20))"
+```
+
+Validate the configuration, then build and install the bridge firmware. For the stereo pair, use the [two-board commands](#flash-and-test-the-stereo-pair) instead.
+
+```powershell
 .venv/Scripts/esphome config fan.yaml
 .venv/Scripts/esphome run fan.yaml
 ```
 
-Use a USB data cable and select the serial port for the first flash. Later runs can use OTA. In Home Assistant open Settings > Devices & services > ESPHome, select the discovered bridge or add ceiling-fan-bridge.local by host or use its IP. Enter fan_api_key when prompted. When using Device Builder keep frames.h beside fan.yaml and merge the four secrets into its secrets file.
+Use a USB data cable and select the serial port for the first flash. In Home Assistant open Settings > Devices & services > ESPHome, select the discovered bridge or add ceiling-fan-bridge.local by host or use its IP. Enter `fan_api_key` when prompted. When using Device Builder keep frames.h beside fan.yaml and merge the three secrets into its secrets file.
+
+### Encrypted updates
+
+`fan.yaml` and `stereo.yaml` require [encrypted ESPHome OTA](https://esphome.io/components/ota/esphome/#enabling-encryption-on-an-existing-device) using the existing API key. Board B uses USB only. Keep the key backed up.
+
+For an existing bridge or Board A, check the running firmware's OTA log. If it reports `Encryption: offered, plaintext accepted` or `Encryption: required`, use the same API key to upload this build. If the firmware only accepts password updates, install this build over USB or follow ESPHome's two-step migration using the previous configuration and password first. Keep the old `fan_ota_password` until migration is complete. The new configuration ignores it. After the update, verify `Encryption: required` in the device log.
 
 ## Built-in commands
 
@@ -296,3 +310,4 @@ After regenerating the smooth parts, run `python enclosure/frost_diffuser.py` fr
 - **Dual-S3 prototype.** Three microphone inputs occupy both capture peripherals on the array board. A separate SPI link leaves the main board free to play stereo audio, monitor the playback reference and run Assist alongside the existing radio. Keeping the original target lets the RF bridge remain usable while the stereo hardware is tested.
 - **Stereo revision 2.** The timing review exposed a fixed echo window, stale playback buffers and incomplete disconnect cleanup. Adaptive clock matching and delay search address gradual drift, while link monitoring, session cleanup and asynchronous RF reduce service interruptions. The acoustic inserts aim to reduce mechanical coupling before software cancellation.
 - **Stereo revision 3.** Preserve both playback channels through capture, clock matching and SPI so the DSP can learn each speaker path. The Home Assistant package sends one speed request per fan action and derives both state and percentage from the same helper.
+- **Revision 3 follow-up.** Tests exposed a missed quiet echo 40 ms behind the louder channel and amplified residuals after abrupt clock slips. Separating the lag searches and realigning the learned filters address both cases without changing the SPI frame or wiring. The bridge and Board A now reuse their API key for encrypted updates, removing the separate OTA password and its ESPHome warning.

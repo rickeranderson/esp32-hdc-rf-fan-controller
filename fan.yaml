@@ -28,7 +28,7 @@ api:
     key: !secret fan_api_key
 ota:
   - platform: esphome
-    password: !secret fan_ota_password
+    encryption:  # Inherit the API key for both the bridge and stereo target.
 
 spi:
   clk_pin: GPIO18

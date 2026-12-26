@@ -10,7 +10,7 @@ using namespace britton;
 
 enum class Input { Stereo, Left, Right, Mono, Opposite };
 
-static void trial(Input mode,int extra_delay,int ppm) {
+static void trial(Input mode,int extra_delay,int ppm,float left_gain=1,float right_gain=1) {
   constexpr int blocks=1400;
   std::mt19937 rng(42);
   Decimator filter;
@@ -47,7 +47,7 @@ static void trial(Input mode,int extra_delay,int ppm) {
   for(int k=0;k<blocks;k++) {
     for(int j=0;j<N;j++) {
       int i=k*N+j-32; // Left path at 2 ms, right delayed independently.
-      int mic=int(.2f*(echo(i,false)+echo(i-extra_delay,true)));
+      int mic=int(.2f*(left_gain*echo(i,false)+right_gain*echo(i-extra_delay,true)));
       pair[2*j]=pair[2*j+1]=third[2*j]=mic*4096;
     }
     dsp.process(pair,third,wire.audio,out);
@@ -67,14 +67,14 @@ static void trial(Input mode,int extra_delay,int ppm) {
     assert(wire.valid(have ? REF : SILENT));
   }
   double db=10*std::log10((before+1)/(after+1));
-  std::printf("mode=%d path delta=%d samples drift=%d ppm offsets=%d/%d reduction=%.2f dB\n",
-              int(mode),extra_delay,ppm,dsp.left.offset,dsp.right.offset,db);
+  std::printf("mode=%d gains=%.3f/%.3f path delta=%d samples drift=%d ppm offsets=%d/%d reduction=%.2f dB\n",
+              int(mode),left_gain,right_gain,extra_delay,ppm,dsp.left.offset,dsp.right.offset,db);
   assert(!q.overflow && !q.underrun && before>0);
   assert(std::isfinite(db) && db>(ppm ? 10 : 20));
   if(extra_delay>EchoPath::TAPS)
     assert(std::abs(dsp.right.offset-dsp.left.offset-extra_delay)<=3);
   dsp.discontinuity();
-  assert(!dsp.left.energy && !dsp.right.energy && !dsp.hold && !dsp.locked);
+  assert(!dsp.left.energy && !dsp.right.energy && !dsp.hold && !dsp.locked && !dsp.recovery_blocks);
   assert(!dsp.left.offset && !dsp.right.offset);
   assert(dsp.cancel(0,1000,-2000)==0);
 }
@@ -83,6 +83,12 @@ int main() {
   // This case fails with a downmixed reference even if the two delays are close.
   trial(Input::Stereo,4,0);
   trial(Input::Stereo,640,0); // distinct windows, farther apart than one filter
+  // The stronger speaker alone can produce a misleadingly low residual.
+  // Require the quieter speaker to find its own window in either direction.
+  for(float weak:{.25f,.125f}) {
+    trial(Input::Stereo,640,0,1,weak);
+    trial(Input::Stereo,640,0,weak,1);
+  }
   trial(Input::Stereo,0,50);
   trial(Input::Stereo,4,50);
   trial(Input::Stereo,4,-50);
