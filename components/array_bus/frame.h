@@ -3,7 +3,7 @@
 #include <cstddef>
 namespace britton {
 constexpr int N = 160;  // 10 ms, 16 kHz
-constexpr uint32_t MIC = 0x4D494301, REF = 0x52454601;
+constexpr uint32_t MIC = 0x4D494302, REF = 0x52454602, SILENT = 0x49444c02;
 struct Frame {
   uint32_t kind, seq;
   int16_t samples[N];

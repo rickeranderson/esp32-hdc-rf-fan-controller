@@ -28,6 +28,7 @@ cc1101:
     number: GPIO4
     allow_other_uses: true
 remote_transmitter:
+  non_blocking: true
   pin:
     number: GPIO4
     allow_other_uses: true
@@ -91,8 +92,18 @@ micro_wake_word:
   models:
     - model: okay_nabu
   on_wake_word_detected:
-    - voice_assistant.start:
-        wake_word: !lambda return wake_word;
+    - if:
+        condition: &can_start
+          and:
+            - binary_sensor.is_off: privacy
+            - binary_sensor.is_on: array_ready
+            - lambda: return id(array_mic).online();
+            - voice_assistant.connected:
+            - not:
+                voice_assistant.is_running:
+        then:
+          - voice_assistant.start:
+              wake_word: !lambda return wake_word;
 voice_assistant:
   id: assist
   microphone: array_mic
@@ -101,7 +112,7 @@ voice_assistant:
   on_client_connected:
     - script.execute: arm_wake
   on_client_disconnected:
-    - micro_wake_word.stop:
+    - script.execute: abort_voice
   on_listening:
     - lambda: id(voice_phase) = 1;
     - mixer_speaker.apply_ducking:
@@ -112,39 +123,65 @@ voice_assistant:
     - lambda: id(voice_phase) = 2;
   on_tts_start:
     - lambda: id(voice_phase) = 3;
+  on_error:
+    - script.execute: restore_voice
+    - script.execute: arm_wake
   on_end:
-    - lambda: id(voice_phase) = 0;
-    - mixer_speaker.apply_ducking:
-        id: music
-        decibel_reduction: 0
-        duration: 400ms
+    - script.execute: restore_voice
     - script.execute: arm_wake
 script:
+  - id: restore_voice
+    mode: restart
+    then:
+      - lambda: id(voice_phase) = 0;
+      - mixer_speaker.apply_ducking:
+          id: music
+          decibel_reduction: 0
+          duration: 400ms
+  - id: abort_voice
+    mode: restart
+    then:
+      - script.stop: arm_wake
+      - micro_wake_word.stop:
+      - voice_assistant.stop:
+      - script.execute: restore_voice
   - id: arm_wake
     mode: restart
     then:
       - delay: 250ms
       - if:
-          condition:
-            and:
-              - binary_sensor.is_off: privacy
-              - voice_assistant.connected:
-              - not:
-                  voice_assistant.is_running:
+          condition: *can_start
           then:
             - micro_wake_word.start:
+interval:
+  - interval: 3s
+    then:
+      - if:
+          condition:
+            and:
+              - *can_start
+              - not:
+                  micro_wake_word.is_running:
+          then:
+            - script.execute: arm_wake
 binary_sensor:
   - platform: template
+    id: array_ready
     name: Array link
     device_class: connectivity
     lambda: return id(array_mic).online();
+    filters:
+      - delayed_on: 500ms
+    on_press:
+      - script.execute: arm_wake
+    on_release:
+      - script.execute: abort_voice
   - platform: gpio
     name: Mic privacy
     id: privacy
     pin: {number: GPIO9, mode: INPUT_PULLUP}
     on_press:
-      - micro_wake_word.stop:
-      - voice_assistant.stop:
+      - script.execute: abort_voice
     on_release:
       - script.execute: arm_wake
   - platform: gpio
@@ -152,8 +189,7 @@ binary_sensor:
     pin: {number: GPIO18, mode: INPUT_PULLUP, inverted: true}
     on_press:
       - if:
-          condition:
-            binary_sensor.is_off: privacy
+          condition: *can_start
           then:
             - micro_wake_word.stop:
             - voice_assistant.start:

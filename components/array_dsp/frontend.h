@@ -8,7 +8,7 @@ namespace britton {
 struct FrontEnd {
   float x[3][N+8]{}, dc[3]{}, gain=1, gate=0, floor=24;
   int shift[3]{};
-  float delay[3][N]{};
+  float delay[4][N]{};
   int block=0;
   static constexpr int TAPS=512;
   float w[TAPS]{}, history[2*TAPS]{}, energy=0;
@@ -27,8 +27,51 @@ struct FrontEnd {
     }
     if(best>0.48f) shift[c]=lag;
   }
-  // Normalized LMS on a mono reference. Keep 30 ms of near-end delay
-  // to allow for transfer latency. A residual echo is still possible.
+  // Search 0..80 ms of reference history in slices to limit worst-case CPU.
+  // Keep two ms ahead of the strongest path for earlier reflections.
+  static constexpr int SEARCH=1280, RING=2048;
+  float past[RING]{}, peak=0;
+  int write=0, scan=0, best_lag=0, candidate=-1, offset=0;
+  float residual=0, predicted_power=0;
+  int hold=0;
+  bool locked=false;
+  void reset_filter() {
+    std::fill_n(w,TAPS,0.f);
+    std::fill_n(history,2*TAPS,0.f);
+    energy=predicted_power=residual=0;
+    hold=0; locked=false;
+  }
+  void discontinuity() {
+    reset_filter();
+    std::fill_n(past,RING,0.f);
+    peak=0; scan=offset=0; candidate=-1;
+  }
+  void track(const float *mic,const int16_t *ref) {
+    for(int i=0;i<N;i++) past[(write+i)%RING]=ref[i];
+    float power=1;
+    for(int i=0;i<N;i+=2) power+=mic[i]*mic[i];
+    for(int lag=scan;lag<scan+64;lag++) {
+      float dot=0,den=1;
+      for(int i=0;i<N;i+=2) {
+        float v=past[(write+RING+i-lag)%RING];
+        dot+=v*mic[i]; den+=v*v;
+      }
+      if(den>1e4f && power>1e4f) {
+        float score=dot*dot/(power*den);
+        if(score>peak) { peak=score; best_lag=lag; }
+      }
+    }
+    scan+=64;
+    if(scan==SEARCH) {
+      if(peak>.25f && candidate>=0 && std::abs(candidate-best_lag)<=3) {
+        int next=std::max(0,best_lag-32);
+        if(std::abs(next-offset)>8 || (hold && peak>.80f)) { offset=next; reset_filter(); }
+      }
+      candidate=peak>.25f ? best_lag : -1;
+      scan=0; peak=0;
+    }
+  }
+  // Normalized LMS. Freeze updates during likely double talk once converged.
   float cancel(float near, float ref) {
     cursor=(cursor+TAPS-1)%TAPS;
     float old=history[cursor];
@@ -37,7 +80,12 @@ struct FrontEnd {
     float predicted=0;
     for(int j=0;j<TAPS;j++) predicted+=w[j]*history[cursor+j];
     float e=near-predicted;
-    if(energy>1e5f && std::abs(e)<3.f*std::sqrt(energy/TAPS)+300) {
+    predicted_power+=.01f*(predicted*predicted-predicted_power);
+    residual+=.01f*(e*e-residual);
+    if(predicted_power>100 && residual<.15f*predicted_power) locked=true;
+    if(hold) --hold;
+    if(locked && predicted_power>100 && residual>predicted_power*.65f) hold=480;
+    if(!hold && energy>1e5f && std::abs(e)<3.f*std::sqrt(energy/TAPS)+300) {
       float step=.12f*e/(energy+1e6f);
       for(int j=0;j<TAPS;j++) w[j]+=step*history[cursor+j];
     }
@@ -54,15 +102,17 @@ struct FrontEnd {
       }
     }
     align(1); align(2);
+    track(delay[block],ref);
     float clean[N], power=0;
     for(int i=0;i<N;i++) {
       float voice=0;
       for(int c=0;c<3;c++) voice+=x[c][i+5+shift[c]];
-      clean[i]=cancel(delay[block][i],ref[i]);
+      clean[i]=cancel(delay[block][i],past[(write+RING+i-offset)%RING]);
       delay[block][i]=voice/3;
       power+=clean[i]*clean[i];
     }
-    block=(block+1)%3;
+    write=(write+N)%RING;
+    block=(block+1)%4;
     float rms=std::sqrt(power/N);
     floor+= (rms<floor ? .12f : .0005f)*(rms-floor);
     float target=std::clamp(2800.f/(1+rms),.02f,8.f);

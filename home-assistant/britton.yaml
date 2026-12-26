@@ -1,0 +1,28 @@
+# Example Home Assistant package. Adjust the four entity IDs after discovery.
+template:
+  - fan:
+      - name: Bedroom fan
+        unique_id: britton_bedroom_fan
+        optimistic: true
+        speed_count: 3
+        turn_on:
+          - action: button.press
+            target:
+              entity_id: >-
+                {% set p = percentage | default(33, true) | int %}
+                {{ 'button.britton_stereo_fan_low' if p <= 33 else
+                   'button.britton_stereo_fan_medium' if p <= 66 else
+                   'button.britton_stereo_fan_high' }}
+        turn_off:
+          - action: button.press
+            target:
+              entity_id: button.britton_stereo_fan_off
+        set_percentage:
+          - action: button.press
+            target:
+              entity_id: >-
+                {% set p = percentage | int %}
+                {{ 'button.britton_stereo_fan_off' if p == 0 else
+                   'button.britton_stereo_fan_low' if p <= 33 else
+                   'button.britton_stereo_fan_medium' if p <= 66 else
+                   'button.britton_stereo_fan_high' }}

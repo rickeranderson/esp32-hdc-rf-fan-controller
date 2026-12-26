@@ -9,6 +9,8 @@ Control a Home Decorators Collection Britton 52-inch LED fan (box item 1005 823 
 | RF bridge | [fan.yaml](fan.yaml) | Original ESP-WROOM-32, four pixels and [printable enclosure](#printable-enclosure) |
 | Stereo prototype | [stereo.yaml](stereo.yaml) on A and [dsp.yaml](dsp.yaml) on B | Two ESP32-S3 N16R8 boards, eight pixels, three microphones, two amps and speakers. Bench validation pending. |
 
+**Update both S3 boards together.** Revision 2 uses new frame tags and rejects the original firmware on the other board. The original RF bridge remains independent.
+
 **These pin maps differ.** The [original bench wiring](#bench-wiring), four-pixel notes and printable parts below apply only to the original bridge. Both builds share the RF commands, learning behavior and yellow glitch followed by a purple pulse.
 
 ## Dual-S3 stereo prototype
@@ -46,7 +48,7 @@ Keep the SPI wiring short and route ground alongside it. Reserve A39–42 for th
 
 - Feed all three [INMP441s](https://invensense.tdk.com/wp-content/uploads/2015/02/INMP441.pdf) from B 3V3 and common GND. Connect B4 to all SCK pins and B5 to all WS pins. Add two physical jumpers **4 → 8 and 5 → 9** on B. These clock the second receiver from the first.
 - Rear M1 and front-left M2 share SD on B6. Strap M1 L/R low and M2 high to B 3V3. Front-right M3 uses B7 with L/R low. Fit a 100 kΩ pull-down on each SD line. Keep bottom acoustic ports clear.
-- Power the assembled prototype from one regulated 5 V supply with separate branches to each board, amp, LED string and buffer. Size it for the measured combined peak load plus margin. Verify each clone's 5 V input first. Use a common ground and keep the two 3V3 outputs separate. **Flash each board by USB in isolation** with the external supply and inter-board harness disconnected to avoid backfeeding. See [Espressif's board guide](https://docs.espressif.com/projects/esp-dev-kits/en/latest/esp32s3/esp-dev-kits-en-master-esp32s3.pdf).
+- Power the assembled prototype from one regulated 5 V supply with separate branches to each board, amp, LED string and buffer. Start with **5 V, 4 A** as a provisional supply allowance. The initial budget is 1 A for both S3s, 1 A for both amps, 0.48 A for eight pixels and 0.15 A for peripherals (2.63 A combined). Verify peaks and voltage drop on the bench. Fit 470–1000 µF rated at least 10 V across each amp branch and 100 nF at each microphone. Observe capacitor polarity. Verify each clone's 5 V input first. Use a common ground and keep the two 3V3 outputs separate. **Flash each board by USB in isolation** with the external supply and inter-board harness disconnected to avoid backfeeding. See [Espressif's board guide](https://docs.espressif.com/projects/esp-dev-kits/en/latest/esp32s3/esp-dev-kits-en-master-esp32s3.pdf).
 
 ### Flash and test the stereo pair
 
@@ -65,26 +67,54 @@ Use the [installation instructions](#install) for the Python environment and sec
 2. Check **Array link**. It requires consecutive valid frames. **Mic privacy** should turn on and the link should drop when muted. Unmute and allow B to reboot. If the link stays down, check B EN, the clock jumpers, CS, READY and ground. A valid link alone cannot detect a disconnected microphone.
 3. Press Assist, then test “Okay Nabu” from the front and both sides. In Bridge status mode green indicates listening, violet processing and cool white the response phase. Dim red means muted and orange-red indicates a missing link while Wi-Fi is up. Learning and transmission take priority.
 4. Start at low volume and play a left/right test through **Stereo** in Home Assistant. Its two FLAC pipelines feed a 48 kHz stereo mixer. Music ducks by 18 dB during Assist. This is a Home Assistant media player. Native Chromecast, AirPlay, Spotify Connect and Sendspin are not configured.
-5. Repeat speech tests with the fan and then music running. Compare false activations, missed words and dropouts at several volumes. Check RF transmission and learning during playback. RF output is still blocking. Test the power rail under simultaneous audio and LED load before enclosing the boards.
+5. Repeat speech tests with the fan and then music running. Compare false activations, missed words and dropouts at several volumes. Check RF transmission and learning during playback. Board A uses asynchronous RMT. The original bridge keeps blocking output. Both wait for completion before starting the 500 ms cooldown. Test the power rail under simultaneous audio and LED load before enclosing the boards.
+
+### Voice recovery and optional fan entity
+
+Both the wake word and the Assist key require an unmuted, connected Assist client and a live array. A stops reporting the microphone as running after 150 ms without consecutive valid frames. The link sensor waits 500 ms before coming back on. Disconnecting either side of a voice session stops listening, clears the grille phase and restores music volume. A retries wake-word arming if a reconnect races session cleanup.
+
+For natural speed requests, install [the Home Assistant package](home-assistant/britton.yaml) on the Home Assistant host. With packages enabled, put it under the configured packages directory, for example `config/packages/britton.yaml` when `packages: !include_dir_named packages` is under `homeassistant:`. Check the four button entity IDs against the device registry, validate configuration, restart Home Assistant and expose **Bedroom fan** to Assist. If you already have a `template:` section you can merge the fan list item there instead. See [Home Assistant template fans](https://www.home-assistant.io/integrations/template/#fan).
+
+The fan assumes the requested state. Off sends Fan off, 1–33% low, 34–66% medium and 67–100% high. A plain turn-on requests low. The RF bridge cannot confirm delivery and ignores overlapping commands, so manual remote use or missed commands can leave state out of sync. Light toggle and reverse remain separate buttons.
 
 ### Processing and limits
 
-[Board B](components/array_dsp/processor.cpp) captures two stereo I²S inputs with shared clocks. The [custom front end](components/array_dsp/frontend.h) removes DC, estimates delays over ±2 samples, aligns and averages three microphones, applies an adaptive mono echo filter, a soft noise gate and automatic gain. It buffers 30 ms of near-end audio. This is experimental delay-and-sum processing, without ESP-SR or calibrated direction finding.
+[Board A](components/array_link/link.cpp) continuously drains playback even during mute or link loss. A [63-tap low-pass filter](components/array_link/reference.h) precedes 3:1 decimation. The single-producer FIFO primes at 320 samples (20 ms), with room for 1024. It rejects incomplete reference blocks and flushes on discontinuity. DMA and READY interrupts timestamp the two independent clocks. Consecutive one-second averages estimate relative drift. A fractional interpolator adjusts the read rate and trims the queue at its guard bands.
 
-[Board A](components/array_link/link.cpp) clocks SPI3 in mode 1 at 8 MHz when B asserts READY. Each direction uses a [332-byte frame](components/array_bus/frame.h) every 10 ms with type/version, sequence, 160 signed 16-bit samples at 16 kHz and a checksum. A sends a downmixed, decimated playback reference. B returns mono speech. Link loss or corrupt frames suppress publication. A and B have independent playback and capture clocks. Drift, amplifier distortion, stereo separation, room reflections and DMA overruns can reduce echo suppression. Reliable wake-up over music is unverified.
+SPI3 operates in mode 1 at 8 MHz. Each [332-byte transaction](components/array_bus/frame.h) exchanges 160 mono samples at 16 kHz every 10 ms. Revision 2 sends an output sample counter from A, a capture block sequence from B and a checksum in both directions. A marks absent playback explicitly. B queues the preceding speech block before adaptive processing so processing time does not modulate READY. A corrupt or discontinuous reference resets echo alignment. A skips invalid microphone data.
+
+[Board B](components/array_dsp/processor.cpp) starts the secondary receiver first and restarts on microphone DMA loss to avoid persistent channel skew. The [front end](components/array_dsp/frontend.h) aligns mics within ±2 samples, delays near-end audio 40 ms and searches 0–79.94 ms of relative reference lag in 64-lag slices. Two consistent correlation peaks move the reference window, leaving about 2 ms before the dominant echo. The normalized LMS filter retains 512 taps (32 ms). A residual-power heuristic pauses updates during suspected double talk. Gain and gating follow cancellation.
+
+The delay search moves the filter window without extending its reflection coverage. Check worst-case S3 processing time before increasing tap count. [Espressif's S3 AFE documentation](https://docs.espressif.com/projects/esp-sr/en/latest/esp32s3/audio_front_end/README.html) lists two microphones for AEC. We kept the three-input custom front end. A two-channel AFE comparison remains possible. A mono reference cannot model arbitrary independent stereo paths.
 
 After generating the DSP build, run the synthetic test with a C++17 compiler, for example from a Visual Studio developer prompt.
 
 ```powershell
 cl /EHsc /std:c++17 /I.esphome/build/britton-array/src /Fo.esphome/test_array.obj /Fe.esphome/test_array.exe test_array.cpp
 .esphome/test_array.exe
+cl /O2 /EHsc /std:c++17 /I.esphome/build/britton-array/src /Fo.esphome/test_echo.obj /Fe.esphome/test_echo.exe test_echo.cpp
+.esphome/test_echo.exe
+cl /EHsc /std:c++17 /Fo.esphome/test_frames.obj /Fe.esphome/test_frames.exe test_frames.cpp
+.esphome/test_frames.exe
 ```
+
+[The timing regression](test_echo.cpp) compares output power to simulated mic input in the last 2.5 s of 14 s trials. A 2 ms single echo with ±50 ppm interpolated drift and deterministic ±15 µs jitter gave about 17 dB reduction with matching versus −7 dB without it. Abrupt single-sample slips still gave about −7 dB with matching. A negative number means output power increased. These measurements include gating and gain. They do not measure room echo return loss or wake-word accuracy. The slip cases are diagnostic only.
+
+### Hardware acceptance checklist
+
+1. Check all six RF commands and the grille. Test range with the actual 433 MHz module before changing hardware. For poor range investigate a front end matched for the 315 MHz band and an antenna tuned near 304 MHz. Keep the carrier at 303.941 MHz.
+2. Verify stereo channels and continuous playback. Trigger RF during playback and confirm the radio returns to receive before the cooldown ends.
+3. Log a continuous hour with B live. A reports every ten seconds. Expect roughly 360,000 frames with no unexplained increases in gaps, bad frames, partial reads, DMA overruns, FIFO-full drops or starvation. Depth is in 16 kHz samples before consumption. Check ppm and depth during steady playback. B reports late/bad frames, reference resets, peak sample levels and lags. Watch for restarts, a rising slow counter or max_us approaching the 10,000 µs processing budget.
+4. Verify each mic by speaking close to each port separately and checking B peaks in M1/M2/M3 order. Test mute, DSP reset and Home Assistant restart while music is ducked. Confirm volume and colors recover and the wake word works after reconnection.
+5. Record successful wakes, misses, false triggers and transcription errors at fixed positions in quiet, then at each fan speed, then over music at several volumes. Compare the same phrases at the same distance.
+6. Exercise playback, RF, Assist and full LED load together. Check supply droop, audio interference and resets. Repeat the tests after assembly and compare with the open bench.
+
 
 ### Stereo enclosure study
 
 ![Second processor in blue above the orange RF bend and main S3 in green](concept/layout.png)
 
-[FreeCAD model](concept/Stereo.FCStd) · [Generator](concept/Stereo.FCMacro). The 242 × 130 mm concept retains the 49 mm RF bend, raises the DSP above it, exposes four rear USB openings and places the microphones on a 45 mm triangle. The lid reaches 66 mm at the controls and the antenna reaches 116 mm. The cyan rings and trim illustrate appearance. Only the front pixels are driven. Board and speaker sizes are estimates. The model checks solid overlaps only. Fasteners, acoustic seals, wiring, switches, buffer, power distribution and final board mounts still need physical measurements. **Do not print this as a finished enclosure.**
+[FreeCAD model](concept/Stereo.FCStd) · [Generator](concept/Stereo.FCMacro). The 242 × 130 mm concept retains the 49 mm RF bend, raises the DSP above it, exposes four rear USB openings and places the microphones on a 45 mm triangle. The lid reaches 66 mm at the controls and the antenna reaches 116 mm. The cyan rings and trim illustrate appearance. Only the front pixels are driven. Board and speaker sizes are estimates. The model checks solid overlaps and reserves 30 × 15 × 25 mm ahead of A's antenna. Separate closed-back speaker cups use perimeter seals, foam baffles, compliant pads and wire seals. Each mic has a port gasket, slotted seat and retaining ring. The orange parts represent compliant inserts. The rear inlet, distribution block and open wiring channels reserve routing space. Confirm fasteners, lead exits, gasket compression, antenna position, switches, buffer, wiring and mounts against physical parts. Check that neither speaker radiator is obstructed. **Do not print this as a finished enclosure.**
 
 
 ## Bench wiring
@@ -104,7 +134,7 @@ Fit the antenna before transmitting. Power via the ESP32 USB port. GDO2 receives
 
 The four 5 V bullets use **GPIO16** on this ESP-WROOM-32. With power disconnected, connect GPIO16 through a 5 V 74AHCT125 buffer and a 330 Ω series resistor near the first DIN. Tie the active-low enable for that channel to ground. Chain DOUT to DIN. Check the input end and wire markings on your string. Use a regulated 5 V supply rated for the pixels at full white, with a common ground to the USB-powered ESP32. Keep the pixel supply positive separate from the USB supply. See [Adafruit’s pixel wiring recommendations](https://learn.adafruit.com/adafruit-neopixel-uberguide/best-practices). The enclosure model omits the buffer, supply and pixel leads.
 
-In Home Assistant, **Grille** starts at 35% brightness in **Bridge status** on each boot. Select None for a solid color, Rainbow or Scan for animation, or switch the light off. Select Bridge status again to resume automatic colors. Check red, green and blue individually in solid mode. Change `rgb_order: RGB` in fan.yaml if the channels differ.
+In Home Assistant, **Grille** starts at 35% brightness in **Bridge status** on each boot. Select None for a solid color, Rainbow or Scan for animation, or switch the light off. Select Bridge status again to resume automatic colors. Check red, green and blue individually in solid mode. Change `channel_colors: RGB` in fan.yaml if the channels differ.
 
 | Display | Meaning |
 |---|---|
@@ -262,3 +292,4 @@ After regenerating the smooth parts, run `python enclosure/frost_diffuser.py` fr
 - **Rear connections and concealed lighting ([43f24fe](https://github.com/rickeranderson/esp32-hdc-rf-fan-controller/commit/43f24fe)).** Moving the upright antenna toward the back grouped the connections at the rear and left the front for the illuminated grille. The carrier and cable path accommodate the requested 49 mm bend radius. A separate rack, reflector and opaque cover hide the bullet bodies while letting light reach the slots. The yellow glitch and purple pulse replaced the solid transmit colors to make each command visible without implying the fan acknowledged it.
 - **Clear PETG diffuser.** The initial print notes assumed a milky diffuser and suggested PETG throughout. The selected clear filament prompted texture on both faces to soften bright spots. Recessing the texture preserves the existing guide fit without changing the base. Matte charcoal PLA supplies the exterior finish, Jade White scatters reflected light and black PETG keeps the pressure-fit rack opaque. The optical result and mechanical fit still need a physical test.
 - **Dual-S3 prototype.** Three microphone inputs occupy both capture peripherals on the array board. A separate SPI link leaves the main board free to play stereo audio, monitor the playback reference and run Assist alongside the existing radio. Keeping the original target lets the RF bridge remain usable while the stereo hardware is tested.
+- **Stereo revision 2.** The timing review exposed a fixed echo window, stale playback buffers and incomplete disconnect cleanup. Adaptive clock matching and delay search address gradual drift, while link monitoring, session cleanup and asynchronous RF reduce service interruptions. The acoustic inserts aim to reduce mechanical coupling before software cancellation.

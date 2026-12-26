@@ -3,7 +3,9 @@
 #include "driver/i2s_std.h"
 #include "driver/spi_slave.h"
 #include "driver/gpio.h"
-#include "esp_log.h"
+#include "esphome/core/log.h"
+#include "esp_timer.h"
+#include <atomic>
 #include "esp_attr.h"
 
 namespace esphome::array_dsp {
@@ -13,6 +15,11 @@ static constexpr auto READY=GPIO_NUM_18;
 static void IRAM_ATTR armed(spi_slave_transaction_t *) { gpio_set_level(READY,1); }
 static void IRAM_ATTR done(spi_slave_transaction_t *) { gpio_set_level(READY,0); }
 
+static std::atomic<unsigned> overflow{0};
+static bool IRAM_ATTR lost(i2s_chan_handle_t,i2s_event_data_t *,void *) {
+  ++overflow;
+  return false;
+}
 static i2s_chan_handle_t input(bool primary) {
   i2s_chan_handle_t chan=nullptr;
   i2s_chan_config_t cfg=I2S_CHANNEL_DEFAULT_CONFIG(primary?I2S_NUM_0:I2S_NUM_1,
@@ -27,6 +34,9 @@ static i2s_chan_handle_t input(bool primary) {
   fmt.gpio_cfg.ws=primary?GPIO_NUM_5:GPIO_NUM_9;
   fmt.gpio_cfg.din=primary?GPIO_NUM_6:GPIO_NUM_7;
   ESP_ERROR_CHECK(i2s_channel_init_std_mode(chan,&fmt));
+  i2s_event_callbacks_t cb{};
+  cb.on_recv_q_ovf=lost;
+  ESP_ERROR_CHECK(i2s_channel_register_event_callback(chan,&cb,nullptr));
   return chan;
 }
 static void capture(void *) {
@@ -36,7 +46,10 @@ static void capture(void *) {
   static FrontEnd dsp;
   static int32_t pair[N*2],third[N*2];
   static int16_t audio[N],reference[N];
-  uint32_t seq=0, errors=0;
+  uint32_t seq=0, errors=0, previous=0;
+  bool playing=false;
+  unsigned worst=0, over_budget=0, resyncs=0;
+  int peaks[3]{};
   spi_slave_transaction_t t{};
   t.length=sizeof(tx)*8;
   t.tx_buffer=&tx;
@@ -46,25 +59,50 @@ static void capture(void *) {
     size_t l=0,r=0;
     ESP_ERROR_CHECK(i2s_channel_read(a,pair,sizeof(pair),&l,100));
     ESP_ERROR_CHECK(i2s_channel_read(b,third,sizeof(third),&r,100));
-    if(l!=sizeof(pair)||r!=sizeof(third)) esp_restart();
+    if(l!=sizeof(pair)||r!=sizeof(third)||overflow.exchange(0)) {
+      // Recreate both receivers together so one cannot stay a block behind.
+      ESP_LOGE("array","Microphone DMA discontinuity, restarting both receivers");
+      esp_restart();
+    }
+    int64_t started=esp_timer_get_time();
+    bool present=false;
     spi_slave_transaction_t *result=nullptr;
     std::fill_n(reference,N,0);
     if(pending && spi_slave_get_trans_result(SPI2_HOST,&result,0)==ESP_OK) {
       pending=false;
-      if(t.trans_len==t.length && rx.valid(REF) && seq-tx.seq==1)
-        std::copy_n(rx.samples,N,reference);
-      else errors++;
+      if(t.trans_len==t.length && seq-tx.seq==1 && (rx.valid(REF)||rx.valid(SILENT))) {
+        present=rx.kind==REF;
+        if(present) {
+          if(playing && rx.seq!=previous+N) { ++errors; dsp.discontinuity(); }
+          std::copy_n(rx.samples,N,reference);
+        }
+        previous=rx.seq;
+      } else errors++;
     }
-    dsp.process(pair,third,reference,audio);
+    // Queue the previous output before variable-cost DSP work. READY tracks RX cadence.
     if(!pending) {
       std::copy_n(audio,N,tx.samples);
       tx.seal(MIC,seq);
       ESP_ERROR_CHECK(spi_slave_queue_trans(SPI2_HOST,&t,portMAX_DELAY));
       pending=true;
     } else errors++;
-    if(++seq%1000==0)
-      ESP_LOGI("array","blocks=%lu late/bad=%lu lags=%d,%d",(unsigned long)seq,
-               (unsigned long)errors,dsp.shift[1],dsp.shift[2]);
+    if(!present && playing) { dsp.discontinuity(); ++resyncs; }
+    playing=present;
+    for(int i=0;i<N;i++) {
+      peaks[0]=std::max<int>(peaks[0],std::abs(pair[2*i]>>16));
+      peaks[1]=std::max<int>(peaks[1],std::abs(pair[2*i+1]>>16));
+      peaks[2]=std::max<int>(peaks[2],std::abs(third[2*i]>>16));
+    }
+    dsp.process(pair,third,reference,audio);
+    const unsigned cost=esp_timer_get_time()-started;
+    worst=std::max(worst,cost);
+    if(cost>=10000) ++over_budget;
+    if(++seq%1000==0) {
+      ESP_LOGI("array","blocks=%u late/bad=%u max_us=%u slow=%u resync=%u offset=%d peaks=%d/%d/%d lags=%d,%d",
+               unsigned(seq),unsigned(errors),worst,over_budget,resyncs,dsp.offset,
+               peaks[0],peaks[1],peaks[2],dsp.shift[1],dsp.shift[2]);
+      std::fill_n(peaks,3,0); worst=0;
+    }
   }
 }
 void Processor::setup() {

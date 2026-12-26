@@ -66,7 +66,7 @@ light:
     name: Grille
     pin: GPIO16
     chipset: WS2811
-    rgb_order: RGB
+    channel_colors: RGB
     num_leds: 4
     restore_mode: ALWAYS_OFF
     default_transition_length: 0s
@@ -189,7 +189,7 @@ script:
           condition:
             lambda: return id(slot) < 0 && (!id(use_learned).state || id(frames)[25 * index] != 0);
           then:
-            # Let the pixels refresh before the blocking RF burst.
+            # Let the pixels refresh before the RF burst.
             - lambda: id(tx_active) = true;
             - delay: 80ms
             - remote_transmitter.transmit_raw:
@@ -199,6 +199,8 @@ script:
             - text_sensor.template.publish:
                 id: feedback
                 state: "Replay requested"
+            - wait_until:
+                lambda: return !id(tx_active);
             - delay: 500ms
           else:
             - text_sensor.template.publish:

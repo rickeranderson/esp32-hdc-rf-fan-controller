@@ -39,7 +39,11 @@ def slash(x,y,z,w,d,h,a):
     return s
 shell=box(0,0,0,W,D,H,11).cut(box(3,3,3,W-6,D-6,H,9))
 lid=box(0,0,H,W,D,3,11)
-cuts=[]
+cuts=[box(131,126,5,10,6,8)]
+rubber="c58248"
+def rim(x,y,z,w,d,h,border):
+    return box(x-w/2,y-d/2,z,w,d,h).cut(box(x-w/2+border,y-d/2+border,z-1,w-2*border,d-2*border,h+2))
+
 for i in range(24):
     x=52+i*6
     s=box(x-1.7,-1,13,3.4,6,21)
@@ -47,7 +51,20 @@ for i in range(24):
     cuts.append(s)
 for sign in (-1,1):
     x=121+sign*90
-    add(inside,"Speaker",box(x-speaker_w/2,65-speaker_l/2,H-speaker_h,speaker_w,speaker_l,speaker_h,3),black)
+    # Separate closed backs. Seal the lead exit around the wire at assembly.
+    w,d=speaker_w+8,speaker_l+8
+    bottom=H-speaker_h-7
+    cup=box(x-w/2,65-d/2,bottom,w,d,speaker_h+6)
+    cavity=box(x-w/2+2,65-d/2+2,bottom+2,w-4,d-4,speaker_h+6)
+    bore=Part.makeCylinder(2.5,4,V(x,65+d/2-3,bottom+7),V(0,1,0))
+    add(inside,"SpeakerCup",cup.cut(cavity).cut(bore),slate)
+    add(inside,"WireSeal",Part.makeCylinder(2.5,2,V(x,65+d/2-2,bottom+7),V(0,1,0)),rubber)
+    add(inside,"CupSeal",rim(x,65,H-1,w,d,1,2),rubber)
+    add(inside,"Speaker",box(x-speaker_w/2,65-speaker_l/2,H-speaker_h-2,speaker_w,speaker_l,speaker_h,3),black)
+    add(inside,"BaffleFoam",rim(x,65,H-2,speaker_w,speaker_l,2,2),rubber)
+    for dx in (-12,12):
+        for dy in (-36,36):
+            add(inside,"IsolationPad",cyl(x+dx,65+dy,bottom+2,4,3),rubber)
     lid=lid.cut(box(x-17,22,59,34,86,6,5))
     grill=box(x-21,16,63,42,98,2,7)
     vents=[slash(x,29+i*4.5,62,30,2.5,5,sign*18) for i in range(17)]
@@ -67,6 +84,17 @@ for name,cx,z in (("MainS3",169,16),("ArrayS3",103,34)):
         "235c51" if name=="MainS3" else "176a96")
     add(inside,"Module",box(cx-9,128-pcb_l,z+1.6,18,25,3),"9ba6ac")
 add(base,"Housing",shell.cut(cuts),ink)
+add(inside,"PowerBlock",box(125,95,3,22,22,9),"9f4c36")
+add(inside,"PowerInlet",box(132,117,6,8,13,6),black)
+# Open cable runs under the boards. Leave ends clear for breakout.
+for y in (51,93):
+    for edge in (y,y+7):
+        add(base,"Trough",box(56,edge,3,64,1.5,2.8),slate)
+for x in (140,148):
+    add(base,"Trough",box(x,47,3,1.5,46,3),slate)
+# Keep a clear volume in front of the active module antenna.
+keepout=box(154,48,9,30,15,25)
+
 for x in (67,106):
     add(inside,"MAX98357",box(x-amp_w/2,69,6,amp_w,amp_l,1.6),"884ead")
     add(inside,"Terminal",box(x-5,70,7.6,10,6,8),"60ac87")
@@ -92,7 +120,12 @@ add(mast,"Whip",cyl(62,108,74,3.25,42),ink)
 add(top,"Collar",cyl(62,108,63,9,2).cut(cyl(62,108,62,5.3,5)),slate)
 spacing=45
 for n,x,y in [(1,121,20+spacing*3**.5/2),(2,121-spacing/2,20),(3,121+spacing/2,20)]:
-    add(inside,"Mic%d"%n,cyl(x,y,56,mic_d/2,4),"26474d")
+    add(inside,"Mic%d"%n,cyl(x,y,54,mic_d/2,4),"26474d")
+    add(inside,"MicGasket",cyl(x,y,58,6,2).cut(cyl(x,y,57,2,4)),rubber)
+    socket=cyl(x,y,53,mic_d/2+2,7).cut(cyl(x,y,52,mic_d/2+.25,9))
+    add(inside,"MicSeat",socket.cut(box(x-3,y-13,52,6,8,7)),slate)
+    add(inside,"MicRetainer",cyl(x,y,52,mic_d/2+2,1).cut(cyl(x,y,51,6,3)),rubber)
+    add(inside,"MicPad",cyl(x,y,53,7.5,1).cut(cyl(x,y,52,6,3)),rubber)
     lid=lid.cut(cyl(x,y,59,1.6,6))
     add(top,"MicRing",cyl(x,y,63,4,.4).cut(cyl(x,y,62,2,2)),cyan)
 for x in (94,121,148):
@@ -108,6 +141,7 @@ add(top,"MuteTrack",box(109,103,63,24,9,1,2),black)
 add(top,"MuteSlider",box(110,104,64,10,7,2,1),"ee7859")
 add(top,"Deck",lid,ink)
 for i,a in enumerate(parts):
+    assert a.Shape.common(keepout).Volume<0.001,a.Name
     for b in parts[:i]:
         if a.Shape.BoundBox.intersect(b.Shape.BoundBox):
             overlap=a.Shape.common(b.Shape).Volume

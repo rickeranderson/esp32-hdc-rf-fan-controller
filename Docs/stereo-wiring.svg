@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1560" height="1410" viewBox="0 0 1560 1410"><title>Britton dual S3 wiring schematic</title><rect width="1560" height="1410" fill="#f4f7fa"/>
 <text x="32" y="53" fill="#112741" font-family="DejaVu Sans,Arial,sans-serif" font-size="36" font-weight="700" text-anchor="start">BRITTON   /   DUAL S3</text>
-<text x="1526" y="49" fill="#006d6c" font-family="DejaVu Sans,Arial,sans-serif" font-size="19" font-weight="700" text-anchor="end">WIRING SCHEMATIC     •     PROTOTYPE  01     /     N16R8 × 2</text>
+<text x="1526" y="49" fill="#006d6c" font-family="DejaVu Sans,Arial,sans-serif" font-size="19" font-weight="700" text-anchor="end">WIRING SCHEMATIC     •     PROTOTYPE  02     /     N16R8 × 2</text>
 <text x="34" y="88" fill="#112741" font-family="DejaVu Sans,Arial,sans-serif" font-size="19" font-weight="400" text-anchor="start">Numbers are GPIOs on the named board. Equal rail names connect. All grounds are common. Keep 3V3-A and 3V3-B separate.</text>
 <rect x="30" y="124" width="215" height="345" rx="10" fill="white" stroke="#006d6c" stroke-width="2"/><path d="M30 168h215" stroke="#006d6c"/>
 <text x="48" y="154" fill="#006d6c" font-family="DejaVu Sans,Arial,sans-serif" font-size="21" font-weight="700" text-anchor="start">U3   CC1101</text>
@@ -171,10 +171,10 @@
 <text x="1066" y="1065" fill="#112741" font-family="DejaVu Sans,Arial,sans-serif" font-size="17" font-weight="400" text-anchor="start">SW1 is a maintained DPDT switch.</text>
 <text x="1066" y="1094" fill="#112741" font-family="DejaVu Sans,Arial,sans-serif" font-size="17" font-weight="400" text-anchor="start">A9 has no connection to any B GPIO.</text>
 <rect x="30" y="1132" width="741" height="225" rx="10" fill="white" stroke="#ab4717" stroke-width="2"/><path d="M30 1176h741" stroke="#ab4717"/>
-<text x="48" y="1162" fill="#ab4717" font-family="DejaVu Sans,Arial,sans-serif" font-size="21" font-weight="700" text-anchor="start">POWER   /   REGULATED 5 V DISTRIBUTION</text>
+<text x="48" y="1162" fill="#ab4717" font-family="DejaVu Sans,Arial,sans-serif" font-size="21" font-weight="700" text-anchor="start">POWER   /   5 V REGULATED    •    4 A DESIGN TARGET</text>
 <text x="48" y="1206" fill="#112741" font-family="DejaVu Sans,Arial,sans-serif" font-size="17" font-weight="400" text-anchor="start">5V → separate feeds to A, B, U4, U5, U6 and the LED string.</text>
 <text x="48" y="1235" fill="#112741" font-family="DejaVu Sans,Arial,sans-serif" font-size="17" font-weight="400" text-anchor="start">GND → A, B, radio, microphones, amplifiers, buffer, LEDs and switches.</text>
-<text x="48" y="1264" fill="#112741" font-family="DejaVu Sans,Arial,sans-serif" font-size="17" font-weight="400" text-anchor="start">Use separate speaker amp and LED returns to the supply ground.</text>
+<text x="48" y="1264" fill="#112741" font-family="DejaVu Sans,Arial,sans-serif" font-size="17" font-weight="400" text-anchor="start">470–1000 µF / 10 V per amp. Separate LED and amplifier returns.</text>
 <text x="48" y="1293" fill="#112741" font-family="DejaVu Sans,Arial,sans-serif" font-size="17" font-weight="400" text-anchor="start">100 nF close to U6 and each microphone across its local supply.</text>
 <text x="48" y="1322" fill="#112741" font-family="DejaVu Sans,Arial,sans-serif" font-size="17" font-weight="400" text-anchor="start">A and B have separate onboard regulators. Never join the 3V3 rails.</text>
 <text x="48" y="1351" fill="#112741" font-family="DejaVu Sans,Arial,sans-serif" font-size="17" font-weight="400" text-anchor="start">Disconnect shared power and harnesses for individual USB flashing.</text>
