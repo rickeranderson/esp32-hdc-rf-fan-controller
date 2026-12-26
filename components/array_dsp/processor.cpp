@@ -45,7 +45,8 @@ static void capture(void *) {
   ESP_ERROR_CHECK(i2s_channel_enable(a));
   static FrontEnd dsp;
   static int32_t pair[N*2],third[N*2];
-  static int16_t audio[N],reference[N];
+  static int16_t audio[N];
+  static StereoBlock reference;
   uint32_t seq=0, errors=0, previous=0;
   bool playing=false;
   unsigned worst=0, over_budget=0, resyncs=0;
@@ -67,26 +68,26 @@ static void capture(void *) {
     int64_t started=esp_timer_get_time();
     bool present=false;
     spi_slave_transaction_t *result=nullptr;
-    std::fill_n(reference,N,0);
     if(pending && spi_slave_get_trans_result(SPI2_HOST,&result,0)==ESP_OK) {
       pending=false;
       if(t.trans_len==t.length && seq-tx.seq==1 && (rx.valid(REF)||rx.valid(SILENT))) {
         present=rx.kind==REF;
         if(present) {
           if(playing && rx.seq!=previous+N) { ++errors; dsp.discontinuity(); }
-          std::copy_n(rx.samples,N,reference);
+          reference=rx.audio;  // Snapshot both planes before rearming DMA.
         }
         previous=rx.seq;
       } else errors++;
     }
     // Queue the previous output before variable-cost DSP work. READY tracks RX cadence.
     if(!pending) {
-      std::copy_n(audio,N,tx.samples);
+      std::copy_n(audio,N,tx.audio.left);
       tx.seal(MIC,seq);
       ESP_ERROR_CHECK(spi_slave_queue_trans(SPI2_HOST,&t,portMAX_DELAY));
       pending=true;
     } else errors++;
     if(!present && playing) { dsp.discontinuity(); ++resyncs; }
+    if(!present) reference={};
     playing=present;
     for(int i=0;i<N;i++) {
       peaks[0]=std::max<int>(peaks[0],std::abs(pair[2*i]>>16));
@@ -98,8 +99,8 @@ static void capture(void *) {
     worst=std::max(worst,cost);
     if(cost>=10000) ++over_budget;
     if(++seq%1000==0) {
-      ESP_LOGI("array","blocks=%u late/bad=%u max_us=%u slow=%u resync=%u offset=%d peaks=%d/%d/%d lags=%d,%d",
-               unsigned(seq),unsigned(errors),worst,over_budget,resyncs,dsp.offset,
+      ESP_LOGI("array","blocks=%u late/bad=%u max_us=%u slow=%u resync=%u offset=%d/%d peaks=%d/%d/%d lags=%d,%d",
+               unsigned(seq),unsigned(errors),worst,over_budget,resyncs,dsp.left.offset,dsp.right.offset,
                peaks[0],peaks[1],peaks[2],dsp.shift[1],dsp.shift[2]);
       std::fill_n(peaks,3,0); worst=0;
     }

@@ -1,28 +1,69 @@
-# Example Home Assistant package. Adjust the four entity IDs after discovery.
+# Home Assistant package. Edit the four button IDs below after discovery.
+# Tracks requests only. Restoring the helper does not transmit an RF command.
+input_select:
+  britton_requested_speed:
+    name: Britton last requested speed
+    options: ["off", "low", "medium", "high"]
+
+script:
+  britton_request_speed:
+    alias: Britton request fan speed
+    # Start via script.turn_on so the fan action is free to enqueue another speed.
+    mode: queued
+    sequence:
+      - variables:
+          speed: >-
+            {% set p = requested | int %}
+            {{ 'off' if p == 0 else 'low' if p <= 33 else
+               'medium' if p <= 66 else 'high' }}
+          buttons:
+            "off": button.britton_stereo_fan_off
+            low: button.britton_stereo_fan_low
+            medium: button.britton_stereo_fan_medium
+            high: button.britton_stereo_fan_high
+      - action: button.press
+        target:
+          entity_id: "{{ buttons[speed] }}"
+      - action: input_select.select_option
+        target:
+          entity_id: input_select.britton_requested_speed
+        data:
+          option: "{{ speed }}"
+      # The bridge has an 80 ms lead-in, up to 101 ms of RF and a 500 ms cooldown.
+      - delay:
+          milliseconds: 750
+
 template:
   - fan:
       - name: Bedroom fan
         unique_id: britton_bedroom_fan
-        optimistic: true
         speed_count: 3
+        availability: "{{ has_value('input_select.britton_requested_speed') }}"
+        state: "{{ not is_state('input_select.britton_requested_speed', 'off') }}"
+        percentage: >-
+          {{ {'low': 33, 'medium': 66, 'high': 100}.get(
+              states('input_select.britton_requested_speed'), 0) }}
         turn_on:
-          - action: button.press
-            target:
-              entity_id: >-
-                {% set p = percentage | default(33, true) | int %}
-                {{ 'button.britton_stereo_fan_low' if p <= 33 else
-                   'button.britton_stereo_fan_medium' if p <= 66 else
-                   'button.britton_stereo_fan_high' }}
+          # Core also calls set_percentage for explicit values, including zero.
+          - if: "{{ percentage is not defined or percentage is none }}"
+            then:
+              - action: script.turn_on
+                target:
+                  entity_id: script.britton_request_speed
+                data:
+                  variables:
+                    requested: 33
         turn_off:
-          - action: button.press
+          - action: script.turn_on
             target:
-              entity_id: button.britton_stereo_fan_off
+              entity_id: script.britton_request_speed
+            data:
+              variables:
+                requested: 0
         set_percentage:
-          - action: button.press
+          - action: script.turn_on
             target:
-              entity_id: >-
-                {% set p = percentage | int %}
-                {{ 'button.britton_stereo_fan_off' if p == 0 else
-                   'button.britton_stereo_fan_low' if p <= 33 else
-                   'button.britton_stereo_fan_medium' if p <= 66 else
-                   'button.britton_stereo_fan_high' }}
+              entity_id: script.britton_request_speed
+            data:
+              variables:
+                requested: "{{ percentage }}"

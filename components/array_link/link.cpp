@@ -64,14 +64,14 @@ static void drain(void *) {
     if(err!=ESP_OK || got!=sizeof(buf) || lost!=lost_dma.load()) {
       if(got || err!=ESP_ERR_TIMEOUT) ++partial;
       lost=lost_dma.load();
-      if(playing) { ++fifo.epoch; filter=Decimator{}; playing=false; }
+      if(playing) { ++fifo.epoch; filter.reset(); playing=false; }
       if(err!=ESP_OK && err!=ESP_ERR_TIMEOUT) vTaskDelay(1);
       continue;
     }
     playing=true;
-    float x;
+    StereoSample x;
     for(int i=0;i<96;i+=2)
-      if(filter.feed((buf[i]+buf[i+1])*.5f,x)) fifo.push(x);
+      if(filter.feed(buf[i],buf[i+1],x)) fifo.push(x);
   }
 }
 
@@ -135,11 +135,10 @@ void Link::run() {
       position=samples.load();
       stamp=dma_us.load();
     } while(position!=samples.load());
-    bool have=synced && fifo.read(tx.samples,position,int32_t(edge_us.load()-stamp));
+    bool have=synced && fifo.read(tx.audio,position,int32_t(edge_us.load()-stamp));
     depth.store(fifo.fill);
     starved.store(fifo.underrun);
     correction.store(int(fifo.ppm));
-    if(!have) std::fill_n(tx.samples,N,0);
     // Sequence is a 16 kHz output sample counter, including clock-off frames.
     tx.seal(have ? REF : SILENT,seq);
     seq+=N;
@@ -158,7 +157,7 @@ void Link::run() {
     good=now; last=rx.seq;
     if(current) last_ms_.store(now/1000);
     if(current && listeners_.load() && !gpio_get_level(GPIO_NUM_9))
-      publish_audio_({reinterpret_cast<uint8_t *>(rx.samples),sizeof(rx.samples)},audio_stream_info_);
+      publish_audio_({reinterpret_cast<uint8_t *>(rx.audio.left),sizeof(rx.audio.left)},audio_stream_info_);
   }
 }
 }

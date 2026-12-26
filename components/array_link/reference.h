@@ -5,10 +5,13 @@
 #include <cmath>
 
 namespace britton {
+struct StereoSample { float left, right; };
+
 // 63-tap windowed sinc, 7 kHz cutoff. Compute only every third output.
 struct Decimator {
   static constexpr int K=63;
-  float coef[K]{}, buf[2*K]{};
+  float coef[K]{};
+  StereoSample buf[2*K]{};
   int pos=0, phase=0;
   Decimator() {
     constexpr float pi=3.14159265f;
@@ -20,13 +23,20 @@ struct Decimator {
     }
     for(float &v:coef) v/=sum;
   }
-  bool feed(float sample,float &result) {
+  void reset() {
+    pos=phase=0;
+    std::fill_n(buf,2*K,StereoSample{});
+  }
+  bool feed(float left,float right,StereoSample &result) {
     pos=pos ? pos-1 : K-1;
-    buf[pos]=buf[pos+K]=sample;
+    buf[pos]=buf[pos+K]={left,right};
     if(++phase<3) return false;
     phase=0;
-    result=0;
-    for(int i=0;i<K;i++) result+=buf[pos+i]*coef[i];
+    result={};
+    for(int i=0;i<K;i++) {
+      result.left+=buf[pos+i].left*coef[i];
+      result.right+=buf[pos+i].right*coef[i];
+    }
     return true;
   }
 };
@@ -60,14 +70,15 @@ struct ClockMatch {
 };
 struct Reference {
   static constexpr unsigned CAP=1024, TARGET=2*N;
-  float data[CAP]{};
+  // One slot per stereo pair. Both channels always use the same time base.
+  StereoSample data[CAP]{};
   std::atomic<unsigned> head{0}, tail{0}, epoch{0}, overflow{0};
   unsigned seen=0, underrun=0, fill=0;
   bool primed=false;
   float phase=0, ppm=0, catchup=0;
   unsigned baseline=0;
   ClockMatch clock;
-  void push(float x) {
+  void push(StereoSample x) {
     unsigned h=head.load();
     if(h-tail.load()>=CAP) { ++overflow; ++epoch; return; }
     data[h%CAP]=x;
@@ -79,7 +90,7 @@ struct Reference {
     primed=false;
     phase=ppm=catchup=0; clock={};
   }
-  bool read(int16_t *out, unsigned position=0, int delta_us=0) {
+  bool read(StereoBlock &out, unsigned position=0, int delta_us=0) {
     if(seen!=epoch.load()) flush();
     unsigned t=tail.load();
     fill=head.load()-t;
@@ -94,8 +105,12 @@ struct Reference {
     catchup-=adjust;
     ppm=clock.rate+adjust+(fill<baseline-64 ? -100 : fill>baseline+64 ? 100 : 0);
     for(int i=0;i<N;i++) {
-      float a=data[t%CAP], b=data[(t+1)%CAP];
-      out[i]=int16_t(std::clamp(a+phase*(b-a),-32767.f,32767.f));
+      const auto &a=data[t%CAP], &b=data[(t+1)%CAP];
+      auto interpolate=[this](float x,float y) {
+        return int16_t(std::clamp(x+phase*(y-x),-32767.f,32767.f));
+      };
+      out.left[i]=interpolate(a.left,b.left);
+      out.right[i]=interpolate(a.right,b.right);
       phase+=1.f+ppm*.000001f;
       unsigned step=unsigned(phase);
       t+=step; phase-=step;

@@ -8,12 +8,23 @@ int main() {
   Frame f{};
   f.seal(MIC,25);
   assert(f.valid(MIC) && !f.valid(REF));
-  f.samples[14]++;
+  f.audio.left[14]++;
+  assert(!f.valid(MIC));
+  f.audio.right[N-1]=42;
+  f.seal(REF,160);
+  assert(f.valid(REF) && !f.valid(MIC));
+  f.audio.right[N-1]++;
+  assert(!f.valid(REF));
+  f.seal(MIC,26);
+  assert(f.audio.right[N-1]==0 && f.audio.left[14]==1);
+  f.seal(SILENT,320);
+  assert(f.valid(SILENT) && !f.audio.left[14] && !f.audio.right[N-1]);
   assert(!f.valid(MIC));
 
   FrontEnd dsp;
   int32_t pair[2*N]{},third[2*N]{};
-  int16_t ref[N]{},out[N]{};
+  StereoBlock ref{};
+  int16_t out[N]{};
   dsp.process(pair,third,ref,out);
   for(auto v:out) assert(!v);
   std::mt19937 rng(1234);
@@ -31,7 +42,7 @@ int main() {
   float signal=0, residual=0;
   for(int i=0;i<80000;i++){
     float sample=int(rng()%2001)-1000;
-    float e=echo.cancel(sample*.3f,sample);
+    float e=echo.cancel(sample*.3f,sample,0);
     if(i>70000){signal+=sample*sample*.09f;residual+=e*e;}
   }
   assert(residual<.01f*signal);
