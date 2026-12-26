@@ -1,3 +1,6 @@
+substitutions:
+  voice_overlay: ""
+
 esphome:
   name: ceiling-fan-bridge
   friendly_name: Ceiling fan bridge
@@ -86,6 +89,7 @@ light:
               color = Color(0, 0, 145 + int(105 * sinf(now * 0.004f)));
             else if (!wifi_ok || (!api::global_api_server->is_connected_with_state_subscription() && now - joined_at > 15000))
               color = Color(255, 0, 0);
+            ${voice_overlay}
             // Hold the last glitch frame during blocking RF output.
             static int bright = 0;
             if (id(tx_active) || (id(tx_flash) && elapsed < 60))

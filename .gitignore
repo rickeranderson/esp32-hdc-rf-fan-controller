@@ -2,3 +2,4 @@
 .esphome/
 secrets.yaml
 *.FCBak
+__pycache__/

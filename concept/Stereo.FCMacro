@@ -1,0 +1,131 @@
+"""Stereo S3 packaging study. Edit estimates here and rerun in FreeCAD 1.1."""
+import FreeCAD as App, FreeCADGui as Gui, Part
+from pathlib import Path
+out=Path(__file__).resolve().parent
+speaker_w,speaker_l,speaker_h=38,90,24
+pcb_w,pcb_l,port_pitch=28,64,14
+amp_w,amp_l,mic_d=19,22,16
+pixels=8
+W,D,H=242,130,60
+V=App.Vector
+doc=App.newDocument("BrittonStereo")
+ink="191d26"
+slate="39414e"
+cyan="23e6ef"
+black="090c12"
+parts=[]
+def group(name):
+    return doc.addObject("App::DocumentObjectGroup",name)
+base=group("LowerShell")
+top=group("LiftOffDeck")
+inside=group("ComponentEnvelopes")
+mast=group("RemovableAntenna")
+def add(g,name,s,c):
+    assert s.isValid() and s.Volume>0,name
+    o=doc.addObject("Part::Feature",name)
+    o.Shape=s
+    g.addObject(o)
+    o.ViewObject.ShapeColor=tuple(int(c[i:i+2],16)/255. for i in (0,2,4))
+    o.ViewObject.DisplayMode="Shaded"
+    parts.append(o)
+def box(x,y,z,w,d,h,r=0):
+    s=Part.makeBox(w,d,h,V(x,y,z))
+    return s.makeChamfer(r,[e for e in s.Edges if e.BoundBox.ZLength>0]) if r else s
+def cyl(x,y,z,r,h):
+    return Part.makeCylinder(r,h,V(x,y,z))
+def slash(x,y,z,w,d,h,a):
+    s=box(x-w/2,y-d/2,z,w,d,h)
+    s.rotate(V(x,y,z),V(0,0,1),a)
+    return s
+shell=box(0,0,0,W,D,H,11).cut(box(3,3,3,W-6,D-6,H,9))
+lid=box(0,0,H,W,D,3,11)
+cuts=[]
+for i in range(24):
+    x=52+i*6
+    s=box(x-1.7,-1,13,3.4,6,21)
+    s.rotate(V(x,0,23.5),V(0,1,0),22 if i<12 else -22)
+    cuts.append(s)
+for sign in (-1,1):
+    x=121+sign*90
+    add(inside,"Speaker",box(x-speaker_w/2,65-speaker_l/2,H-speaker_h,speaker_w,speaker_l,speaker_h,3),black)
+    lid=lid.cut(box(x-17,22,59,34,86,6,5))
+    grill=box(x-21,16,63,42,98,2,7)
+    vents=[slash(x,29+i*4.5,62,30,2.5,5,sign*18) for i in range(17)]
+    add(top,"Grille",grill.cut(vents),slate)
+    for y in (20,110):
+        add(top,"GrilleIndex",box(x-6,y-0.6,65,12,1.2,.3),cyan)
+    for i in range(3):
+        add(top,"Accent",slash(121+sign*(52+i*5),28,63,2,12,.6,sign*25),cyan)
+    for i in range(9):
+        cuts.append(box(0 if sign<0 else W-4,36+i*7,9,5,3,16))
+# Offset the two decks vertically so the array processor clears the RF bend.
+for name,cx,z in (("MainS3",169,16),("ArrayS3",103,34)):
+    for x in (cx-port_pitch/2,cx+port_pitch/2):
+        cuts.append(box(x-6,126,z,12,6,7))
+        add(inside,"USB",box(x-4.5,120,z+1.6,9,10,3.4),"bcc3cd")
+    add(inside,name,box(cx-pcb_w/2,127-pcb_l,z,pcb_w,pcb_l,1.6),
+        "235c51" if name=="MainS3" else "176a96")
+    add(inside,"Module",box(cx-9,128-pcb_l,z+1.6,18,25,3),"9ba6ac")
+add(base,"Housing",shell.cut(cuts),ink)
+for x in (67,106):
+    add(inside,"MAX98357",box(x-amp_w/2,69,6,amp_w,amp_l,1.6),"884ead")
+    add(inside,"Terminal",box(x-5,70,7.6,10,6,8),"60ac87")
+add(inside,"Diffuser",box(44,3.2,4,154,1.6,42),cyan)
+add(inside,"WhiteReflector",box(51,8,23,140,1.6,20),"f2f3e8")
+rack=box(59,26,14,124,1.2,20)
+for i in range(pixels):
+    x=121+13*(i-(pixels-1)/2)
+    rack=rack.cut(Part.makeCylinder(5.7,4,V(x,25,24),V(0,1,0)))
+    add(inside,"WS2811",Part.makeCylinder(6.08,17.38,V(x,27.2,24),V(0,1,0)).fuse(Part.makeCylinder(5.25,11.94,V(x,15.26,24),V(0,1,0))),"608485")
+add(inside,"Rack",rack,ink)
+add(inside,"LightShield",box(56,10,41,130,38,1.6),black)
+add(inside,"Radio",box(61.52,100.4,26.88,.96,15.2,28.12),"2074a8")
+add(inside,"SMA",cyl(62,108,55,3.13,11),"dfad57")
+arc=Part.Arc(V(84.5,108,19),V(84.5+49/2**.5,59+49/2**.5,19),V(133.5,59,19)).toShape()
+path=Part.Wire([Part.makeLine(V(62,108,19),V(84.5,108,19)),arc])
+# Only the horizontal run is the bend reference. Header position is provisional.
+
+add(inside,"CableR49",path.makePipeShell([Part.Wire([Part.makeCircle(4,V(62,108,19),V(1,0,0))])],True,False),"ff9933")
+lid=lid.cut(cyl(62,108,59,5.3,6))
+add(mast,"Coupler",cyl(62,108,66,5,8),black)
+add(mast,"Whip",cyl(62,108,74,3.25,42),ink)
+add(top,"Collar",cyl(62,108,63,9,2).cut(cyl(62,108,62,5.3,5)),slate)
+spacing=45
+for n,x,y in [(1,121,20+spacing*3**.5/2),(2,121-spacing/2,20),(3,121+spacing/2,20)]:
+    add(inside,"Mic%d"%n,cyl(x,y,56,mic_d/2,4),"26474d")
+    lid=lid.cut(cyl(x,y,59,1.6,6))
+    add(top,"MicRing",cyl(x,y,63,4,.4).cut(cyl(x,y,62,2,2)),cyan)
+for x in (94,121,148):
+    r=11 if x==121 else 8
+    add(top,"Key",cyl(x,80,63,r,2),slate)
+    if x==121:
+        add(top,"Assist",cyl(x,80,65,6,.4).cut(cyl(x,80,64,4.6,2)),cyan)
+    else:
+        mark=box(x-4,79.3,65,8,1.4,.4)
+        if x>121: mark=mark.fuse(box(x-.7,76,65,1.4,8,.4))
+        add(top,"Volume",mark,cyan)
+add(top,"MuteTrack",box(109,103,63,24,9,1,2),black)
+add(top,"MuteSlider",box(110,104,64,10,7,2,1),"ee7859")
+add(top,"Deck",lid,ink)
+for i,a in enumerate(parts):
+    for b in parts[:i]:
+        if a.Shape.BoundBox.intersect(b.Shape.BoundBox):
+            overlap=a.Shape.common(b.Shape).Volume
+            assert overlap<0.001,(a.Name,b.Name,overlap)
+doc.recompute()
+view=Gui.activeDocument().activeView()
+view.setCameraOrientation(App.Rotation(V(0,0,1),14).multiply(App.Rotation(V(1,0,0),55)))
+view.fitAll()
+doc.saveAs(str(out/"Stereo.FCStd"))
+for name in ("exterior","layout"):
+    if name=="layout":
+        top.Visibility=False
+        mast.Visibility=False
+        view.setCameraOrientation(App.Rotation())
+    view.fitAll()
+    Gui.updateGui()
+    view.saveImage(str(out/(name+".png")),1400,1000,"Current")
+mast.Visibility=True
+top.Visibility=True
+view.setCameraOrientation(App.Rotation(V(0,0,1),14).multiply(App.Rotation(V(1,0,0),55)))
+view.fitAll()

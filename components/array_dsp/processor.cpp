@@ -1,0 +1,83 @@
+#include "processor.h"
+#include "frontend.h"
+#include "driver/i2s_std.h"
+#include "driver/spi_slave.h"
+#include "driver/gpio.h"
+#include "esp_log.h"
+#include "esp_attr.h"
+
+namespace esphome::array_dsp {
+using namespace britton;
+static DMA_ATTR Frame tx,rx;
+static constexpr auto READY=GPIO_NUM_18;
+static void IRAM_ATTR armed(spi_slave_transaction_t *) { gpio_set_level(READY,1); }
+static void IRAM_ATTR done(spi_slave_transaction_t *) { gpio_set_level(READY,0); }
+
+static i2s_chan_handle_t input(bool primary) {
+  i2s_chan_handle_t chan=nullptr;
+  i2s_chan_config_t cfg=I2S_CHANNEL_DEFAULT_CONFIG(primary?I2S_NUM_0:I2S_NUM_1,
+                                                   primary?I2S_ROLE_MASTER:I2S_ROLE_SLAVE);
+  cfg.dma_frame_num=N;
+  ESP_ERROR_CHECK(i2s_new_channel(&cfg,nullptr,&chan));
+  i2s_std_config_t fmt{};
+  fmt.clk_cfg=I2S_STD_CLK_DEFAULT_CONFIG(16000);
+  fmt.slot_cfg=I2S_STD_PHILIPS_SLOT_DEFAULT_CONFIG(I2S_DATA_BIT_WIDTH_32BIT,I2S_SLOT_MODE_STEREO);
+  fmt.gpio_cfg.mclk=fmt.gpio_cfg.dout=I2S_GPIO_UNUSED;
+  fmt.gpio_cfg.bclk=primary?GPIO_NUM_4:GPIO_NUM_8;
+  fmt.gpio_cfg.ws=primary?GPIO_NUM_5:GPIO_NUM_9;
+  fmt.gpio_cfg.din=primary?GPIO_NUM_6:GPIO_NUM_7;
+  ESP_ERROR_CHECK(i2s_channel_init_std_mode(chan,&fmt));
+  return chan;
+}
+static void capture(void *) {
+  auto a=input(true), b=input(false);
+  ESP_ERROR_CHECK(i2s_channel_enable(b));
+  ESP_ERROR_CHECK(i2s_channel_enable(a));
+  static FrontEnd dsp;
+  static int32_t pair[N*2],third[N*2];
+  static int16_t audio[N],reference[N];
+  uint32_t seq=0, errors=0;
+  spi_slave_transaction_t t{};
+  t.length=sizeof(tx)*8;
+  t.tx_buffer=&tx;
+  t.rx_buffer=&rx;
+  bool pending=false;
+  while(true) {
+    size_t l=0,r=0;
+    ESP_ERROR_CHECK(i2s_channel_read(a,pair,sizeof(pair),&l,100));
+    ESP_ERROR_CHECK(i2s_channel_read(b,third,sizeof(third),&r,100));
+    if(l!=sizeof(pair)||r!=sizeof(third)) esp_restart();
+    spi_slave_transaction_t *result=nullptr;
+    std::fill_n(reference,N,0);
+    if(pending && spi_slave_get_trans_result(SPI2_HOST,&result,0)==ESP_OK) {
+      pending=false;
+      if(t.trans_len==t.length && rx.valid(REF) && seq-tx.seq==1)
+        std::copy_n(rx.samples,N,reference);
+      else errors++;
+    }
+    dsp.process(pair,third,reference,audio);
+    if(!pending) {
+      std::copy_n(audio,N,tx.samples);
+      tx.seal(MIC,seq);
+      ESP_ERROR_CHECK(spi_slave_queue_trans(SPI2_HOST,&t,portMAX_DELAY));
+      pending=true;
+    } else errors++;
+    if(++seq%1000==0)
+      ESP_LOGI("array","blocks=%lu late/bad=%lu lags=%d,%d",(unsigned long)seq,
+               (unsigned long)errors,dsp.shift[1],dsp.shift[2]);
+  }
+}
+void Processor::setup() {
+  gpio_set_direction(READY,GPIO_MODE_OUTPUT);
+  gpio_set_level(READY,0);
+  gpio_set_pull_mode(GPIO_NUM_10,GPIO_PULLUP_ONLY);
+  spi_bus_config_t pins{};
+  pins.sclk_io_num=12; pins.mosi_io_num=11; pins.miso_io_num=13;
+  pins.quadwp_io_num=pins.quadhd_io_num=-1;
+  spi_slave_interface_config_t spi{};
+  spi.mode=1; spi.spics_io_num=10; spi.queue_size=1;
+  spi.post_setup_cb=armed; spi.post_trans_cb=done;
+  ESP_ERROR_CHECK(spi_slave_initialize(SPI2_HOST,&pins,&spi,SPI_DMA_CH_AUTO));
+  if(xTaskCreatePinnedToCore(capture,"array",8192,nullptr,8,nullptr,1)!=pdPASS) mark_failed();
+}
+}
