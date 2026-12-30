@@ -23,20 +23,26 @@ Board A runs ESPHome, Home Assistant Assist, local **Okay Nabu** detection, the 
 
 ### System schematic
 
-[Open the revision 4 schematic](Docs/stereo-wiring.svg) to zoom in. Read GPIO numbers from the named board's silkscreen. The arrows show signal direction. The lower panels show the amplifier divider, pixel chain, momentary buttons and power branches. To regenerate the drawing from the repository root, run `python Docs/stereo_wiring.py` with Python 3.12 or later. The [drawing source](Docs/stereo_wiring.py) lists the connections explicitly. Update it alongside any pin changes.
+[**Print the seven-sheet schematic**](Docs/stereo-wiring.pdf) · [Zoomable SVG](Docs/stereo-wiring.svg) · [Wire checklist (CSV)](Docs/stereo-wiring.csv) · [Full-size pin map](Docs/stereo-pinout.svg)
 
-![Pin-level wiring for both S3 boards, microphones, RF, amplifiers, speakers, pixels, switches and supply](Docs/stereo-wiring.svg)
+**Read the pads from the antenna end.** With the components facing you and USB at the bottom, J1 is on the left and J3 on the right. Count **each column** from 1 to 22. For example, **A J3-09 GPIO39** is the ninth pad down the right side of board A. The physical numbers follow [Espressif’s DevKitC-1 header tables](https://docs.espressif.com/projects/esp-dev-kits/en/latest/esp32s3/esp32-s3-devkitc-1/user_guide_v1.1.html#header-block). Match the labels and verify the 5 V input on both AITRIP boards before soldering. The drawing assigns specific ground pads to make routing repeatable. All grounds are common.
 
-| Signal | Main A | Array B | Direction |
-|---|---:|---:|---|
-| SCLK | 39 | 12 | A → B |
-| MOSI, L/R playback references | 40 | 11 | A → B |
-| MISO, processed speech | 41 | 13 | B → A |
-| CS, active low | 42 | 10 | A → B, 10 kΩ pull-up to B 3V3 |
-| Ready | 17 | 18 | B → A, active high |
-| Common return | GND | GND | Shared with all peripherals |
+![Component-side pin maps for boards A and B with each GPIO, physical pad number and wiring assignment](Docs/stereo-pinout.svg)
+
+Use **sheet 01** for the component side and **sheet 07** for the mirrored solder side. Sheets **02–06** cover power, the board link and five jumpers, stereo amps, microphones, then radio and deck wiring. The PDF footer links jump between sheets. In the checklist, read **Connect via** before joining terminals. A resistor or capacitor in that column goes between the two endpoints.
+
+| Link signal | Main A · pad / GPIO | Array B · pad / GPIO | Direction |
+|---|---|---|---|
+| SCLK | J3-09 / GPIO39 | J1-18 / GPIO12 | A → B |
+| MOSI, L/R playback references | J3-08 / GPIO40 | J1-17 / GPIO11 | A → B |
+| MISO, processed speech | J3-07 / GPIO41 | J1-19 / GPIO13 | B → A |
+| CS, active low | J3-06 / GPIO42 | J1-16 / GPIO10 | A → B, R1 10 kΩ pull-up to B J1-01 (3V3) |
+| Ready | J1-10 / GPIO17 | J1-11 / GPIO18 | B → A, active high |
+| Common return | J3-22 / GND | J3-22 / GND | Run alongside the link |
 
 Keep the SPI wiring short and route ground alongside it. Reserve A39–42 for the link instead of external JTAG. Leave GPIO35–37 free for octal memory. Check the actual breakout labels before wiring.
+
+To regenerate all four files, install ReportLab with `python -m pip install reportlab` and run `python Docs/stereo_wiring.py` from the repository root using Python 3.12 or later. Keep the [drawing source](Docs/stereo_wiring.py) in sync with the firmware.
 
 **Main board A**
 

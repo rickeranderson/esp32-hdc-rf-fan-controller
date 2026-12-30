@@ -1,0 +1,559 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1320" height="1020" viewBox="0 0 1320 1020" font-family="DejaVu Sans,Arial,sans-serif" stroke-linecap="round" role="img" aria-labelledby="title">
+<title id="title">Britton stereo wiring · Rev 04 · Component-side pin map</title>
+<g id="sheet-1" transform="translate(0 0)">
+<rect x="0" y="0" width="1320" height="1020" rx="0" fill="#ffffff" stroke="none" stroke-width="1.5"/>
+<text x="40" y="47" font-size="16" fill="#006a60" text-anchor="start" font-weight="700">BRITTON    /    STEREO VOICE SATELLITE                                       WIRING    REV 04</text>
+<text x="1280" y="47" font-size="16" fill="#496075" text-anchor="end" font-weight="700">ESP32-S3   ·   N16R8         /         01   OF   07</text>
+<text x="39" y="92" font-size="38" fill="#122c43" text-anchor="start" font-weight="700">Component-side pin map</text>
+<text x="41" y="124" font-size="18" fill="#496075" text-anchor="start" font-weight="400">Place both boards component side up. Count down from the antenna on each side. J1 is left and J3 is right.</text>
+<line x1="40" y1="142" x2="1280" y2="142" stroke="#122c43" stroke-width="2"/>
+<line x1="40" y1="951" x2="1280" y2="951" stroke="#ccdae3" stroke-width="1.6"/>
+<text x="40" y="980" font-size="16" fill="#006a60" text-anchor="start" font-weight="700">01   Pin map</text>
+<line x1="40" y1="951" x2="162" y2="951" stroke="#006a60" stroke-width="4"/>
+<text x="228" y="980" font-size="16" fill="#496075" text-anchor="start" font-weight="400">02   Power</text>
+<text x="380" y="980" font-size="16" fill="#496075" text-anchor="start" font-weight="400">03   Link &amp; jumpers</text>
+<text x="605" y="980" font-size="16" fill="#496075" text-anchor="start" font-weight="400">04   Amps</text>
+<text x="767" y="980" font-size="16" fill="#496075" text-anchor="start" font-weight="400">05   Mics</text>
+<text x="927" y="980" font-size="16" fill="#496075" text-anchor="start" font-weight="400">06   RF + deck</text>
+<text x="1133" y="980" font-size="16" fill="#496075" text-anchor="start" font-weight="400">07   Underside</text>
+<text x="40" y="176" font-size="21" fill="#122c43" text-anchor="start" font-weight="700">A    Main controller   /   stereo.yaml</text>
+<text x="644" y="176" font-size="15" fill="#006a60" text-anchor="end" font-weight="700">TOP VIEW</text>
+<rect x="40" y="221" width="604" height="27" rx="0" fill="#f0f5f8" stroke="none" stroke-width="1.5"/>
+<rect x="40" y="275" width="604" height="27" rx="0" fill="#f0f5f8" stroke="none" stroke-width="1.5"/>
+<rect x="40" y="329" width="604" height="27" rx="0" fill="#f0f5f8" stroke="none" stroke-width="1.5"/>
+<rect x="40" y="383" width="604" height="27" rx="0" fill="#f0f5f8" stroke="none" stroke-width="1.5"/>
+<rect x="40" y="437" width="604" height="27" rx="0" fill="#f0f5f8" stroke="none" stroke-width="1.5"/>
+<rect x="40" y="491" width="604" height="27" rx="0" fill="#f0f5f8" stroke="none" stroke-width="1.5"/>
+<rect x="40" y="545" width="604" height="27" rx="0" fill="#f0f5f8" stroke="none" stroke-width="1.5"/>
+<rect x="40" y="599" width="604" height="27" rx="0" fill="#f0f5f8" stroke="none" stroke-width="1.5"/>
+<rect x="40" y="653" width="604" height="27" rx="0" fill="#f0f5f8" stroke="none" stroke-width="1.5"/>
+<rect x="40" y="707" width="604" height="27" rx="0" fill="#f0f5f8" stroke="none" stroke-width="1.5"/>
+<rect x="40" y="761" width="604" height="27" rx="0" fill="#f0f5f8" stroke="none" stroke-width="1.5"/>
+<rect x="286" y="215" width="112" height="600" rx="6" fill="#133d48" stroke="none" stroke-width="1.5"/>
+<rect x="302" y="187" width="80" height="49" rx="4" fill="#133d48" stroke="none" stroke-width="1.5"/>
+<text x="342" y="209" font-size="16" fill="#ffffff" text-anchor="middle" font-weight="700">ANT</text>
+<line x1="318" y1="231" x2="318" y2="221" stroke="#dcb575" stroke-width="2"/>
+<line x1="318" y1="221" x2="325" y2="221" stroke="#dcb575" stroke-width="2"/>
+<line x1="325" y1="221" x2="325" y2="231" stroke="#dcb575" stroke-width="2"/>
+<line x1="325" y1="231" x2="332" y2="231" stroke="#dcb575" stroke-width="2"/>
+<line x1="332" y1="231" x2="332" y2="221" stroke="#dcb575" stroke-width="2"/>
+<line x1="332" y1="221" x2="339" y2="221" stroke="#dcb575" stroke-width="2"/>
+<line x1="339" y1="221" x2="339" y2="231" stroke="#dcb575" stroke-width="2"/>
+<line x1="339" y1="231" x2="346" y2="231" stroke="#dcb575" stroke-width="2"/>
+<line x1="346" y1="231" x2="346" y2="221" stroke="#dcb575" stroke-width="2"/>
+<line x1="346" y1="221" x2="353" y2="221" stroke="#dcb575" stroke-width="2"/>
+<line x1="353" y1="221" x2="353" y2="231" stroke="#dcb575" stroke-width="2"/>
+<line x1="353" y1="231" x2="360" y2="231" stroke="#dcb575" stroke-width="2"/>
+<line x1="360" y1="231" x2="360" y2="221" stroke="#dcb575" stroke-width="2"/>
+<line x1="360" y1="221" x2="367" y2="221" stroke="#dcb575" stroke-width="2"/>
+<line x1="367" y1="221" x2="367" y2="231" stroke="#dcb575" stroke-width="2"/>
+<line x1="367" y1="231" x2="374" y2="231" stroke="#dcb575" stroke-width="2"/>
+<rect x="312" y="247" width="60" height="131" rx="3" fill="#c5d6dc" stroke="none" stroke-width="1.5"/>
+<text x="342" y="325" font-size="24" fill="#122c43" text-anchor="middle" font-weight="700">S3</text>
+<text x="342" y="505" font-size="43" fill="#ffffff" text-anchor="middle" font-weight="700">A</text>
+<text x="342" y="535" font-size="15" fill="#ffffff" text-anchor="middle" font-weight="700">TOP</text>
+<rect x="301" y="790" width="36" height="30" rx="3" fill="#b6c8d1" stroke="#133d48" stroke-width="1.5"/>
+<rect x="306" y="809" width="26" height="6" rx="2" fill="#122c43" stroke="none" stroke-width="1.5"/>
+<rect x="347" y="790" width="36" height="30" rx="3" fill="#b6c8d1" stroke="#133d48" stroke-width="1.5"/>
+<rect x="352" y="809" width="26" height="6" rx="2" fill="#122c43" stroke="none" stroke-width="1.5"/>
+<text x="342" y="780" font-size="15" fill="#ffffff" text-anchor="middle" font-weight="700">USB</text>
+<text x="250" y="208" font-size="15" fill="#496075" text-anchor="middle" font-weight="700">J1 pin</text>
+<text x="185" y="208" font-size="15" fill="#496075" text-anchor="middle" font-weight="700">GPIO</text>
+<text x="93" y="208" font-size="15" fill="#496075" text-anchor="middle" font-weight="700">Wire</text>
+<text x="252" y="240.0" font-size="15" fill="#006a60" text-anchor="middle" font-weight="700">J1-01</text>
+<text x="185" y="240.0" font-size="16" fill="#006a60" text-anchor="middle" font-weight="700">3V3</text>
+<text x="93" y="240.0" font-size="16" fill="#006a60" text-anchor="middle" font-weight="700">Radio VDD</text>
+<rect x="291" y="227.5" width="14" height="14" rx="0" fill="#ffce6b" stroke="none" stroke-width="1.5"/>
+<circle cx="298" cy="234.5" r="3.3" fill="#133d48"/>
+<text x="252" y="267.0" font-size="15" fill="#496075" text-anchor="middle" font-weight="400">J1-02</text>
+<text x="185" y="267.0" font-size="16" fill="#496075" text-anchor="middle" font-weight="400">3V3</text>
+<text x="93" y="267.0" font-size="16" fill="#496075" text-anchor="middle" font-weight="400">–</text>
+<circle cx="298" cy="261.5" r="7" fill="#8aa6b2"/>
+<circle cx="298" cy="261.5" r="3.3" fill="#133d48"/>
+<text x="252" y="294.0" font-size="15" fill="#496075" text-anchor="middle" font-weight="400">J1-03</text>
+<text x="185" y="294.0" font-size="16" fill="#496075" text-anchor="middle" font-weight="400">RST</text>
+<text x="93" y="294.0" font-size="16" fill="#496075" text-anchor="middle" font-weight="400">Leave free</text>
+<circle cx="298" cy="288.5" r="7" fill="#8aa6b2"/>
+<circle cx="298" cy="288.5" r="3.3" fill="#133d48"/>
+<text x="252" y="321.0" font-size="15" fill="#006a60" text-anchor="middle" font-weight="700">J1-04</text>
+<text x="185" y="321.0" font-size="16" fill="#006a60" text-anchor="middle" font-weight="700">GPIO4</text>
+<text x="93" y="321.0" font-size="16" fill="#006a60" text-anchor="middle" font-weight="700">RF GDO0</text>
+<circle cx="298" cy="315.5" r="7" fill="#ffce6b"/>
+<circle cx="298" cy="315.5" r="3.3" fill="#133d48"/>
+<text x="252" y="348.0" font-size="15" fill="#006a60" text-anchor="middle" font-weight="700">J1-05</text>
+<text x="185" y="348.0" font-size="16" fill="#006a60" text-anchor="middle" font-weight="700">GPIO5</text>
+<text x="93" y="348.0" font-size="16" fill="#006a60" text-anchor="middle" font-weight="700">RF GDO2</text>
+<circle cx="298" cy="342.5" r="7" fill="#ffce6b"/>
+<circle cx="298" cy="342.5" r="3.3" fill="#133d48"/>
+<text x="252" y="375.0" font-size="15" fill="#934512" text-anchor="middle" font-weight="700">J1-06</text>
+<text x="185" y="375.0" font-size="16" fill="#934512" text-anchor="middle" font-weight="700">GPIO6</text>
+<text x="93" y="375.0" font-size="16" fill="#934512" text-anchor="middle" font-weight="700">Amp BCLK</text>
+<circle cx="298" cy="369.5" r="7" fill="#ffce6b"/>
+<circle cx="298" cy="369.5" r="3.3" fill="#133d48"/>
+<text x="252" y="402.0" font-size="15" fill="#934512" text-anchor="middle" font-weight="700">J1-07</text>
+<text x="185" y="402.0" font-size="16" fill="#934512" text-anchor="middle" font-weight="700">GPIO7</text>
+<text x="93" y="402.0" font-size="16" fill="#934512" text-anchor="middle" font-weight="700">Amp LRC</text>
+<circle cx="298" cy="396.5" r="7" fill="#ffce6b"/>
+<circle cx="298" cy="396.5" r="3.3" fill="#133d48"/>
+<text x="252" y="429.0" font-size="15" fill="#934512" text-anchor="middle" font-weight="700">J1-08</text>
+<text x="185" y="429.0" font-size="16" fill="#934512" text-anchor="middle" font-weight="700">GPIO15</text>
+<text x="93" y="429.0" font-size="16" fill="#934512" text-anchor="middle" font-weight="700">Ref DIN</text>
+<circle cx="298" cy="423.5" r="7" fill="#ffce6b"/>
+<circle cx="298" cy="423.5" r="3.3" fill="#133d48"/>
+<text x="252" y="456.0" font-size="15" fill="#496075" text-anchor="middle" font-weight="400">J1-09</text>
+<text x="185" y="456.0" font-size="16" fill="#496075" text-anchor="middle" font-weight="400">GPIO16</text>
+<text x="93" y="456.0" font-size="16" fill="#496075" text-anchor="middle" font-weight="400">–</text>
+<circle cx="298" cy="450.5" r="7" fill="#8aa6b2"/>
+<circle cx="298" cy="450.5" r="3.3" fill="#133d48"/>
+<text x="252" y="483.0" font-size="15" fill="#1557a1" text-anchor="middle" font-weight="700">J1-10</text>
+<text x="185" y="483.0" font-size="16" fill="#1557a1" text-anchor="middle" font-weight="700">GPIO17</text>
+<text x="93" y="483.0" font-size="16" fill="#1557a1" text-anchor="middle" font-weight="700">READY</text>
+<circle cx="298" cy="477.5" r="7" fill="#ffce6b"/>
+<circle cx="298" cy="477.5" r="3.3" fill="#133d48"/>
+<text x="252" y="510.0" font-size="15" fill="#a32560" text-anchor="middle" font-weight="700">J1-11</text>
+<text x="185" y="510.0" font-size="16" fill="#a32560" text-anchor="middle" font-weight="700">GPIO18</text>
+<text x="93" y="510.0" font-size="16" fill="#a32560" text-anchor="middle" font-weight="700">Assist</text>
+<circle cx="298" cy="504.5" r="7" fill="#ffce6b"/>
+<circle cx="298" cy="504.5" r="3.3" fill="#133d48"/>
+<text x="252" y="537.0" font-size="15" fill="#934512" text-anchor="middle" font-weight="700">J1-12</text>
+<text x="185" y="537.0" font-size="16" fill="#934512" text-anchor="middle" font-weight="700">GPIO8</text>
+<text x="93" y="537.0" font-size="16" fill="#934512" text-anchor="middle" font-weight="700">Amp DIN</text>
+<circle cx="298" cy="531.5" r="7" fill="#ffce6b"/>
+<circle cx="298" cy="531.5" r="3.3" fill="#133d48"/>
+<text x="252" y="564.0" font-size="15" fill="#496075" text-anchor="middle" font-weight="400">J1-13</text>
+<text x="185" y="564.0" font-size="16" fill="#496075" text-anchor="middle" font-weight="400">GPIO3</text>
+<text x="93" y="564.0" font-size="16" fill="#496075" text-anchor="middle" font-weight="400">–</text>
+<circle cx="298" cy="558.5" r="7" fill="#8aa6b2"/>
+<circle cx="298" cy="558.5" r="3.3" fill="#133d48"/>
+<text x="252" y="591.0" font-size="15" fill="#496075" text-anchor="middle" font-weight="400">J1-14</text>
+<text x="185" y="591.0" font-size="16" fill="#496075" text-anchor="middle" font-weight="400">GPIO46</text>
+<text x="93" y="591.0" font-size="16" fill="#496075" text-anchor="middle" font-weight="400">–</text>
+<circle cx="298" cy="585.5" r="7" fill="#8aa6b2"/>
+<circle cx="298" cy="585.5" r="3.3" fill="#133d48"/>
+<text x="252" y="618.0" font-size="15" fill="#496075" text-anchor="middle" font-weight="400">J1-15</text>
+<text x="185" y="618.0" font-size="16" fill="#496075" text-anchor="middle" font-weight="400">GPIO9</text>
+<text x="93" y="618.0" font-size="16" fill="#496075" text-anchor="middle" font-weight="400">Leave free</text>
+<circle cx="298" cy="612.5" r="7" fill="#8aa6b2"/>
+<circle cx="298" cy="612.5" r="3.3" fill="#133d48"/>
+<text x="252" y="645.0" font-size="15" fill="#006a60" text-anchor="middle" font-weight="700">J1-16</text>
+<text x="185" y="645.0" font-size="16" fill="#006a60" text-anchor="middle" font-weight="700">GPIO10</text>
+<text x="93" y="645.0" font-size="16" fill="#006a60" text-anchor="middle" font-weight="700">RF CSN</text>
+<circle cx="298" cy="639.5" r="7" fill="#ffce6b"/>
+<circle cx="298" cy="639.5" r="3.3" fill="#133d48"/>
+<text x="252" y="672.0" font-size="15" fill="#006a60" text-anchor="middle" font-weight="700">J1-17</text>
+<text x="185" y="672.0" font-size="16" fill="#006a60" text-anchor="middle" font-weight="700">GPIO11</text>
+<text x="93" y="672.0" font-size="16" fill="#006a60" text-anchor="middle" font-weight="700">RF MOSI</text>
+<circle cx="298" cy="666.5" r="7" fill="#ffce6b"/>
+<circle cx="298" cy="666.5" r="3.3" fill="#133d48"/>
+<text x="252" y="699.0" font-size="15" fill="#006a60" text-anchor="middle" font-weight="700">J1-18</text>
+<text x="185" y="699.0" font-size="16" fill="#006a60" text-anchor="middle" font-weight="700">GPIO12</text>
+<text x="93" y="699.0" font-size="16" fill="#006a60" text-anchor="middle" font-weight="700">RF SCK</text>
+<circle cx="298" cy="693.5" r="7" fill="#ffce6b"/>
+<circle cx="298" cy="693.5" r="3.3" fill="#133d48"/>
+<text x="252" y="726.0" font-size="15" fill="#006a60" text-anchor="middle" font-weight="700">J1-19</text>
+<text x="185" y="726.0" font-size="16" fill="#006a60" text-anchor="middle" font-weight="700">GPIO13</text>
+<text x="93" y="726.0" font-size="16" fill="#006a60" text-anchor="middle" font-weight="700">RF MISO</text>
+<circle cx="298" cy="720.5" r="7" fill="#ffce6b"/>
+<circle cx="298" cy="720.5" r="3.3" fill="#133d48"/>
+<text x="252" y="753.0" font-size="15" fill="#a32560" text-anchor="middle" font-weight="700">J1-20</text>
+<text x="185" y="753.0" font-size="16" fill="#a32560" text-anchor="middle" font-weight="700">GPIO14</text>
+<text x="93" y="753.0" font-size="16" fill="#a32560" text-anchor="middle" font-weight="700">Pixel DIN</text>
+<circle cx="298" cy="747.5" r="7" fill="#ffce6b"/>
+<circle cx="298" cy="747.5" r="3.3" fill="#133d48"/>
+<text x="252" y="780.0" font-size="15" fill="#b52b2b" text-anchor="middle" font-weight="700">J1-21</text>
+<text x="185" y="780.0" font-size="16" fill="#b52b2b" text-anchor="middle" font-weight="700">5V</text>
+<text x="93" y="780.0" font-size="16" fill="#b52b2b" text-anchor="middle" font-weight="700">5 V input</text>
+<circle cx="298" cy="774.5" r="7" fill="#ffce6b"/>
+<circle cx="298" cy="774.5" r="3.3" fill="#133d48"/>
+<text x="252" y="807.0" font-size="15" fill="#344554" text-anchor="middle" font-weight="700">J1-22</text>
+<text x="185" y="807.0" font-size="16" fill="#344554" text-anchor="middle" font-weight="700">GND</text>
+<text x="93" y="807.0" font-size="15.83" fill="#344554" text-anchor="middle" font-weight="700">Supply GND</text>
+<circle cx="298" cy="801.5" r="7" fill="#ffce6b"/>
+<circle cx="298" cy="801.5" r="3.3" fill="#133d48"/>
+<text x="434" y="208" font-size="15" fill="#496075" text-anchor="middle" font-weight="700">J3 pin</text>
+<text x="499" y="208" font-size="15" fill="#496075" text-anchor="middle" font-weight="700">GPIO</text>
+<text x="591" y="208" font-size="15" fill="#496075" text-anchor="middle" font-weight="700">Wire</text>
+<text x="432" y="240.0" font-size="15" fill="#344554" text-anchor="middle" font-weight="700">J3-01</text>
+<text x="499" y="240.0" font-size="16" fill="#344554" text-anchor="middle" font-weight="700">GND</text>
+<text x="591" y="240.0" font-size="16" fill="#344554" text-anchor="middle" font-weight="700">Radio GND</text>
+<rect x="379" y="227.5" width="14" height="14" rx="0" fill="#ffce6b" stroke="none" stroke-width="1.5"/>
+<circle cx="386" cy="234.5" r="3.3" fill="#133d48"/>
+<text x="432" y="267.0" font-size="15" fill="#496075" text-anchor="middle" font-weight="400">J3-02</text>
+<text x="499" y="267.0" font-size="16" fill="#496075" text-anchor="middle" font-weight="400">GPIO43</text>
+<text x="591" y="267.0" font-size="16" fill="#496075" text-anchor="middle" font-weight="400">TX</text>
+<circle cx="386" cy="261.5" r="7" fill="#8aa6b2"/>
+<circle cx="386" cy="261.5" r="3.3" fill="#133d48"/>
+<text x="432" y="294.0" font-size="15" fill="#496075" text-anchor="middle" font-weight="400">J3-03</text>
+<text x="499" y="294.0" font-size="16" fill="#496075" text-anchor="middle" font-weight="400">GPIO44</text>
+<text x="591" y="294.0" font-size="16" fill="#496075" text-anchor="middle" font-weight="400">RX</text>
+<circle cx="386" cy="288.5" r="7" fill="#8aa6b2"/>
+<circle cx="386" cy="288.5" r="3.3" fill="#133d48"/>
+<text x="432" y="321.0" font-size="15" fill="#934512" text-anchor="middle" font-weight="700">J3-04</text>
+<text x="499" y="321.0" font-size="16" fill="#934512" text-anchor="middle" font-weight="700">GPIO1</text>
+<text x="591" y="321.0" font-size="16" fill="#934512" text-anchor="middle" font-weight="700">Ref BCLK</text>
+<circle cx="386" cy="315.5" r="7" fill="#ffce6b"/>
+<circle cx="386" cy="315.5" r="3.3" fill="#133d48"/>
+<text x="432" y="348.0" font-size="15" fill="#934512" text-anchor="middle" font-weight="700">J3-05</text>
+<text x="499" y="348.0" font-size="16" fill="#934512" text-anchor="middle" font-weight="700">GPIO2</text>
+<text x="591" y="348.0" font-size="16" fill="#934512" text-anchor="middle" font-weight="700">Ref LRC</text>
+<circle cx="386" cy="342.5" r="7" fill="#ffce6b"/>
+<circle cx="386" cy="342.5" r="3.3" fill="#133d48"/>
+<text x="432" y="375.0" font-size="15" fill="#1557a1" text-anchor="middle" font-weight="700">J3-06</text>
+<text x="499" y="375.0" font-size="16" fill="#1557a1" text-anchor="middle" font-weight="700">GPIO42</text>
+<text x="591" y="375.0" font-size="16" fill="#1557a1" text-anchor="middle" font-weight="700">CS</text>
+<circle cx="386" cy="369.5" r="7" fill="#ffce6b"/>
+<circle cx="386" cy="369.5" r="3.3" fill="#133d48"/>
+<text x="432" y="402.0" font-size="15" fill="#1557a1" text-anchor="middle" font-weight="700">J3-07</text>
+<text x="499" y="402.0" font-size="16" fill="#1557a1" text-anchor="middle" font-weight="700">GPIO41</text>
+<text x="591" y="402.0" font-size="16" fill="#1557a1" text-anchor="middle" font-weight="700">MISO</text>
+<circle cx="386" cy="396.5" r="7" fill="#ffce6b"/>
+<circle cx="386" cy="396.5" r="3.3" fill="#133d48"/>
+<text x="432" y="429.0" font-size="15" fill="#1557a1" text-anchor="middle" font-weight="700">J3-08</text>
+<text x="499" y="429.0" font-size="16" fill="#1557a1" text-anchor="middle" font-weight="700">GPIO40</text>
+<text x="591" y="429.0" font-size="16" fill="#1557a1" text-anchor="middle" font-weight="700">MOSI</text>
+<circle cx="386" cy="423.5" r="7" fill="#ffce6b"/>
+<circle cx="386" cy="423.5" r="3.3" fill="#133d48"/>
+<text x="432" y="456.0" font-size="15" fill="#1557a1" text-anchor="middle" font-weight="700">J3-09</text>
+<text x="499" y="456.0" font-size="16" fill="#1557a1" text-anchor="middle" font-weight="700">GPIO39</text>
+<text x="591" y="456.0" font-size="16" fill="#1557a1" text-anchor="middle" font-weight="700">SCLK</text>
+<circle cx="386" cy="450.5" r="7" fill="#ffce6b"/>
+<circle cx="386" cy="450.5" r="3.3" fill="#133d48"/>
+<text x="432" y="483.0" font-size="15" fill="#496075" text-anchor="middle" font-weight="400">J3-10</text>
+<text x="499" y="483.0" font-size="16" fill="#496075" text-anchor="middle" font-weight="400">GPIO38</text>
+<text x="591" y="483.0" font-size="16" fill="#496075" text-anchor="middle" font-weight="400">–</text>
+<circle cx="386" cy="477.5" r="7" fill="#8aa6b2"/>
+<circle cx="386" cy="477.5" r="3.3" fill="#133d48"/>
+<text x="432" y="510.0" font-size="15" fill="#496075" text-anchor="middle" font-weight="400">J3-11</text>
+<text x="499" y="510.0" font-size="16" fill="#496075" text-anchor="middle" font-weight="400">GPIO37</text>
+<text x="591" y="510.0" font-size="16" fill="#496075" text-anchor="middle" font-weight="400">Memory</text>
+<circle cx="386" cy="504.5" r="7" fill="#8aa6b2"/>
+<circle cx="386" cy="504.5" r="3.3" fill="#133d48"/>
+<text x="432" y="537.0" font-size="15" fill="#496075" text-anchor="middle" font-weight="400">J3-12</text>
+<text x="499" y="537.0" font-size="16" fill="#496075" text-anchor="middle" font-weight="400">GPIO36</text>
+<text x="591" y="537.0" font-size="16" fill="#496075" text-anchor="middle" font-weight="400">Memory</text>
+<circle cx="386" cy="531.5" r="7" fill="#8aa6b2"/>
+<circle cx="386" cy="531.5" r="3.3" fill="#133d48"/>
+<text x="432" y="564.0" font-size="15" fill="#496075" text-anchor="middle" font-weight="400">J3-13</text>
+<text x="499" y="564.0" font-size="16" fill="#496075" text-anchor="middle" font-weight="400">GPIO35</text>
+<text x="591" y="564.0" font-size="16" fill="#496075" text-anchor="middle" font-weight="400">Memory</text>
+<circle cx="386" cy="558.5" r="7" fill="#8aa6b2"/>
+<circle cx="386" cy="558.5" r="3.3" fill="#133d48"/>
+<text x="432" y="591.0" font-size="15" fill="#496075" text-anchor="middle" font-weight="400">J3-14</text>
+<text x="499" y="591.0" font-size="16" fill="#496075" text-anchor="middle" font-weight="400">GPIO0</text>
+<text x="591" y="591.0" font-size="16" fill="#496075" text-anchor="middle" font-weight="400">–</text>
+<circle cx="386" cy="585.5" r="7" fill="#8aa6b2"/>
+<circle cx="386" cy="585.5" r="3.3" fill="#133d48"/>
+<text x="432" y="618.0" font-size="15" fill="#496075" text-anchor="middle" font-weight="400">J3-15</text>
+<text x="499" y="618.0" font-size="16" fill="#496075" text-anchor="middle" font-weight="400">GPIO45</text>
+<text x="591" y="618.0" font-size="16" fill="#496075" text-anchor="middle" font-weight="400">–</text>
+<circle cx="386" cy="612.5" r="7" fill="#8aa6b2"/>
+<circle cx="386" cy="612.5" r="3.3" fill="#133d48"/>
+<text x="432" y="645.0" font-size="15" fill="#496075" text-anchor="middle" font-weight="400">J3-16</text>
+<text x="499" y="645.0" font-size="16" fill="#496075" text-anchor="middle" font-weight="400">GPIO48</text>
+<text x="591" y="645.0" font-size="16" fill="#496075" text-anchor="middle" font-weight="400">–</text>
+<circle cx="386" cy="639.5" r="7" fill="#8aa6b2"/>
+<circle cx="386" cy="639.5" r="3.3" fill="#133d48"/>
+<text x="432" y="672.0" font-size="15" fill="#a32560" text-anchor="middle" font-weight="700">J3-17</text>
+<text x="499" y="672.0" font-size="16" fill="#a32560" text-anchor="middle" font-weight="700">GPIO47</text>
+<text x="591" y="672.0" font-size="16" fill="#a32560" text-anchor="middle" font-weight="700">Volume −</text>
+<circle cx="386" cy="666.5" r="7" fill="#ffce6b"/>
+<circle cx="386" cy="666.5" r="3.3" fill="#133d48"/>
+<text x="432" y="699.0" font-size="15" fill="#a32560" text-anchor="middle" font-weight="700">J3-18</text>
+<text x="499" y="699.0" font-size="16" fill="#a32560" text-anchor="middle" font-weight="700">GPIO21</text>
+<text x="591" y="699.0" font-size="16" fill="#a32560" text-anchor="middle" font-weight="700">Volume +</text>
+<circle cx="386" cy="693.5" r="7" fill="#ffce6b"/>
+<circle cx="386" cy="693.5" r="3.3" fill="#133d48"/>
+<text x="432" y="726.0" font-size="15" fill="#496075" text-anchor="middle" font-weight="400">J3-19</text>
+<text x="499" y="726.0" font-size="16" fill="#496075" text-anchor="middle" font-weight="400">GPIO20</text>
+<text x="591" y="726.0" font-size="16" fill="#496075" text-anchor="middle" font-weight="400">USB D+</text>
+<circle cx="386" cy="720.5" r="7" fill="#8aa6b2"/>
+<circle cx="386" cy="720.5" r="3.3" fill="#133d48"/>
+<text x="432" y="753.0" font-size="15" fill="#496075" text-anchor="middle" font-weight="400">J3-20</text>
+<text x="499" y="753.0" font-size="16" fill="#496075" text-anchor="middle" font-weight="400">GPIO19</text>
+<text x="591" y="753.0" font-size="16" fill="#496075" text-anchor="middle" font-weight="400">USB D−</text>
+<circle cx="386" cy="747.5" r="7" fill="#8aa6b2"/>
+<circle cx="386" cy="747.5" r="3.3" fill="#133d48"/>
+<text x="432" y="780.0" font-size="15" fill="#344554" text-anchor="middle" font-weight="700">J3-21</text>
+<text x="499" y="780.0" font-size="16" fill="#344554" text-anchor="middle" font-weight="700">GND</text>
+<text x="591" y="780.0" font-size="16" fill="#344554" text-anchor="middle" font-weight="700">Key GND</text>
+<circle cx="386" cy="774.5" r="7" fill="#ffce6b"/>
+<circle cx="386" cy="774.5" r="3.3" fill="#133d48"/>
+<text x="432" y="807.0" font-size="15" fill="#344554" text-anchor="middle" font-weight="700">J3-22</text>
+<text x="499" y="807.0" font-size="16" fill="#344554" text-anchor="middle" font-weight="700">GND</text>
+<text x="591" y="807.0" font-size="16" fill="#344554" text-anchor="middle" font-weight="700">Link GND</text>
+<circle cx="386" cy="801.5" r="7" fill="#ffce6b"/>
+<circle cx="386" cy="801.5" r="3.3" fill="#133d48"/>
+<text x="676" y="176" font-size="21" fill="#122c43" text-anchor="start" font-weight="700">B    Array processor   /   dsp.yaml</text>
+<text x="1280" y="176" font-size="15" fill="#006a60" text-anchor="end" font-weight="700">TOP VIEW</text>
+<rect x="676" y="221" width="604" height="27" rx="0" fill="#f0f5f8" stroke="none" stroke-width="1.5"/>
+<rect x="676" y="275" width="604" height="27" rx="0" fill="#f0f5f8" stroke="none" stroke-width="1.5"/>
+<rect x="676" y="329" width="604" height="27" rx="0" fill="#f0f5f8" stroke="none" stroke-width="1.5"/>
+<rect x="676" y="383" width="604" height="27" rx="0" fill="#f0f5f8" stroke="none" stroke-width="1.5"/>
+<rect x="676" y="437" width="604" height="27" rx="0" fill="#f0f5f8" stroke="none" stroke-width="1.5"/>
+<rect x="676" y="491" width="604" height="27" rx="0" fill="#f0f5f8" stroke="none" stroke-width="1.5"/>
+<rect x="676" y="545" width="604" height="27" rx="0" fill="#f0f5f8" stroke="none" stroke-width="1.5"/>
+<rect x="676" y="599" width="604" height="27" rx="0" fill="#f0f5f8" stroke="none" stroke-width="1.5"/>
+<rect x="676" y="653" width="604" height="27" rx="0" fill="#f0f5f8" stroke="none" stroke-width="1.5"/>
+<rect x="676" y="707" width="604" height="27" rx="0" fill="#f0f5f8" stroke="none" stroke-width="1.5"/>
+<rect x="676" y="761" width="604" height="27" rx="0" fill="#f0f5f8" stroke="none" stroke-width="1.5"/>
+<rect x="922" y="215" width="112" height="600" rx="6" fill="#133d48" stroke="none" stroke-width="1.5"/>
+<rect x="938" y="187" width="80" height="49" rx="4" fill="#133d48" stroke="none" stroke-width="1.5"/>
+<text x="978" y="209" font-size="16" fill="#ffffff" text-anchor="middle" font-weight="700">ANT</text>
+<line x1="954" y1="231" x2="954" y2="221" stroke="#dcb575" stroke-width="2"/>
+<line x1="954" y1="221" x2="961" y2="221" stroke="#dcb575" stroke-width="2"/>
+<line x1="961" y1="221" x2="961" y2="231" stroke="#dcb575" stroke-width="2"/>
+<line x1="961" y1="231" x2="968" y2="231" stroke="#dcb575" stroke-width="2"/>
+<line x1="968" y1="231" x2="968" y2="221" stroke="#dcb575" stroke-width="2"/>
+<line x1="968" y1="221" x2="975" y2="221" stroke="#dcb575" stroke-width="2"/>
+<line x1="975" y1="221" x2="975" y2="231" stroke="#dcb575" stroke-width="2"/>
+<line x1="975" y1="231" x2="982" y2="231" stroke="#dcb575" stroke-width="2"/>
+<line x1="982" y1="231" x2="982" y2="221" stroke="#dcb575" stroke-width="2"/>
+<line x1="982" y1="221" x2="989" y2="221" stroke="#dcb575" stroke-width="2"/>
+<line x1="989" y1="221" x2="989" y2="231" stroke="#dcb575" stroke-width="2"/>
+<line x1="989" y1="231" x2="996" y2="231" stroke="#dcb575" stroke-width="2"/>
+<line x1="996" y1="231" x2="996" y2="221" stroke="#dcb575" stroke-width="2"/>
+<line x1="996" y1="221" x2="1003" y2="221" stroke="#dcb575" stroke-width="2"/>
+<line x1="1003" y1="221" x2="1003" y2="231" stroke="#dcb575" stroke-width="2"/>
+<line x1="1003" y1="231" x2="1010" y2="231" stroke="#dcb575" stroke-width="2"/>
+<rect x="948" y="247" width="60" height="131" rx="3" fill="#c5d6dc" stroke="none" stroke-width="1.5"/>
+<text x="978" y="325" font-size="24" fill="#122c43" text-anchor="middle" font-weight="700">S3</text>
+<text x="978" y="505" font-size="43" fill="#ffffff" text-anchor="middle" font-weight="700">B</text>
+<text x="978" y="535" font-size="15" fill="#ffffff" text-anchor="middle" font-weight="700">TOP</text>
+<rect x="937" y="790" width="36" height="30" rx="3" fill="#b6c8d1" stroke="#133d48" stroke-width="1.5"/>
+<rect x="942" y="809" width="26" height="6" rx="2" fill="#122c43" stroke="none" stroke-width="1.5"/>
+<rect x="983" y="790" width="36" height="30" rx="3" fill="#b6c8d1" stroke="#133d48" stroke-width="1.5"/>
+<rect x="988" y="809" width="26" height="6" rx="2" fill="#122c43" stroke="none" stroke-width="1.5"/>
+<text x="978" y="780" font-size="15" fill="#ffffff" text-anchor="middle" font-weight="700">USB</text>
+<text x="886" y="208" font-size="15" fill="#496075" text-anchor="middle" font-weight="700">J1 pin</text>
+<text x="821" y="208" font-size="15" fill="#496075" text-anchor="middle" font-weight="700">GPIO</text>
+<text x="729" y="208" font-size="15" fill="#496075" text-anchor="middle" font-weight="700">Wire</text>
+<text x="888" y="240.0" font-size="15" fill="#7236a1" text-anchor="middle" font-weight="700">J1-01</text>
+<text x="821" y="240.0" font-size="16" fill="#7236a1" text-anchor="middle" font-weight="700">3V3</text>
+<text x="729" y="240.0" font-size="16" fill="#7236a1" text-anchor="middle" font-weight="700">Mic supply</text>
+<rect x="927" y="227.5" width="14" height="14" rx="0" fill="#ffce6b" stroke="none" stroke-width="1.5"/>
+<circle cx="934" cy="234.5" r="3.3" fill="#133d48"/>
+<text x="888" y="267.0" font-size="15" fill="#496075" text-anchor="middle" font-weight="400">J1-02</text>
+<text x="821" y="267.0" font-size="16" fill="#496075" text-anchor="middle" font-weight="400">3V3</text>
+<text x="729" y="267.0" font-size="16" fill="#496075" text-anchor="middle" font-weight="400">–</text>
+<circle cx="934" cy="261.5" r="7" fill="#8aa6b2"/>
+<circle cx="934" cy="261.5" r="3.3" fill="#133d48"/>
+<text x="888" y="294.0" font-size="15" fill="#496075" text-anchor="middle" font-weight="400">J1-03</text>
+<text x="821" y="294.0" font-size="16" fill="#496075" text-anchor="middle" font-weight="400">RST</text>
+<text x="729" y="294.0" font-size="16" fill="#496075" text-anchor="middle" font-weight="400">Leave free</text>
+<circle cx="934" cy="288.5" r="7" fill="#8aa6b2"/>
+<circle cx="934" cy="288.5" r="3.3" fill="#133d48"/>
+<text x="888" y="321.0" font-size="15" fill="#7236a1" text-anchor="middle" font-weight="700">J1-04</text>
+<text x="821" y="321.0" font-size="16" fill="#7236a1" text-anchor="middle" font-weight="700">GPIO4</text>
+<text x="729" y="321.0" font-size="16" fill="#7236a1" text-anchor="middle" font-weight="700">Mic SCK</text>
+<circle cx="934" cy="315.5" r="7" fill="#ffce6b"/>
+<circle cx="934" cy="315.5" r="3.3" fill="#133d48"/>
+<text x="888" y="348.0" font-size="15" fill="#7236a1" text-anchor="middle" font-weight="700">J1-05</text>
+<text x="821" y="348.0" font-size="16" fill="#7236a1" text-anchor="middle" font-weight="700">GPIO5</text>
+<text x="729" y="348.0" font-size="16" fill="#7236a1" text-anchor="middle" font-weight="700">Mic WS</text>
+<circle cx="934" cy="342.5" r="7" fill="#ffce6b"/>
+<circle cx="934" cy="342.5" r="3.3" fill="#133d48"/>
+<text x="888" y="375.0" font-size="15" fill="#7236a1" text-anchor="middle" font-weight="700">J1-06</text>
+<text x="821" y="375.0" font-size="16" fill="#7236a1" text-anchor="middle" font-weight="700">GPIO6</text>
+<text x="729" y="375.0" font-size="16" fill="#7236a1" text-anchor="middle" font-weight="700">M1/M2 SD</text>
+<circle cx="934" cy="369.5" r="7" fill="#ffce6b"/>
+<circle cx="934" cy="369.5" r="3.3" fill="#133d48"/>
+<text x="888" y="402.0" font-size="15" fill="#7236a1" text-anchor="middle" font-weight="700">J1-07</text>
+<text x="821" y="402.0" font-size="16" fill="#7236a1" text-anchor="middle" font-weight="700">GPIO7</text>
+<text x="729" y="402.0" font-size="16" fill="#7236a1" text-anchor="middle" font-weight="700">M3 SD</text>
+<circle cx="934" cy="396.5" r="7" fill="#ffce6b"/>
+<circle cx="934" cy="396.5" r="3.3" fill="#133d48"/>
+<text x="888" y="429.0" font-size="15" fill="#496075" text-anchor="middle" font-weight="400">J1-08</text>
+<text x="821" y="429.0" font-size="16" fill="#496075" text-anchor="middle" font-weight="400">GPIO15</text>
+<text x="729" y="429.0" font-size="16" fill="#496075" text-anchor="middle" font-weight="400">–</text>
+<circle cx="934" cy="423.5" r="7" fill="#8aa6b2"/>
+<circle cx="934" cy="423.5" r="3.3" fill="#133d48"/>
+<text x="888" y="456.0" font-size="15" fill="#496075" text-anchor="middle" font-weight="400">J1-09</text>
+<text x="821" y="456.0" font-size="16" fill="#496075" text-anchor="middle" font-weight="400">GPIO16</text>
+<text x="729" y="456.0" font-size="16" fill="#496075" text-anchor="middle" font-weight="400">–</text>
+<circle cx="934" cy="450.5" r="7" fill="#8aa6b2"/>
+<circle cx="934" cy="450.5" r="3.3" fill="#133d48"/>
+<text x="888" y="483.0" font-size="15" fill="#496075" text-anchor="middle" font-weight="400">J1-10</text>
+<text x="821" y="483.0" font-size="16" fill="#496075" text-anchor="middle" font-weight="400">GPIO17</text>
+<text x="729" y="483.0" font-size="16" fill="#496075" text-anchor="middle" font-weight="400">–</text>
+<circle cx="934" cy="477.5" r="7" fill="#8aa6b2"/>
+<circle cx="934" cy="477.5" r="3.3" fill="#133d48"/>
+<text x="888" y="510.0" font-size="15" fill="#1557a1" text-anchor="middle" font-weight="700">J1-11</text>
+<text x="821" y="510.0" font-size="16" fill="#1557a1" text-anchor="middle" font-weight="700">GPIO18</text>
+<text x="729" y="510.0" font-size="16" fill="#1557a1" text-anchor="middle" font-weight="700">READY</text>
+<circle cx="934" cy="504.5" r="7" fill="#ffce6b"/>
+<circle cx="934" cy="504.5" r="3.3" fill="#133d48"/>
+<text x="888" y="537.0" font-size="15" fill="#7236a1" text-anchor="middle" font-weight="700">J1-12</text>
+<text x="821" y="537.0" font-size="16" fill="#7236a1" text-anchor="middle" font-weight="700">GPIO8</text>
+<text x="729" y="537.0" font-size="16" fill="#7236a1" text-anchor="middle" font-weight="700">Copy SCK</text>
+<circle cx="934" cy="531.5" r="7" fill="#ffce6b"/>
+<circle cx="934" cy="531.5" r="3.3" fill="#133d48"/>
+<text x="888" y="564.0" font-size="15" fill="#496075" text-anchor="middle" font-weight="400">J1-13</text>
+<text x="821" y="564.0" font-size="16" fill="#496075" text-anchor="middle" font-weight="400">GPIO3</text>
+<text x="729" y="564.0" font-size="16" fill="#496075" text-anchor="middle" font-weight="400">–</text>
+<circle cx="934" cy="558.5" r="7" fill="#8aa6b2"/>
+<circle cx="934" cy="558.5" r="3.3" fill="#133d48"/>
+<text x="888" y="591.0" font-size="15" fill="#496075" text-anchor="middle" font-weight="400">J1-14</text>
+<text x="821" y="591.0" font-size="16" fill="#496075" text-anchor="middle" font-weight="400">GPIO46</text>
+<text x="729" y="591.0" font-size="16" fill="#496075" text-anchor="middle" font-weight="400">–</text>
+<circle cx="934" cy="585.5" r="7" fill="#8aa6b2"/>
+<circle cx="934" cy="585.5" r="3.3" fill="#133d48"/>
+<text x="888" y="618.0" font-size="15" fill="#7236a1" text-anchor="middle" font-weight="700">J1-15</text>
+<text x="821" y="618.0" font-size="16" fill="#7236a1" text-anchor="middle" font-weight="700">GPIO9</text>
+<text x="729" y="618.0" font-size="16" fill="#7236a1" text-anchor="middle" font-weight="700">Copy WS</text>
+<circle cx="934" cy="612.5" r="7" fill="#ffce6b"/>
+<circle cx="934" cy="612.5" r="3.3" fill="#133d48"/>
+<text x="888" y="645.0" font-size="15" fill="#1557a1" text-anchor="middle" font-weight="700">J1-16</text>
+<text x="821" y="645.0" font-size="16" fill="#1557a1" text-anchor="middle" font-weight="700">GPIO10</text>
+<text x="729" y="645.0" font-size="16" fill="#1557a1" text-anchor="middle" font-weight="700">CS</text>
+<circle cx="934" cy="639.5" r="7" fill="#ffce6b"/>
+<circle cx="934" cy="639.5" r="3.3" fill="#133d48"/>
+<text x="888" y="672.0" font-size="15" fill="#1557a1" text-anchor="middle" font-weight="700">J1-17</text>
+<text x="821" y="672.0" font-size="16" fill="#1557a1" text-anchor="middle" font-weight="700">GPIO11</text>
+<text x="729" y="672.0" font-size="16" fill="#1557a1" text-anchor="middle" font-weight="700">MOSI</text>
+<circle cx="934" cy="666.5" r="7" fill="#ffce6b"/>
+<circle cx="934" cy="666.5" r="3.3" fill="#133d48"/>
+<text x="888" y="699.0" font-size="15" fill="#1557a1" text-anchor="middle" font-weight="700">J1-18</text>
+<text x="821" y="699.0" font-size="16" fill="#1557a1" text-anchor="middle" font-weight="700">GPIO12</text>
+<text x="729" y="699.0" font-size="16" fill="#1557a1" text-anchor="middle" font-weight="700">SCLK</text>
+<circle cx="934" cy="693.5" r="7" fill="#ffce6b"/>
+<circle cx="934" cy="693.5" r="3.3" fill="#133d48"/>
+<text x="888" y="726.0" font-size="15" fill="#1557a1" text-anchor="middle" font-weight="700">J1-19</text>
+<text x="821" y="726.0" font-size="16" fill="#1557a1" text-anchor="middle" font-weight="700">GPIO13</text>
+<text x="729" y="726.0" font-size="16" fill="#1557a1" text-anchor="middle" font-weight="700">MISO</text>
+<circle cx="934" cy="720.5" r="7" fill="#ffce6b"/>
+<circle cx="934" cy="720.5" r="3.3" fill="#133d48"/>
+<text x="888" y="753.0" font-size="15" fill="#496075" text-anchor="middle" font-weight="400">J1-20</text>
+<text x="821" y="753.0" font-size="16" fill="#496075" text-anchor="middle" font-weight="400">GPIO14</text>
+<text x="729" y="753.0" font-size="16" fill="#496075" text-anchor="middle" font-weight="400">–</text>
+<circle cx="934" cy="747.5" r="7" fill="#8aa6b2"/>
+<circle cx="934" cy="747.5" r="3.3" fill="#133d48"/>
+<text x="888" y="780.0" font-size="15" fill="#b52b2b" text-anchor="middle" font-weight="700">J1-21</text>
+<text x="821" y="780.0" font-size="16" fill="#b52b2b" text-anchor="middle" font-weight="700">5V</text>
+<text x="729" y="780.0" font-size="16" fill="#b52b2b" text-anchor="middle" font-weight="700">5 V input</text>
+<circle cx="934" cy="774.5" r="7" fill="#ffce6b"/>
+<circle cx="934" cy="774.5" r="3.3" fill="#133d48"/>
+<text x="888" y="807.0" font-size="15" fill="#344554" text-anchor="middle" font-weight="700">J1-22</text>
+<text x="821" y="807.0" font-size="16" fill="#344554" text-anchor="middle" font-weight="700">GND</text>
+<text x="729" y="807.0" font-size="15.83" fill="#344554" text-anchor="middle" font-weight="700">Supply GND</text>
+<circle cx="934" cy="801.5" r="7" fill="#ffce6b"/>
+<circle cx="934" cy="801.5" r="3.3" fill="#133d48"/>
+<text x="1070" y="208" font-size="15" fill="#496075" text-anchor="middle" font-weight="700">J3 pin</text>
+<text x="1135" y="208" font-size="15" fill="#496075" text-anchor="middle" font-weight="700">GPIO</text>
+<text x="1227" y="208" font-size="15" fill="#496075" text-anchor="middle" font-weight="700">Wire</text>
+<text x="1068" y="240.0" font-size="15" fill="#344554" text-anchor="middle" font-weight="700">J3-01</text>
+<text x="1135" y="240.0" font-size="16" fill="#344554" text-anchor="middle" font-weight="700">GND</text>
+<text x="1227" y="240.0" font-size="16" fill="#344554" text-anchor="middle" font-weight="700">Mic GND</text>
+<rect x="1015" y="227.5" width="14" height="14" rx="0" fill="#ffce6b" stroke="none" stroke-width="1.5"/>
+<circle cx="1022" cy="234.5" r="3.3" fill="#133d48"/>
+<text x="1068" y="267.0" font-size="15" fill="#496075" text-anchor="middle" font-weight="400">J3-02</text>
+<text x="1135" y="267.0" font-size="16" fill="#496075" text-anchor="middle" font-weight="400">GPIO43</text>
+<text x="1227" y="267.0" font-size="16" fill="#496075" text-anchor="middle" font-weight="400">TX</text>
+<circle cx="1022" cy="261.5" r="7" fill="#8aa6b2"/>
+<circle cx="1022" cy="261.5" r="3.3" fill="#133d48"/>
+<text x="1068" y="294.0" font-size="15" fill="#496075" text-anchor="middle" font-weight="400">J3-03</text>
+<text x="1135" y="294.0" font-size="16" fill="#496075" text-anchor="middle" font-weight="400">GPIO44</text>
+<text x="1227" y="294.0" font-size="16" fill="#496075" text-anchor="middle" font-weight="400">RX</text>
+<circle cx="1022" cy="288.5" r="7" fill="#8aa6b2"/>
+<circle cx="1022" cy="288.5" r="3.3" fill="#133d48"/>
+<text x="1068" y="321.0" font-size="15" fill="#496075" text-anchor="middle" font-weight="400">J3-04</text>
+<text x="1135" y="321.0" font-size="16" fill="#496075" text-anchor="middle" font-weight="400">GPIO1</text>
+<text x="1227" y="321.0" font-size="16" fill="#496075" text-anchor="middle" font-weight="400">–</text>
+<circle cx="1022" cy="315.5" r="7" fill="#8aa6b2"/>
+<circle cx="1022" cy="315.5" r="3.3" fill="#133d48"/>
+<text x="1068" y="348.0" font-size="15" fill="#496075" text-anchor="middle" font-weight="400">J3-05</text>
+<text x="1135" y="348.0" font-size="16" fill="#496075" text-anchor="middle" font-weight="400">GPIO2</text>
+<text x="1227" y="348.0" font-size="16" fill="#496075" text-anchor="middle" font-weight="400">–</text>
+<circle cx="1022" cy="342.5" r="7" fill="#8aa6b2"/>
+<circle cx="1022" cy="342.5" r="3.3" fill="#133d48"/>
+<text x="1068" y="375.0" font-size="15" fill="#496075" text-anchor="middle" font-weight="400">J3-06</text>
+<text x="1135" y="375.0" font-size="16" fill="#496075" text-anchor="middle" font-weight="400">GPIO42</text>
+<text x="1227" y="375.0" font-size="16" fill="#496075" text-anchor="middle" font-weight="400">–</text>
+<circle cx="1022" cy="369.5" r="7" fill="#8aa6b2"/>
+<circle cx="1022" cy="369.5" r="3.3" fill="#133d48"/>
+<text x="1068" y="402.0" font-size="15" fill="#496075" text-anchor="middle" font-weight="400">J3-07</text>
+<text x="1135" y="402.0" font-size="16" fill="#496075" text-anchor="middle" font-weight="400">GPIO41</text>
+<text x="1227" y="402.0" font-size="16" fill="#496075" text-anchor="middle" font-weight="400">–</text>
+<circle cx="1022" cy="396.5" r="7" fill="#8aa6b2"/>
+<circle cx="1022" cy="396.5" r="3.3" fill="#133d48"/>
+<text x="1068" y="429.0" font-size="15" fill="#496075" text-anchor="middle" font-weight="400">J3-08</text>
+<text x="1135" y="429.0" font-size="16" fill="#496075" text-anchor="middle" font-weight="400">GPIO40</text>
+<text x="1227" y="429.0" font-size="16" fill="#496075" text-anchor="middle" font-weight="400">–</text>
+<circle cx="1022" cy="423.5" r="7" fill="#8aa6b2"/>
+<circle cx="1022" cy="423.5" r="3.3" fill="#133d48"/>
+<text x="1068" y="456.0" font-size="15" fill="#496075" text-anchor="middle" font-weight="400">J3-09</text>
+<text x="1135" y="456.0" font-size="16" fill="#496075" text-anchor="middle" font-weight="400">GPIO39</text>
+<text x="1227" y="456.0" font-size="16" fill="#496075" text-anchor="middle" font-weight="400">–</text>
+<circle cx="1022" cy="450.5" r="7" fill="#8aa6b2"/>
+<circle cx="1022" cy="450.5" r="3.3" fill="#133d48"/>
+<text x="1068" y="483.0" font-size="15" fill="#496075" text-anchor="middle" font-weight="400">J3-10</text>
+<text x="1135" y="483.0" font-size="16" fill="#496075" text-anchor="middle" font-weight="400">GPIO38</text>
+<text x="1227" y="483.0" font-size="16" fill="#496075" text-anchor="middle" font-weight="400">–</text>
+<circle cx="1022" cy="477.5" r="7" fill="#8aa6b2"/>
+<circle cx="1022" cy="477.5" r="3.3" fill="#133d48"/>
+<text x="1068" y="510.0" font-size="15" fill="#496075" text-anchor="middle" font-weight="400">J3-11</text>
+<text x="1135" y="510.0" font-size="16" fill="#496075" text-anchor="middle" font-weight="400">GPIO37</text>
+<text x="1227" y="510.0" font-size="16" fill="#496075" text-anchor="middle" font-weight="400">Memory</text>
+<circle cx="1022" cy="504.5" r="7" fill="#8aa6b2"/>
+<circle cx="1022" cy="504.5" r="3.3" fill="#133d48"/>
+<text x="1068" y="537.0" font-size="15" fill="#496075" text-anchor="middle" font-weight="400">J3-12</text>
+<text x="1135" y="537.0" font-size="16" fill="#496075" text-anchor="middle" font-weight="400">GPIO36</text>
+<text x="1227" y="537.0" font-size="16" fill="#496075" text-anchor="middle" font-weight="400">Memory</text>
+<circle cx="1022" cy="531.5" r="7" fill="#8aa6b2"/>
+<circle cx="1022" cy="531.5" r="3.3" fill="#133d48"/>
+<text x="1068" y="564.0" font-size="15" fill="#496075" text-anchor="middle" font-weight="400">J3-13</text>
+<text x="1135" y="564.0" font-size="16" fill="#496075" text-anchor="middle" font-weight="400">GPIO35</text>
+<text x="1227" y="564.0" font-size="16" fill="#496075" text-anchor="middle" font-weight="400">Memory</text>
+<circle cx="1022" cy="558.5" r="7" fill="#8aa6b2"/>
+<circle cx="1022" cy="558.5" r="3.3" fill="#133d48"/>
+<text x="1068" y="591.0" font-size="15" fill="#496075" text-anchor="middle" font-weight="400">J3-14</text>
+<text x="1135" y="591.0" font-size="16" fill="#496075" text-anchor="middle" font-weight="400">GPIO0</text>
+<text x="1227" y="591.0" font-size="16" fill="#496075" text-anchor="middle" font-weight="400">–</text>
+<circle cx="1022" cy="585.5" r="7" fill="#8aa6b2"/>
+<circle cx="1022" cy="585.5" r="3.3" fill="#133d48"/>
+<text x="1068" y="618.0" font-size="15" fill="#496075" text-anchor="middle" font-weight="400">J3-15</text>
+<text x="1135" y="618.0" font-size="16" fill="#496075" text-anchor="middle" font-weight="400">GPIO45</text>
+<text x="1227" y="618.0" font-size="16" fill="#496075" text-anchor="middle" font-weight="400">–</text>
+<circle cx="1022" cy="612.5" r="7" fill="#8aa6b2"/>
+<circle cx="1022" cy="612.5" r="3.3" fill="#133d48"/>
+<text x="1068" y="645.0" font-size="15" fill="#496075" text-anchor="middle" font-weight="400">J3-16</text>
+<text x="1135" y="645.0" font-size="16" fill="#496075" text-anchor="middle" font-weight="400">GPIO48</text>
+<text x="1227" y="645.0" font-size="16" fill="#496075" text-anchor="middle" font-weight="400">–</text>
+<circle cx="1022" cy="639.5" r="7" fill="#8aa6b2"/>
+<circle cx="1022" cy="639.5" r="3.3" fill="#133d48"/>
+<text x="1068" y="672.0" font-size="15" fill="#496075" text-anchor="middle" font-weight="400">J3-17</text>
+<text x="1135" y="672.0" font-size="16" fill="#496075" text-anchor="middle" font-weight="400">GPIO47</text>
+<text x="1227" y="672.0" font-size="16" fill="#496075" text-anchor="middle" font-weight="400">–</text>
+<circle cx="1022" cy="666.5" r="7" fill="#8aa6b2"/>
+<circle cx="1022" cy="666.5" r="3.3" fill="#133d48"/>
+<text x="1068" y="699.0" font-size="15" fill="#496075" text-anchor="middle" font-weight="400">J3-18</text>
+<text x="1135" y="699.0" font-size="16" fill="#496075" text-anchor="middle" font-weight="400">GPIO21</text>
+<text x="1227" y="699.0" font-size="16" fill="#496075" text-anchor="middle" font-weight="400">–</text>
+<circle cx="1022" cy="693.5" r="7" fill="#8aa6b2"/>
+<circle cx="1022" cy="693.5" r="3.3" fill="#133d48"/>
+<text x="1068" y="726.0" font-size="15" fill="#496075" text-anchor="middle" font-weight="400">J3-19</text>
+<text x="1135" y="726.0" font-size="16" fill="#496075" text-anchor="middle" font-weight="400">GPIO20</text>
+<text x="1227" y="726.0" font-size="16" fill="#496075" text-anchor="middle" font-weight="400">USB D+</text>
+<circle cx="1022" cy="720.5" r="7" fill="#8aa6b2"/>
+<circle cx="1022" cy="720.5" r="3.3" fill="#133d48"/>
+<text x="1068" y="753.0" font-size="15" fill="#496075" text-anchor="middle" font-weight="400">J3-20</text>
+<text x="1135" y="753.0" font-size="16" fill="#496075" text-anchor="middle" font-weight="400">GPIO19</text>
+<text x="1227" y="753.0" font-size="16" fill="#496075" text-anchor="middle" font-weight="400">USB D−</text>
+<circle cx="1022" cy="747.5" r="7" fill="#8aa6b2"/>
+<circle cx="1022" cy="747.5" r="3.3" fill="#133d48"/>
+<text x="1068" y="780.0" font-size="15" fill="#496075" text-anchor="middle" font-weight="400">J3-21</text>
+<text x="1135" y="780.0" font-size="16" fill="#496075" text-anchor="middle" font-weight="400">GND</text>
+<text x="1227" y="780.0" font-size="16" fill="#496075" text-anchor="middle" font-weight="400">–</text>
+<circle cx="1022" cy="774.5" r="7" fill="#8aa6b2"/>
+<circle cx="1022" cy="774.5" r="3.3" fill="#133d48"/>
+<text x="1068" y="807.0" font-size="15" fill="#344554" text-anchor="middle" font-weight="700">J3-22</text>
+<text x="1135" y="807.0" font-size="16" fill="#344554" text-anchor="middle" font-weight="700">GND</text>
+<text x="1227" y="807.0" font-size="16" fill="#344554" text-anchor="middle" font-weight="700">Link GND</text>
+<circle cx="1022" cy="801.5" r="7" fill="#ffce6b"/>
+<circle cx="1022" cy="801.5" r="3.3" fill="#133d48"/>
+<text x="40" y="846" font-size="17" fill="#122c43" text-anchor="start" font-weight="700">Bold labels and gold pads mark the wiring points. Leave gray pads free. Squares mark position 01.</text>
+<rect x="40" y="862" width="1240" height="76" rx="5" fill="#f0f5f8" stroke="none" stroke-width="1.5"/>
+<rect x="40" y="862" width="6" height="76" rx="0" fill="#006a60" stroke="none" stroke-width="1.5"/>
+<text x="62" y="891" font-size="18" fill="#006a60" text-anchor="start" font-weight="700">A  J3-09  GPIO39 means board A, right row, ninth pad down. GPIO39 is the firmware name.</text>
+<text x="62" y="918" font-size="17" fill="#496075" text-anchor="start" font-weight="400">Use this 44-pad DevKitC-1 map only if your AITRIP labels match. See sheet 07 for soldering from below.</text>
+</g>
+</svg>

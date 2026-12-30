@@ -1,0 +1,103 @@
+﻿Done,Sheet,Group,Signal,Terminal 1,Connect via,Terminal 2,Check
+,2,Input,5 V,Jack positive,Wire,Distribution +5 V,Verify polarity before wiring
+,2,Input,GND,Jack negative,Wire,Distribution GND,Check distribution pad groups
+,2,Board A,5 V,Distribution +5 V,Wire,A  J1-21  5V,Separate branch
+,2,Board A,GND,Distribution GND,Wire,A  J1-22  GND,Separate return
+,2,Board B,5 V,Distribution +5 V,Wire,B  J1-21  5V,Separate branch
+,2,Board B,GND,Distribution GND,Wire,B  J1-22  GND,Separate return
+,2,Left amp,5 V,Distribution +5 V,Wire,Left amp VIN,Separate branch
+,2,Left amp,GND,Distribution GND,Wire,Left amp GND,Separate return
+,2,Left amp,5 V,Left amp VIN,Wire,C1 positive,"470–1,000 µF rated ≥10 V"
+,2,Left amp,GND,Left amp GND,Wire,C1 negative,
+,2,Right amp,5 V,Distribution +5 V,Wire,Right amp VIN,Separate branch
+,2,Right amp,GND,Distribution GND,Wire,Right amp GND,Separate return
+,2,Right amp,5 V,Right amp VIN,Wire,C2 positive,"470–1,000 µF rated ≥10 V"
+,2,Right amp,GND,Right amp GND,Wire,C2 negative,
+,2,Pixels 1–8,5 V,Distribution +5 V,Wire,Pixel 1 +5 V,Separate branch
+,2,Pixels 1–8,GND,Distribution GND,Wire,Pixel 1 GND,Separate return
+,2,Pixels 1–8,5 V,Pixel 1 +5 V,Wire,C3 positive,"1,000 µF rated ≥10 V"
+,2,Pixels 1–8,GND,Pixel 1 GND,Wire,C3 negative,
+,3,Link,SCLK,A  J3-09  GPIO39,Wire,B  J1-18  GPIO12,SPI clock
+,3,Link,MOSI,A  J3-08  GPIO40,Wire,B  J1-17  GPIO11,L/R playback reference
+,3,Link,MISO,B  J1-19  GPIO13,Wire,A  J3-07  GPIO41,Processed speech
+,3,Link,CS,A  J3-06  GPIO42,Wire,B  J1-16  GPIO10,"Select, active low"
+,3,Link,READY,B  J1-11  GPIO18,Wire,A  J1-10  GPIO17,"Ready, active high"
+,3,Link,GND,A  J3-22  GND,Wire,B  J3-22  GND,
+,3,Link,CS pull-up,B  J1-16  GPIO10,R1 · 10 kΩ,B  J1-01  3V3,
+,3,Jumper A,BCLK,A  J1-06  GPIO6,Wire,A  J3-04  GPIO1,Leave in place for flashing
+,3,Jumper A,LRC,A  J1-07  GPIO7,Wire,A  J3-05  GPIO2,Leave in place for flashing
+,3,Jumper A,DIN,A  J1-12  GPIO8,Wire,A  J1-08  GPIO15,Leave in place for flashing
+,3,Jumper B,SCK,B  J1-04  GPIO4,Wire,B  J1-12  GPIO8,Leave in place for flashing
+,3,Jumper B,WS,B  J1-05  GPIO5,Wire,B  J1-15  GPIO9,Leave in place for flashing
+,4,Left amp,BCLK,A  J1-06  GPIO6,Wire,Left amp BCLK,
+,4,Left amp,LRC,A  J1-07  GPIO7,Wire,Left amp LRC,
+,4,Left amp,DIN,A  J1-12  GPIO8,Wire,Left amp DIN,
+,4,Left amp,Select,Left amp VIN,Wire,Left amp SD_MODE,
+,4,Left amp,Speaker,Left amp OUT+,Wire,Left speaker +,Isolated output
+,4,Left amp,Speaker,Left amp OUT−,Wire,Left speaker −,Isolated output
+,4,Right amp,BCLK,A  J1-06  GPIO6,Wire,Right amp BCLK,
+,4,Right amp,LRC,A  J1-07  GPIO7,Wire,Right amp LRC,
+,4,Right amp,DIN,A  J1-12  GPIO8,Wire,Right amp DIN,
+,4,Right amp,Select,Right amp VIN,R2 · 33 kΩ,Right amp SD_MODE,
+,4,Right amp,Select,Right amp SD_MODE,R3 · 10 kΩ,Right amp GND,
+,4,Right amp,Speaker,Right amp OUT+,Wire,Right speaker +,Isolated output
+,4,Right amp,Speaker,Right amp OUT−,Wire,Right speaker −,Isolated output
+,5,M1,SCK,B  J1-04  GPIO4,Wire,M1 SCK,Rear center
+,5,M1,WS,B  J1-05  GPIO5,Wire,M1 WS,Rear center
+,5,M1,Data,M1 SD,Wire,B  J1-06  GPIO6,
+,5,M1,3V3-B,B  J1-01  3V3,Wire,M1 VDD,
+,5,M1,GND,B  J3-01  GND,Wire,M1 GND,
+,5,M1,L/R,M1 L/R,Wire,M1 GND,
+,5,M1,Bypass,M1 VDD,C4 · 100 nF ceramic,M1 GND,
+,5,M2,SCK,B  J1-04  GPIO4,Wire,M2 SCK,Front left
+,5,M2,WS,B  J1-05  GPIO5,Wire,M2 WS,Front left
+,5,M2,Data,M2 SD,Wire,B  J1-06  GPIO6,
+,5,M2,3V3-B,B  J1-01  3V3,Wire,M2 VDD,
+,5,M2,GND,B  J3-01  GND,Wire,M2 GND,
+,5,M2,L/R,M2 L/R,Wire,M2 VDD,
+,5,M2,Bypass,M2 VDD,C5 · 100 nF ceramic,M2 GND,
+,5,M3,SCK,B  J1-04  GPIO4,Wire,M3 SCK,Front right
+,5,M3,WS,B  J1-05  GPIO5,Wire,M3 WS,Front right
+,5,M3,Data,M3 SD,Wire,B  J1-07  GPIO7,
+,5,M3,3V3-B,B  J1-01  3V3,Wire,M3 VDD,
+,5,M3,GND,B  J3-01  GND,Wire,M3 GND,
+,5,M3,L/R,M3 L/R,Wire,M3 GND,
+,5,M3,Bypass,M3 VDD,C6 · 100 nF ceramic,M3 GND,
+,5,Mics,SD bias,B  J1-06  GPIO6,R4 · 100 kΩ,B  J3-01  GND,
+,5,Mics,SD bias,B  J1-07  GPIO7,R5 · 100 kΩ,B  J3-01  GND,
+,6,CC1101,GND,A  J3-01  GND,Wire,CC1101 pin 1 GND,
+,6,CC1101,VDD,A  J1-01  3V3,Wire,CC1101 pin 2 VDD,
+,6,CC1101,GDO0,A  J1-04  GPIO4,Wire,CC1101 pin 3 GDO0,
+,6,CC1101,CSN,A  J1-16  GPIO10,Wire,CC1101 pin 4 CSN,
+,6,CC1101,SCK,A  J1-18  GPIO12,Wire,CC1101 pin 5 SCK,
+,6,CC1101,MOSI,A  J1-17  GPIO11,Wire,CC1101 pin 6 MOSI,
+,6,CC1101,MISO,CC1101 pin 7 MISO,Wire,A  J1-19  GPIO13,
+,6,CC1101,GDO2,CC1101 pin 8 GDO2,Wire,A  J1-05  GPIO5,
+,6,Left key,Volume −,A  J3-17  GPIO47,Wire,Left key terminal 1,Normally open
+,6,Left key,GND,Left key terminal 2,Wire,A  J3-21  GND,
+,6,Center key,Assist,A  J1-11  GPIO18,Wire,Center key terminal 1,Normally open
+,6,Center key,GND,Center key terminal 2,Wire,A  J3-21  GND,
+,6,Right key,Volume +,A  J3-18  GPIO21,Wire,Right key terminal 1,Normally open
+,6,Right key,GND,Right key terminal 2,Wire,A  J3-21  GND,
+,6,Pixels,Data,A  J1-20  GPIO14,R6 · 330 Ω at DIN,Pixel 1 DIN,
+,6,Pixels,DIN,Pixel 1 DOUT,String,Pixel 2 DIN,Verify continuity and direction
+,6,Pixels,5 V,Pixel 1 +5 V,String,Pixel 2 +5 V,Verify continuity and direction
+,6,Pixels,GND,Pixel 1 GND,String,Pixel 2 GND,Verify continuity and direction
+,6,Pixels,DIN,Pixel 2 DOUT,String,Pixel 3 DIN,Verify continuity and direction
+,6,Pixels,5 V,Pixel 2 +5 V,String,Pixel 3 +5 V,Verify continuity and direction
+,6,Pixels,GND,Pixel 2 GND,String,Pixel 3 GND,Verify continuity and direction
+,6,Pixels,DIN,Pixel 3 DOUT,String,Pixel 4 DIN,Verify continuity and direction
+,6,Pixels,5 V,Pixel 3 +5 V,String,Pixel 4 +5 V,Verify continuity and direction
+,6,Pixels,GND,Pixel 3 GND,String,Pixel 4 GND,Verify continuity and direction
+,6,Pixels,DIN,Pixel 4 DOUT,String,Pixel 5 DIN,Verify continuity and direction
+,6,Pixels,5 V,Pixel 4 +5 V,String,Pixel 5 +5 V,Verify continuity and direction
+,6,Pixels,GND,Pixel 4 GND,String,Pixel 5 GND,Verify continuity and direction
+,6,Pixels,DIN,Pixel 5 DOUT,String,Pixel 6 DIN,Verify continuity and direction
+,6,Pixels,5 V,Pixel 5 +5 V,String,Pixel 6 +5 V,Verify continuity and direction
+,6,Pixels,GND,Pixel 5 GND,String,Pixel 6 GND,Verify continuity and direction
+,6,Pixels,DIN,Pixel 6 DOUT,String,Pixel 7 DIN,Verify continuity and direction
+,6,Pixels,5 V,Pixel 6 +5 V,String,Pixel 7 +5 V,Verify continuity and direction
+,6,Pixels,GND,Pixel 6 GND,String,Pixel 7 GND,Verify continuity and direction
+,6,Pixels,DIN,Pixel 7 DOUT,String,Pixel 8 DIN,Verify continuity and direction
+,6,Pixels,5 V,Pixel 7 +5 V,String,Pixel 8 +5 V,Verify continuity and direction
+,6,Pixels,GND,Pixel 7 GND,String,Pixel 8 GND,Verify continuity and direction
