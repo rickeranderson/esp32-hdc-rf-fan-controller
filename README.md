@@ -257,15 +257,18 @@ All dimensions are in **mm**. Ø indicates diameter. The middle column records c
 
 ![Deck underside showing the three microphone bridges, speaker fasteners and button panel](concept/underside.png)
 
+Use one **Shore 15A silicone** kit for all [cast parts](concept/README.md#casting-the-silicone). The speaker perimeter seals, hood pads and radio stacks use 2 mm EVA tape.
+
 | Part | Stock or free size | Installed size or calculation |
 |---|---|---|
 | M2.5 button-head screws | Ø4.60 × 1.58 head. Available lengths 8, 12, 16 and 20. Washers Ø6 × 0.40. | Case uses **34 × 8 and 8 × 12**, with **36 washers**. Omit washers on both radio screws and all four amplifier screws. Combined head and washer 1.98. Deck recess Ø6.50 × 2.20. |
 | M2.5 heat-set inserts | Ø3.50 × 4 or × 3. The Ø3.18 test bore printed at about Ø2.90. The Ø3.38 gauge gave the best fit. | Use 42 inserts of length 4 in the enclosure. Ø3.38 CAD pilots, depths 7.60 at the radio, 5.10 at microphone bridges and 7.20 elsewhere. [Reach by location](concept/README.md#hardware-and-screw-reach). |
 | 8 × 15A silicone speaker bushings | Design Ø7.60 flanges × 1.20 each, waist Ø5.50 × 1.93, bore Ø4.30. | 4.33 free → 4.00 seated. Each flange nominally 1.035 under equal load, 13.75% compression. Nominal clearance per side is 0.07 at the ear and 0.10 at the sleeve. |
 | 8 × PETG compression stops | Design Ø4.10 sleeve × 4.00, Ø2.85 through, Ø7.60 × 1 flange. | 5.00 overall. Takes the washer load and limits bushing compression. |
-| 3 × Dragon Skin 10 mic rings and 6 × pads | Design Ø7.00 / Ø3.50 × 2.00 rings, 5 × 1.30 × 1.20 pads. | Target 1.70 ring and 1.00 pad thicknesses. Verify the center port stays open. |
+| 3 × 15A silicone microphone rings | Design Ø7.00 / Ø3.50 × 2.00. | Target 1.70 seated (15% compression). Keep the sound port clear. |
+| 6 × 15A silicone microphone pads | Design 5 × 1.30 × 1.20. | Two per board. Target 1.00 seated (16.7% compression). |
 | 2 mm × 10 mm EVA tape | 4 seals, 4 hood pads and 6 radio pad layers. | Ø42.40 / Ø38.70 seals, 1.85 radial width. Seals and 6 × 4 hood pads seat at 1.60. Two 3 × 2 stacks of three layers seat at 4.80 each. |
-| 4 optional 15A feet | Design Ø13 × 3. | Ø13.40 × 1 pockets give 2 projection before adhesive. |
+| 4 optional 15A silicone feet | Design Ø13 × 3. | Ø13.40 × 1 pockets give 2 projection before adhesive. |
 | Casting fixture hardware | Production 6 × M2.5 × 12 and trial 4 × M2.5 × 12, each with a washer. | Additional 6 + 4 inserts Ø3.50 × 4. Reuse the screws and washers between molds and for the enclosure. TestInserts takes four more inserts. Allow 56 inserts for the case, both split molds and the gauge together. |
 
 ![Rear 5 V barrel input and vents with both USB pairs inside](concept/rear.png)

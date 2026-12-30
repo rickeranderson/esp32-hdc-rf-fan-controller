@@ -55,7 +55,11 @@ Check that melted material has left each blind bore clear. Stop if a screw botto
 
 ![Split speaker bushing mold with removable cores and open microphone and foot molds](casting.png)
 
-[Open Casting.FCStd](Casting.FCStd) to see the free shapes and tool layout. Both A halves start hidden to expose the cavities. Hide CastParts and RemovableCores to inspect the negatives. The estimates below are net cavity volumes. Allow extra for gates, vents, mixing and transfer. Use the ratio, working time and full cure time for the exact kit. Test a small batch against the printed surface and any release agent first. Keep the two silicone kits and mixing tools separate.
+Use the same **Shore 15A silicone** for the trial bushing, production bushings, microphone rings and pads, and optional feet. Follow the kit's mix ratio, working time and full cure time. Test a small batch against the printed mold surface and any release agent first.
+
+The full production bushing and microphone molds hold about **1.5 mL** combined, or **3.1 mL** including the feet. These are net cavity volumes. Allow extra for gates, vents, mixing and transfer. You can fill the molds from one batch if you can finish within the kit's working time.
+
+[Open Casting.FCStd](Casting.FCStd) to see the free shapes and tool layout. Both A halves start hidden to expose the cavities. Hide CastParts and RemovableCores to inspect the negatives.
 
 ### Speaker bushings · 15A silicone
 
@@ -65,9 +69,10 @@ Check that melted material has left each blind bore clear. Stop if a screw botto
 4. After curing, remove the screws, separate the halves, withdraw the pins and trim flash from the flanges and bore. Inspect for voids, especially around the narrow waist. Select eight sound bushings.
 5. Fit each Ø5.50 waist into a Ø5.64 ear hole with one flange on each side. Slide the rigid stop through from the screw side. The 4.33 free height compresses to 4.00 when the sleeve meets the boss. The ear is 1.93 thick, leaving 2.07 total for the two flanges. Check the speaker sits level and the stop carries the screw load.
 
-### Microphone seals · Dragon Skin 10
+### Microphone rings and pads · 15A silicone
 
-Fill MicMould on a level surface and scrape flush. The six Ø7 / Ø3.50 × 2 rings and eight 5 × 1.30 × 1.20 pads take about 0.41 mL together. Demold after cure. Select three rings and six pads. Reject torn rings and remove flash from each bore. Follow the [Smooth-On Dragon Skin instructions](https://www.smooth-on.com/product-line/dragon-skin/) for your version.
+1. Set MicMould on a level surface. Fill the six Ø7 / Ø3.50 × 2 ring cavities and eight 5 × 1.30 × 1.20 pad cavities with about 0.41 mL of 15A silicone in total. Scrape flush.
+2. Demold after the silicone has fully cured. Remove flash from each bore and reject any torn rings. Select three rings and six pads for assembly. Keep the rest as spares.
 
 ### Optional feet · 15A silicone
 
@@ -77,7 +82,7 @@ FootMould makes four Ø13 × 3 discs, about 1.59 mL total. Seat them in the 1 de
 
 Print the [foam sheet](Foam-templates.pdf) at **100% or actual size**. Verify the 100 mm line and 20 mm square. Keep the release liner on the 2 × 10 EVA tape while cutting. Make sixteen quarter arcs. Join four arcs per seal with butt joints without stretching, gaps or overlaps. Check the four completed rings against the layout before sticking them onto the fixed rims. Leave the moving faces clear.
 
-Cut four 6 × 4 hood pads and six 3 × 2 pieces for two three-layer radio stacks. The small circular foam patterns are backups only. Use the cast Dragon Skin rings in the normal build.
+Cut four 6 × 4 hood pads and six 3 × 2 pieces for two three-layer radio stacks. The small circular foam patterns are backups only. Use the cast 15A silicone rings in the normal build.
 
 ## Build the tray
 
@@ -107,7 +112,7 @@ Start with the [standard P1S project](Inlays-P1S.3mf) or [standard STL](Inlays.s
 ![Underside of the populated deck with speaker stops, mic bridges and control leads](underside.png)
 
 1. Install the buttons from below the panel and fit their nuts above. From the front, the keys are minus, Assist and plus. Check the lead bends and connect the panel harness.
-2. Center one cast ring over each Ø3.20 microphone port. Place the label and sound port side of the PCB against the ring. M1 sits at rear center, M2 front left and M3 front right. Route the solder rows out the sides. Fit two pads per board and seat the bridge around the capsule. Check each sound path stays open.
+2. Center one 15A silicone ring over each Ø3.20 microphone port. Place the label and sound port side of the PCB against the ring. M1 sits at rear center, M2 front left and M3 front right. Route the solder rows out the sides. Fit two 15A silicone pads per board and seat the bridge around the capsule. Tighten the bridge evenly. Check that the PCB stays flat, the ring seals all the way around and the sound path stays open.
 3. Mount the speakers with leads toward the rear. Align the foam seals with the grille fields. Seat the stops and tighten the four corners of each speaker gradually in a diagonal pattern. Confirm the foam contacts the deck continuously at the target 1.60 thickness. Check diaphragm travel.
 4. With the whip off, connect the harnesses, lower the deck vertically over the SMA and check for pinched wiring. Center the SMA in the Ø10.60 opening. The Ø9.30 coupling has 0.65 radial clearance when centered. Play in the guides and PCB holes can use up this gap. If the coupling rubs, reposition the carrier and board before tightening. Seat the eight perimeter screws evenly. Install the antenna and verify full coupling engagement before radio use. To open, disconnect power and remove the whip and eight screws first.
 

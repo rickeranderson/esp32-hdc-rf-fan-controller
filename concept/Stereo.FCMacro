@@ -561,11 +561,11 @@ def open_mould():
         x=8.5+13*i
         gasket=ring(x,37,3,3.5,1.75,2)
         mic=mic.cut(gasket)
-        tool("10A free gasket",gasket,"f2c28a",export=False)
+        tool("15A free gasket",gasket,"f2c28a",export=False)
     for i in range(8):
         pad=box(6+9.3*i,48,3.8,5,1.3,1.2)
         mic=mic.cut(pad)
-        tool("10A pad",pad,"f2c28a",export=False)
+        tool("15A pad",pad,"f2c28a",export=False)
     tool("MicMould",mic,"408f91")
     feet=box(92,28,0,84,30,6,3)
     for i in range(4):
@@ -704,7 +704,7 @@ if App.GuiUp:
     families={name:mould.addObject("App::DocumentObjectGroup",name)
               for name in ("Production","Trial","Microphones","Feet","RemovableCores","CastParts")}
     for g,n,a,c in tooling:
-        group=("CastParts" if n.startswith(("15A","10A")) else
+        group=("CastParts" if n.startswith("15A") else
                "RemovableCores" if n=="CorePin" else "Production" if n.startswith("Bush") else
                "Trial" if n.startswith("Trial") else "Microphones" if n=="MicMould" else "Feet")
         piece=feature(mould,families[group],n,a,c)
