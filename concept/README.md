@@ -8,15 +8,17 @@ The 244 × 148 mm tray opens from above. The top surface is 63.20 mm above the t
 
 ## First prints
 
-Print the five gauges with the same orientation, material and settings as the matching parts. Test several pixels. The hole sizes below run from smallest to largest. Mark them in the slicer preview before removing the gauges from the plate.
+The production parts use the tested Ø11.85 pixel, Ø6.90 button and Ø7.85 jack openings. The Ø3.38 insert pilot is the nominal CAD size that fit best in the printed sweep. The Ø5.60 radio posts seated correctly. The washers hit the SMA solder joints.
+
+For a new print profile, use the five gauges with the same orientation, material and settings as the matching parts. Check insert fit separately in the tray, carrier and mold filaments. Avoid adding a second hole correction for the same undersizing. The hole sizes below run from smallest to largest.
 
 | Gauge | Fit check |
 |---|---|
 | TestSpeaker | Align four Ø2.90 holes over the mounting ears using straight pins through the stops in the bushings, one corner at a time if needed. Check the 36.01 × 90.95 pattern and both Ø38.70 openings at 43.49 spacing. Check all four corners for clearance around the Ø7.60 flanges. |
-| TestPixels | Try Ø12.05, 11.85, 11.65 and 11.45 in that order. The rack uses Ø11.65 in 1.20 stock. Seat the first groove 12.50 from the lens tip. Check the lip rebounds and holds without tearing. |
-| TestInserts | Seat Ø3.50 × 4 inserts flush in Ø3.18 bores. Trial fit the CC1101 on the 9.64 pair and an amplifier on the 12.62 pair. Check the screw heads clear copper and components. |
-| TestButtons | Ø6.85, 7.00 and 7.15 in the 1.65 panel. Check nut engagement, lead bending and full travel at Ø7.00. |
-| TestJack | Ø7.85, 8.00 and 8.15 in the 2.60 wall. Check the bezel seats, the nut engages and the actual mating plug inserts fully at Ø8.00. |
+| TestPixels | Ø11.45, 11.65, 11.85 and 12.05 in 1.20 stock. Try several pixels at Ø11.85. Seat the first groove 12.50 from the lens tip. Check the lip rebounds and holds without tearing. |
+| TestInserts | Seat Ø3.50 × 4 inserts flush in the Ø3.38 bores. Fit the CC1101 component side down on the raised Ø5.60 posts at 9.64 pitch. Point the SMA over a long edge. Use the flat pair at 12.62 pitch for the amplifier. Use bare screw heads on both boards. |
+| TestButtons | From the notched end, Ø6.85, 6.90 and 6.95 in the 1.65 panel. Check nut engagement, lead bending and full travel in the middle hole. |
+| TestJack | Ø7.85, 8.00 and 8.15 in the 2.60 wall. Check the bezel seats, the nut engages and the actual mating plug inserts fully at Ø7.85. |
 
 Print one Stop, one CorePin and the TrialMould pair next. Cast a bushing, fit it through a real ear and check the seated stack before printing the full set. Correct any fit issues in [the macro](Stereo.FCMacro) before committing to the tray and deck.
 
@@ -32,7 +34,7 @@ Use the [print quantities and bounding dimensions](../README.md#printed-parts-li
 
 ## Hardware and screw reach
 
-Fit all heat-set inserts flush before installing electronics. Use **42 M2.5 inserts, Ø3.50 × 4**, 34 screws of length 8, eight of length 12 and 38 washers Ø6 × 0.40. Omit washers on the four amplifier screws. Reach is the length extending into the boss including any length beyond the insert. The insert provides at most 4 of engagement. The bores are 7.20 deep except at the microphones, where they are 5.10.
+Fit all heat-set inserts flush before installing electronics. Use **42 M2.5 inserts, Ø3.50 × 4**, 34 screws of length 8, eight of length 12 and **36 washers Ø6 × 0.40**. Omit washers on the two CC1101 screws and the four amplifier screws. Reach is the length extending into the boss including any length beyond the insert. The insert provides at most 4 of engagement. The Ø3.38 pilots are 7.20 deep except at the radio (7.60) and microphones (5.10).
 
 | Joint | Screws | Stack under head | Reach |
 |---|---|---:|---:|
@@ -41,7 +43,7 @@ Fit all heat-set inserts flush before installing electronics. Use **42 M2.5 inse
 | Speaker stops | 8 × M2.5 × 12 | 4.00 sleeve + 1.00 flange + 0.40 | 6.60 |
 | Button panel | 4 × M2.5 × 8 | 1.65 + 0.40 | 5.95 |
 | Amplifiers | 4 × M2.5 × 8 | 1.59 | 6.41 |
-| Radio carrier | 2 × M2.5 × 8 | 0.96 + 0.40 | 6.64 |
+| Radio carrier | 2 × M2.5 × 8 | 0.96 | 7.04 |
 | Distribution board | 2 × M2.5 × 8 | 1.59 + 0.40 | 6.01 |
 | Mic bridges | 6 × M2.5 × 8 | 3.20 + 0.40 | 4.40 |
 
@@ -55,7 +57,7 @@ Check that melted material has left each blind bore clear. Stop if a screw botto
 
 ### Speaker bushings · 15A silicone
 
-1. Use TrialMouldA/B for one bushing and BushMouldA/B for twelve. Install four trial or six production Ø3.50 × 4 inserts from the mating face of A, flush in the 5.20 deep bores. Use M2.5 × 12 screws with washers through B. The nominal reach into A is 4.10.
+1. Use TrialMouldA/B for one bushing and BushMouldA/B for twelve. Install four trial or six production Ø3.50 × 4 inserts from the mating face of A, flush in the Ø3.38 × 5.20 deep bores. Use M2.5 × 12 screws with washers through B. The nominal reach into A is 4.10.
 2. Dry fit the Ø3.70 dowels into the Ø4.10 pockets. Seat each Ø4.30 core against the bottom of its channel. Leave the grip 2 above the top edge. Check that the Ø1.40 fill gate and Ø0.80 vent are clear.
 3. Wet the cavity details in both halves with mixed silicone, place the pins and close the tool. Tighten the screws evenly from the center outward. Stand the tool with the grips up. Add silicone through the flared gates until it emerges at the vents. Each part takes about 0.092 mL, or 1.10 mL for twelve before waste.
 4. After curing, remove the screws, separate the halves, withdraw the pins and trim flash from the flanges and bore. Inspect for voids, especially around the narrow waist. Select eight sound bushings.
@@ -79,7 +81,7 @@ Cut four 6 × 4 hood pads and six 3 × 2 pieces for two three-layer radio stacks
 
 ![Tray with electronics and internal USB access exposed](layout.png)
 
-1. With all power disconnected, mount the CC1101 to the carrier with the components toward the pedestals and header toward the S3 pair. Slide the carrier into the rear guides. Fit the two radio stacks at the retention points. Route the harness before installing B. The model reserves Ø8, a 22.50 straight reach from the board center plane and an R49 bend.
+1. With all power disconnected, mount the CC1101 with the components against the Ø5.60 posts and header toward the S3 pair. Use two M2.5 × 8 screws with Ø4.60 heads directly against the PCB. Center the board on the posts and check both heads clear the solder before tightening. The 7.60 deep pilots leave 0.56 beyond the screw tips. Slide the carrier into the rear guides and fit the two radio foam stacks. Route the harness before installing B. The model reserves Ø8, a 22.50 straight reach from the board center plane and an R49 bend.
 2. Seat the rear jack, tighten its nut and mount the distribution board on the two centerline holes. Verify pad continuity, wiring and polarity against the [revision 4 schematic](../Docs/stereo-wiring.svg). Mount both amplifiers with their speaker outputs toward the rear. Direct solder the leads. Secure the three capacitors in their pockets.
 3. Fit A and B with both USB pairs facing the front grille. Turn each of the eight clamp tabs over the nearest PCB edge. Keep solder clear of the radio harness, the antenna area and the USB approach. Test one cable at a time with the lid off. Follow the [isolated flashing procedure](../README.md#flash-and-test-the-stereo-pair).
 4. Slide in the clear diffuser and white reflector. Seat the eight bullets facing forward in the rack. Pixel 1 is on the right near A14. Route the string through the open back of the hood, lower the rack into the guides and fit the hood. Place the four foam pads at the deck contact points.
@@ -94,7 +96,7 @@ Cut four 6 × 4 hood pads and six 3 × 2 pieces for two three-layer radio stacks
 1. Install the buttons from below the panel and fit their nuts above. From the front, the keys are minus, Assist and plus. Check the lead bends and connect the panel harness.
 2. Center one cast ring over each Ø3.20 microphone port. Place the label and sound port side of the PCB against the ring. M1 sits at rear center, M2 front left and M3 front right. Route the solder rows out the sides. Fit two pads per board and seat the bridge around the capsule. Check each sound path stays open.
 3. Mount the speakers with leads toward the rear. Align the foam seals with the grille fields. Seat the stops and tighten the four corners of each speaker gradually in a diagonal pattern. Confirm the foam contacts the deck continuously at the target 1.60 thickness. Check diaphragm travel.
-4. With the whip off, connect the harnesses, lower the deck vertically over the SMA and check for pinched wiring. Seat the eight perimeter screws evenly. Install the antenna and verify full coupling engagement before radio use. To open, disconnect power and remove the whip and eight screws first.
+4. With the whip off, connect the harnesses, lower the deck vertically over the SMA and check for pinched wiring. Center the SMA in the Ø10.60 opening. The Ø9.30 coupling has 0.65 radial clearance when centered. Play in the guides and PCB holes can use up this gap. If the coupling rubs, reposition the carrier and board before tightening. Seat the eight perimeter screws evenly. Install the antenna and verify full coupling engagement before radio use. To open, disconnect power and remove the whip and eight screws first.
 
 ![Order of the removable deck, panel, hood and tray](exploded.png)
 

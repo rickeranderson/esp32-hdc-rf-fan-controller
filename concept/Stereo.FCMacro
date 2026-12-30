@@ -26,11 +26,13 @@ usb_w = (s3_w-left-right-gap)/2
 amp_w, amp_l, amp_t, amp_pitch = 17.87, 18.87, 1.59, 12.62
 mic_d, mic_t, mic_pitch = 13.95, .98, 45
 rf_w, rf_l, rf_t, rf_pitch, rf_offset = 15.20, 28.12, .96, 6.32+(3.31+3.33)/2, 6.07+(3.31+3.33)/4
-pixel_l, pixel_d, socket = 29.32, 12.56, 11.65
+pixel_l, pixel_d, socket = 29.32, 12.56, 11.85
 groove_start, groove_w, neck, lip = 12.5, 1.62, 11.25, 12.64
-button_d, jack_d = 7.0, 8.0
+button_d, jack_d = 6.90, 7.85
 foam, mic_seal, ear_pad = 1.6, 1.7, 1.035
-bore, depth = 3.18, 7.2
+# Printed M2.5 insert pilots only. Measured PCB and clearance holes are independent.
+bore, depth = 3.38, 7.2
+rf_post_d, rf_depth = 5.60, 7.60  # No washer, so the same screw reaches 0.40 deeper.
 service = []
 V = App.Vector
 X, Y, Z = V(1,0,0), V(0,1,0), V(0,0,1)
@@ -65,8 +67,8 @@ def add(group,name,a,color,export=None,rotation=None):
     return a
 def keep(name,a):
     zones.append((name,a))
-def pilot(x,y,z):
-    return cyl(x,y,z-depth,bore/2,depth+1)
+def pilot(x,y,z,limit=depth):
+    return cyl(x,y,z-limit,bore/2,limit+1)
 def nut(x,y,z,flats,h,hole):
     r=flats/math.sqrt(3)
     pts=[V(x+r*math.cos(i*math.pi/3),y+r*math.sin(i*math.pi/3),z) for i in range(6)]
@@ -167,9 +169,10 @@ sockets=[]
 for y,diam in zip(holes,(3.31,3.33)):
     z=rz-rf_offset
     radio=radio.cut(cyl(face-1,y,z,diam/2,3,X))
-    carrier.append(cyl(59,y,z,2.8,face-59,X))
-    sockets.append(cyl(face-depth,y,z,bore/2,depth+1,X))
-    screw(rf,-z,y,face+rf_t,face,side=True)
+    carrier.append(cyl(59,y,z,rf_post_d/2,face-59,X))
+    sockets.append(cyl(face-rf_depth,y,z,bore/2,rf_depth+1,X))
+    # A 6 mm washer overlaps the SMA solder joints on the back of this PCB.
+    screw(rf,-z,y,face+rf_t,face,washer=False,limit=rf_depth,side=True)
 add(rf,"CC1101",radio,"237bc0")
 add(rf,"RF components",box(face-2,ry-6,36,2,12,8),metal)
 add(rf,"Drop-in carrier",cut(join(*carrier),sockets),slate,"Carrier",(Y,-90))
@@ -431,6 +434,8 @@ for i,(g,n,a,c) in enumerate(parts):
         for m,b in service:
             check(n,a,m,b)
 assert len(mounts)==42, mounts
+assert sum(m[1] for m in mounts)==36
+assert [m for m in mounts if m[0]==rf]==[(rf,False,4,8,7.04)]*2
 print("Fit checks",len(parts),len(service),len(mounts),flush=True)
 # Remove the threaded whip first. Sample the vertical lift until all
 # hanging parts clear the tray, including the speaker backs and plug flange.
@@ -457,13 +462,18 @@ prints["TestSpeaker"]=(cut(box(-23,-51,0,46,102,1.6,4),
     [cyl(0,j*driver_pitch/2,-1,19.35,4) for j in signs]),None)
 prints["TestPixels"]=(cut(box(0,0,0,64,18,1.2,2),
     [cyl(8+16*i,9,-1,d/2,4) for i,d in enumerate([11.45,11.65,11.85,12.05])]),None)
-prints["TestInserts"]=(cut(box(0,0,0,53,12,9,2),
-    [pilot(7,6,9),pilot(7+rf_pitch,6,9)]+
+# Match the raised carrier contacts. The old flat gauge fouled the radio.
+test_xs=(7,7+rf_pitch)
+test_base=2.4
+test_top=test_base+face-60
+gauge=join(box(0,0,0,53,12,test_base,2),box(25,0,0,28,12,9,2),
+           *[cyl(x,6,0,rf_post_d/2,test_top) for x in test_xs])
+prints["TestInserts"]=(cut(gauge,[pilot(x,6,test_top,rf_depth) for x in test_xs]+
     [pilot(33+i*amp_pitch,6,9) for i in (0,1)]),None)
 prints["TestButtons"]=(cut(box(0,0,0,54,18,1.65,2),
-    [cyl(9+18*i,9,-1,d/2,4) for i,d in enumerate((6.85,7,7.15))]),None)
+    [cyl(0,9,-1,1.5,4)]+[cyl(9+18*i,9,-1,d/2,4) for i,d in enumerate((6.85,button_d,6.95))]),None)
 prints["TestJack"]=(cut(box(0,0,0,54,2.6,18),
-    [cyl(9+18*i,-1,9,d/2,5,Y) for i,d in enumerate((7.85,8,8.15))]),None)
+    [cyl(9+18*i,-1,9,d/2,5,Y) for i,d in enumerate((jack_d,8,8.15))]),None)
 
 # Tooling is separate from the installed assembly. All parts in this
 # group are at mould coordinates, before the print rotations are applied.
