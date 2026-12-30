@@ -15,7 +15,7 @@ Control a Home Decorators Collection Britton 52-inch LED fan (box item 1005 823 
 
 ## Dual-S3 stereo prototype
 
-[Parts and dimensions](#stereo-parts-and-dimensions) · [CAD and casting](#stereo-enclosure) · [Wiring](#system-schematic) · [Flash both boards](#flash-and-test-the-stereo-pair) · [Home Assistant](#home-assistant-setup) · [Fan package](#optional-bedroom-fan) · [First tests](#first-tests-and-troubleshooting) · [Bench checks](#hardware-acceptance-checklist)
+[Parts and dimensions](#stereo-parts-and-dimensions) · [CAD and casting](#stereo-enclosure) · [Print settings](#recommended-print-settings) · [Wiring](#system-schematic) · [Flash both boards](#flash-and-test-the-stereo-pair) · [Home Assistant](#home-assistant-setup) · [Fan package](#optional-bedroom-fan) · [First tests](#first-tests-and-troubleshooting) · [Bench checks](#hardware-acceptance-checklist)
 
 ![Stereo enclosure with three microphone ports, three labelled keys, four grille fields and eight concealed pixels](concept/exterior.png)
 
@@ -266,7 +266,7 @@ All dimensions are in **mm**. Ø indicates diameter. The middle column records c
 
 #### Printed parts list
 
-The following are nominal **print-oriented bounding dimensions**. Quantities for production and trial tooling are separate. See the [materials and casting instructions](concept/README.md#casting-the-silicone).
+The following are nominal **print-oriented bounding dimensions**. Quantities for production and trial tooling are separate. See the [print settings](#recommended-print-settings) and [casting instructions](concept/README.md#casting-the-silicone).
 
 | STL or STEP name | Quantity | Dimensions |
 |---|---:|---|
@@ -283,6 +283,69 @@ The following are nominal **print-oriented bounding dimensions**. Quantities for
 | TestButtons / TestJack | 1 each | 54 × 18 × 1.65 / 54 × 2.60 × 18 |
 
 ![Open silicone molds for microphones and feet, both production halves, pins and cast bushings](concept/casting.png)
+
+### Recommended print settings
+
+All 35 STLs sliced successfully in Bambu Studio with these starting settings for a **Bambu Lab P1S, 0.4 mm nozzle and textured PEI plate**. Verify fit on your printer with the [five stereo gauges](concept/README.md#first-prints) or the [original bridge fit strip](#concealed-ws2811-lighting). Part names below match the STL filenames without the extension.
+
+[Stereo parts and gauges](#stereo-enclosure-and-gauges) · [Casting tools and stops](#stereo-casting-tools-and-compression-stops) · [Clear diffusers](#clear-petg-diffuser-settings) · [Original RF bridge parts](#filaments-and-surface-finishes)
+
+- Import in mm at **100% scale**. Keep the supplied orientations except for the [original bridge smooth diffuser](#printing-the-clear-diffuser). Disable auto-orient.
+- Start with **0.20 mm Standard**, Classic walls, inner then outer, **4 walls, 5 top and 5 bottom layers, 25% gyroid**. The molds, pins, stops and diffusers have separate settings below.
+- Use a **0.20 mm first layer at 25 mm/s** for every profile. Align the seam on a hidden edge away from mating surfaces. Leave ironing and Fuzzy Skin off.
+- Start with **zero XY hole and contour compensation**. The stereo pilots already account for the insert fit test. Leave supports and brims off unless listed. All brims are outside only with a **0.10 mm gap**.
+
+| Bambu filament | Nozzle, first / rest (°C) | Bed (°C) | Outer / inner wall (mm/s) | Part fan after ramp | Aux fan |
+|---|---:|---:|---:|---:|---:|
+| PLA Matte Charcoal | 220 / 220 | 55 | 60 / 100 | 100% | 70% |
+| PLA Basic Jade White | 220 / 220 | 55 | 60 / 100 for reflectors, 30 / 50 for molds | 100% | 70% |
+| PETG Basic Black | 245 / 255 | 70 | 45 / 75 normally, 25 / 40 for pins and stops | 20–40% | Off |
+| PETG Translucent Clear | 250 / 245 | 70 | 40 / 50 | 10–30% | Off |
+
+At these bed temperatures, [vent the P1S](https://wiki.bambulab.com/en/general/filament-guide-material-table) by opening the front door or lifting the top glass. With an AMS on top, leave the door ajar. Keep direct drafts off the plate.
+
+#### Stereo enclosure and gauges
+
+Print the gauges first, using the same filament and settings as the mating parts. Center the 244 mm tray and deck **one per plate** and check clearance to the purge line and excluded areas in Preview.
+
+| Stereo STL | Filament | Placement and exceptions |
+|---|---|---|
+| `Tray` | PLA Matte | Floor down, posts up. Check bridges over the jack opening and vents. |
+| `Deck` | PLA Matte | Grille face down, bosses up. Enable supports under the control-panel ledge as described below. |
+| `Controls`, `TestButtons` | PLA Matte | Flat back down, symbols up on the panel. Test the middle Ø6.90 mm hole. |
+| `TestSpeaker` | PLA Matte | Broad face down. Check the ear pattern with a trial bushing and stop. |
+| `TestJack` | PLA Matte | Stand on the 54 × 2.60 mm edge with bores horizontal. Use a **4 mm brim**. Check Ø7.85 mm. |
+| `TestInserts` | PLA Matte | Flat base down, posts up. Repeat in the carrier and mold profiles to verify Ø3.38 mm pilots in each material. |
+| `Carrier` | PETG Basic | Flat back down, radio posts up. Check the SMA solder joints with the screw heads alone. |
+| `Clamp`, `MicBridge` | PETG Basic | Lay flat with screw holes vertical. Keep the microphone opening clear. |
+| `Rack`, `TestPixels` | PETG Basic | Broad face down, holes vertical. Check retention at Ø11.85 mm. |
+| `Hood` | PETG Basic | Solid roof down, side walls up. Keep the cover opaque. |
+| `Reflector` | PLA Basic | Lay flat and leave the white face unpolished. |
+| `DiffuserFrosted` or `Diffuser` | PETG Translucent | Choose one. Both stand on the 144 × 1.60 mm edge. Use the [clear PETG settings](#clear-petg-diffuser-settings). |
+
+**Deck supports only.** Use Normal (auto), Snug, build plate only, 30° threshold and 0.20 mm top Z distance. In Preview, check that the ledge around the removable controls is supported. Block any supports inside the grille slots, microphone ports or screw bores.
+
+#### Stereo casting tools and compression stops
+
+Start from **0.12 mm Fine**. Keep the 0.20 mm first layer and four walls. For the four mold halves and two open molds, change the layer height to **0.10 mm** and use Arachne, outer wall first. Keep supports out of the cavities.
+
+| Stereo STL | Filament | Layer (mm) | Top / bottom layers | Infill | Placement and brim |
+|---|---|---:|---:|---|---|
+| `TrialMouldA`, `TrialMouldB` | PLA Basic | 0.10 | 7 / 5 | 40% gyroid | Flat backs down, split faces up. No brim. |
+| `BushMouldA`, `BushMouldB` | PLA Basic | 0.10 | 7 / 5 | 40% gyroid | Flat backs down, split faces up. **4 mm brim** on each long half. |
+| `MicMould`, `FootMould` | PLA Basic | 0.10 | 7 / 5 | 40% gyroid | Flat backs down, open cavities up. No brim. |
+| `CorePin` | PETG Basic | 0.12 | 5 / 5 | 100% zig-zag | Ø7 mm grip down, shaft vertical. **4 mm brim**. |
+| `Stop` | PETG Basic | 0.12 | 5 / 5 | 100% zig-zag | Ø7.60 mm flange down, sleeve up. No brim. |
+
+Print one pin, one stop and the trial pair before making the full set. Check the Ø4.30 mm pin for a raised seam, the stop for a clear bore and 4.00 mm sleeve length, and the mold for an open Ø1.40 mm gate and Ø0.80 mm vent. [Cast and fit one bushing](concept/README.md#speaker-bushings--15a-silicone) before printing the production halves.
+
+#### Clear PETG diffuser settings
+
+Use these settings for either enclosure. Choose the frosted STL for texture on both faces or the smooth STL for a plain panel.
+
+1. [Dry Bambu PETG Translucent](https://store.bblcdn.com/15a97eb8434c419eb8c9cae9e6bbfc4d.pdf) at **65 °C for 8 hours** in a circulating-air dryer. Stand the panel on its long narrow edge with an **8 mm outer brim**.
+2. Start from **0.16 mm Optimal**. Use Arachne, **2 walls**, 5 top and 3 bottom layers, and 15% cubic infill. Set the first-layer, outer and inner line widths to **0.40 mm**, outer wall acceleration to **1,000 mm/s²** and maximum volumetric speed to **6 mm³/s**.
+3. Check a middle layer in Preview. Two walls from each face should fill the 1.60 mm thickness with **no sparse infill** visible through the panel. Leave the modeled texture intact and place the seam at a short end. Trim the brim flush and test the slide fit before assembly.
 
 ## Bench wiring
 
@@ -410,19 +473,24 @@ The preview shows an optional cyan accent. For a single-color charcoal lid, prin
 
 ### Filaments and surface finishes
 
-| Parts | Bambu filament | Finish |
+For the **original RF bridge**, use the [P1S temperatures, speeds and first-layer settings](#recommended-print-settings). All parts except the diffuser use **0.20 mm layers, 4 walls, 5 top and 5 bottom layers, 25% gyroid**, with supports and brims off.
+
+| Bridge STL | Bambu filament | Placement and finish |
 |---|---|---|
-| Base and lid | PLA Matte Charcoal | Keep the mating surfaces smooth |
-| Reflector | PLA Basic Jade White | Leave as printed to scatter light. Skip foil and polishing. |
-| Diffuser | PETG Translucent Clear | Texture both broad faces as described below |
-| LED rack and fit strip | PETG Basic Black | Use identical settings to test the pressure fit |
-| LED cover, carrier, clamp and bridge | PETG Basic Black suggested | Opaque cover and smooth mechanical interfaces |
+| `base` | PLA Matte Charcoal | Floor down, posts up. Check bridges over the USB opening and retaining lips. |
+| `lid` | PLA Matte Charcoal | Flat side down, raised details up. For the optional cyan accent, swap after 2.40 mm. |
+| `carrier` | PETG Basic Black | Flat back down, radio posts up. |
+| `clamp`, `bridge` | PETG Basic Black | Keep the exported orientation with the feet up. Both retainers are already inverted for printing. |
+| `pixelrack`, `fitstrip` | PETG Basic Black | Broad face down, holes vertical. Print the strip first using the rack settings. |
+| `shade` | PETG Basic Black | Closed roof down, side walls up. Keep the cover opaque. |
+| `reflector` | PLA Basic Jade White | Lay flat. Leave the reflecting face unpolished and skip foil. |
+| `diffuser-frosted` or `diffuser` | PETG Translucent Clear | Use the [clear PETG settings](#clear-petg-diffuser-settings). The frosted STL is upright. **Rotate the smooth STL 90° about X** to stand it on the same long edge. |
 
 ### Printing the clear diffuser
 
 **Choose one diffuser.** The [textured STL](enclosure/diffuser-frosted.stl) stands on its 61 × 1.6 mm edge, 40.3 mm tall. Leave **Fuzzy Skin off** for this file. Both faces already have independent random recesses up to 0.10 mm deep at about 0.30 mm spacing. The outer 3 mm at each end stay smooth for the guides. The 2.0 mm tracks allow 0.2 mm nominal clearance per face.
 
-1. Keep the part upright. Start with 0.16 mm layers, 100% rectilinear infill, a 6 mm brim and ironing off. Check the sliced walls for gaps and confirm the texture survives slicing. Fine details may soften in print.
+1. Use the [upright diffuser settings](#clear-petg-diffuser-settings) with the 8 mm brim. Check the sliced walls for gaps and confirm the texture survives slicing. Fine details may soften in print.
 2. Remove the brim and check the lower edge for flare. Slide the panel into the guides without forcing it. Test the light through the grille at the default 35% brightness before fitting the lid.
 3. To tune the texture in Bambu Studio instead, use the [smooth STL](enclosure/diffuser.stl). Stand it on the long narrow edge. Apply Contour fuzzy skin only to the middle 55 mm with a modifier, leaving 3 mm smooth at each end. Start at 0.10 mm thickness and 0.30 mm point distance. Check both faces in preview.
 
@@ -450,7 +518,7 @@ After fitting the boards and radio harness, slide the diffuser against the front
 
 ![Empty tray with seven brass inserts and raised board supports](enclosure/tray.png)
 
-1. Print one of each required part at 100% in millimetres, including just one diffuser. The carrier prints back down and both retainers print upside down. Use the filament table above. Start with 0.2 mm layers and four walls except for the diffuser. Check bridging over the USB opening and the short retaining lips in your slicer.
+1. Print one of each required part at 100% in millimetres, including just one diffuser. Follow the [bridge print settings and orientations](#filaments-and-surface-finishes).
 2. Check insert fit on a test piece. Heat-set seven **M2.5 brass inserts** flush, five in the empty base and two in the loose carrier and let them cool. All pilot bores are **Ø3.2 × 12 mm**. Use M2.5 machine screws with heads no wider than 5 mm and no taller than 2 mm. The printed clearance holes are Ø2.9 mm.
 3. Connect the leads with pins facing down. With the RF lettering facing you, lower the ESP32 about 3 mm toward the front from its final position and slide it toward the rear under the lips. Check that the buttons and solder joints are clear. Place the clamp over the rear edge with its feet down and seat its single screw against the post.
 4. Lay the carrier flat with the posts up. Seat the radio on the posts, with the header overhanging the heel and the SMA pointing away from the heel. Place the bridge feet on the mounting holes. Tighten both screws evenly, just snug. Confirm the bridge clears the components.

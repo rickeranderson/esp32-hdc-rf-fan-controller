@@ -1,6 +1,6 @@
 # Britton stereo satellite · hardware revision 4
 
-[Assembly](Stereo.FCStd) · [Casting tools](Casting.FCStd) · [STLs and STEPs](Stereo-parts.zip) · [Foam cutting sheet](Foam-templates.pdf) · [Parts and dimensions](../README.md#stereo-parts-and-dimensions) · [Wiring](../README.md#system-schematic)
+[Assembly](Stereo.FCStd) · [Casting tools](Casting.FCStd) · [STLs and STEPs](Stereo-parts.zip) · [Foam cutting sheet](Foam-templates.pdf) · [Parts and dimensions](../README.md#stereo-parts-and-dimensions) · [Print settings](../README.md#recommended-print-settings) · [Wiring](../README.md#system-schematic)
 
 ![Assembled enclosure with front illumination and three keys](exterior.png)
 
@@ -24,13 +24,13 @@ Print one Stop, one CorePin and the TrialMould pair next. Cast a bushing, fit it
 
 ## Printing
 
-Use the [print quantities and bounding dimensions](../README.md#printed-parts-list). Check bed exclusions, purge lines and brim width around the 244 mm parts. The archive uses print orientations. Review bridging and local supports at the jack, deck recesses and control ledge. Keep the acoustic openings, optical tracks and bores clear.
+Use the [P1S settings by part](../README.md#recommended-print-settings) with the [print quantities and bounding dimensions](../README.md#printed-parts-list). Keep the archive orientations. Center each 244 mm part on its own plate and check the bed exclusions and purge line. Keep the acoustic openings, optical tracks and bores clear.
 
-- Print Tray, Deck and Controls in Bambu PLA Matte Charcoal. The deck prints face down. The cyan symbols, stripes and rings are recessed paint fills. Keep paint out of the microphone ports.
+- Print Tray, Deck and Controls in Bambu PLA Matte Charcoal. Check the jack bridge on Tray. Print Deck face down with [support under the control-panel ledge](../README.md#stereo-enclosure-and-gauges). The cyan symbols, stripes and rings are recessed paint fills. Keep paint out of the microphone ports.
 - Use black PETG for Carrier, Clamp, MicBridge, Rack, Hood and Stop. Keep the hood opaque. Print each stop flange down and check the bore and sleeve length.
 - Use Bambu PLA Basic Jade White for Reflector and leave the broad reflecting face smooth.
-- Choose one Diffuser variant in Bambu PETG Translucent Clear. Print upright with a brim, 0.16 layers, solid infill and fuzzy skin off. The frosted STL has texture on both broad faces and smooth ends. The smooth version also has a STEP file.
-- Use a rigid filament for the molds and core pins. Print the split halves on their backs, open tools cavity up and pins grip down. Use fine layers and inspect the seams, core surfaces and small passages before pouring.
+- Choose one Diffuser variant in Bambu PETG Translucent Clear. Use the [upright 0.16 mm profile](../README.md#clear-petg-diffuser-settings) with an 8 mm brim. Check that the walls fill the panel in Preview. The frosted STL has texture on both broad faces and smooth ends. The smooth version also has a STEP file.
+- Follow the [mold, pin and stop settings](../README.md#stereo-casting-tools-and-compression-stops). Print the PLA Basic mold halves and trays cavity up at 0.10 mm. Print the PETG Basic pins grip down and stops flange down at 0.12 mm. Inspect the seams, core surfaces and small passages before pouring.
 
 ## Hardware and screw reach
 
