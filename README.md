@@ -271,6 +271,7 @@ The following are nominal **print-oriented bounding dimensions**. Quantities for
 | STL or STEP name | Quantity | Dimensions |
 |---|---:|---|
 | Tray / Deck / Controls | 1 each | 244 × 148 × 60 / 244 × 148 × 17.80 including bosses / 92 × 50 × 1.65 |
+| [White inlays](#white-inlays) | 1 set of 11 | Four control pieces, four grille stripes and three microphone rings. Use the complete layout or the individual files below. |
 | Carrier / Clamp / MicBridge | 1 / 8 / 3 | 22.20 × 22 × 12.52 / 8.30 × 7.20 × 2.20 / 7.20 × 28.80 × 3.20 |
 | Stop | 8 | Ø7.60 × 5.00 including flange |
 | Rack / Hood / Reflector | 1 each | 118 × 18 × 1.20 / 146 × 42 × 20.80 / 134 × 20 × 1.60 |
@@ -286,19 +287,21 @@ The following are nominal **print-oriented bounding dimensions**. Quantities for
 
 ### Recommended print settings
 
-All 35 STLs sliced successfully in Bambu Studio with these starting settings for a **Bambu Lab P1S, 0.4 mm nozzle and textured PEI plate**. Verify fit on your printer with the [five stereo gauges](concept/README.md#first-prints) or the [original bridge fit strip](#concealed-ws2811-lighting). Part names below match the STL filenames without the extension.
+All 43 STLs sliced successfully in Bambu Studio with these starting settings for a **Bambu Lab P1S and 0.4 mm nozzle**. Use the **Bambu Cool Plate SuperTack for the stereo deck**, smooth PEI for the white inlays and textured PEI for the remaining parts. Verify fit on your printer with the [five stereo gauges](concept/README.md#first-prints) or the [original bridge fit strip](#concealed-ws2811-lighting). Part names below match the STL filenames without the extension.
 
-[Stereo parts and gauges](#stereo-enclosure-and-gauges) · [Casting tools and stops](#stereo-casting-tools-and-compression-stops) · [Clear diffusers](#clear-petg-diffuser-settings) · [Original RF bridge parts](#filaments-and-surface-finishes)
+[Stereo parts and gauges](#stereo-enclosure-and-gauges) · [Deck on SuperTack](#stereo-deck-on-supertack) · [White inlays](#white-inlays) · [Casting tools and stops](#stereo-casting-tools-and-compression-stops) · [Clear diffusers](#clear-petg-diffuser-settings) · [Original RF bridge parts](#filaments-and-surface-finishes)
 
 - Import in mm at **100% scale**. Keep the supplied orientations except for the [original bridge smooth diffuser](#printing-the-clear-diffuser). Disable auto-orient.
-- Start with **0.20 mm Standard**, Classic walls, inner then outer, **4 walls, 5 top and 5 bottom layers, 25% gyroid**. The molds, pins, stops and diffusers have separate settings below.
-- Use a **0.20 mm first layer at 25 mm/s** for every profile. Align the seam on a hidden edge away from mating surfaces. Leave ironing and Fuzzy Skin off.
+- Start with **0.20 mm Standard**, Classic walls, inner then outer, **4 walls, 5 top and 5 bottom layers, 25% gyroid**. The inlays, molds, pins, stops and diffusers have separate settings below.
+- Use a **0.20 mm first layer at 25 mm/s** except for the white inlays. Align the seam on a hidden edge away from mating surfaces. Leave ironing and Fuzzy Skin off.
 - Start with **zero XY hole and contour compensation**. The stereo pilots already account for the insert fit test. Leave supports and brims off unless listed. All brims are outside only with a **0.10 mm gap**.
 
 | Bambu filament | Nozzle, first / rest (°C) | Bed (°C) | Outer / inner wall (mm/s) | Part fan after ramp | Aux fan |
 |---|---:|---:|---:|---:|---:|
-| PLA Matte Charcoal | 220 / 220 | 55 | 60 / 100 | 100% | 70% |
-| PLA Basic Jade White | 220 / 220 | 55 | 60 / 100 for reflectors, 30 / 50 for molds | 100% | 70% |
+| PLA Matte Charcoal · Deck on SuperTack | 220 / 220 | 45 | 60 / 100 | 100% | Off |
+| PLA Matte Charcoal · Other parts on textured PEI | 220 / 220 | 55 | 60 / 100 | 100% | 70% |
+| PLA Basic Jade White · Inlays on smooth PEI | 220 / 220 | 55 | 25 / 30 | 100% | Off |
+| PLA Basic Jade White · Reflectors and molds | 220 / 220 | 55 | 60 / 100 for reflectors, 30 / 50 for molds | 100% | 70% |
 | PETG Basic Black | 245 / 255 | 70 | 45 / 75 normally, 25 / 40 for pins and stops | 20–40% | Off |
 | PETG Translucent Clear | 250 / 245 | 70 | 40 / 50 | 10–30% | Off |
 
@@ -311,8 +314,9 @@ Print the gauges first, using the same filament and settings as the mating parts
 | Stereo STL | Filament | Placement and exceptions |
 |---|---|---|
 | `Tray` | PLA Matte | Floor down, posts up. Check bridges over the jack opening and vents. |
-| `Deck` | PLA Matte | Grille face down, bosses up. Enable supports under the control-panel ledge as described below. |
-| `Controls`, `TestButtons` | PLA Matte | Flat back down, symbols up on the panel. Test the middle Ø6.90 mm hole. |
+| `Deck` | PLA Matte | Grille face down, bosses up. Use the [SuperTack and Hilbert Curve settings](#stereo-deck-on-supertack). |
+| `Controls` | PLA Matte | Flat back down, symbols up. Print one charcoal panel and fit the [white inlays](#white-inlays) separately. |
+| `TestButtons` | PLA Matte | Lay flat. Test the middle Ø6.90 mm hole. |
 | `TestSpeaker` | PLA Matte | Broad face down. Check the ear pattern with a trial bushing and stop. |
 | `TestJack` | PLA Matte | Stand on the 54 × 2.60 mm edge with bores horizontal. Use a **4 mm brim**. Check Ø7.85 mm. |
 | `TestInserts` | PLA Matte | Flat base down, posts up. Repeat in the carrier and mold profiles to verify Ø3.38 mm pilots in each material. |
@@ -323,7 +327,42 @@ Print the gauges first, using the same filament and settings as the mating parts
 | `Reflector` | PLA Basic | Lay flat and leave the white face unpolished. |
 | `DiffuserFrosted` or `Diffuser` | PETG Translucent | Choose one. Both stand on the 144 × 1.60 mm edge. Use the [clear PETG settings](#clear-petg-diffuser-settings). |
 
-**Deck supports only.** Use Normal (auto), Snug, build plate only, 30° threshold and 0.20 mm top Z distance. In Preview, check that the ledge around the removable controls is supported. Block any supports inside the grille slots, microphone ports or screw bores.
+#### Stereo deck on SuperTack
+
+Apply these settings to **`Deck.stl` only**. The visible grille face touches the plate, so choose **Hilbert Curve** under **Bottom surface pattern**. Keep the separate `Controls.stl` panel face up on textured PEI.
+
+| Bambu Studio setting | Deck value |
+|---|---|
+| Plate and filament | Bambu Cool Plate SuperTack, PLA Matte Charcoal. No glue or brim. |
+| Nozzle and bed | 220 °C nozzle and 45 °C bed throughout |
+| Initial layer | 0.20 mm high, **25 mm/s initial layer speed**, **40 mm/s initial layer infill** |
+| Shell and infill | 0.20 mm Standard, 4 walls, 5 top and 5 bottom layers, 25% gyroid |
+| Cooling | Part fan 100% after ramp, **auxiliary fan off**. Leave the P1S door slightly open. |
+| Supports | Normal (auto), Snug, build plate only, 30° threshold, 0.20 mm top Z distance |
+
+In Preview, check the first layer for the Hilbert pattern and the control-panel ledge for support. Block any supports inside the grille slots, microphone ports or screw bores. The P1S test slice estimated **4 h 05 min** and **105 g** of filament.
+
+#### White inlays
+
+**Print one layout in white PLA.** Each makes 11 separate pieces for the existing deck and control panel. The microphone symbol uses a capsule and a U-shaped stand. No filament change or enclosure reprint is needed.
+
+| Layout | Clearance per edge | Bambu Studio project | Plain STL |
+|---|---|---|---|
+| `Inlays` | 0.10 mm, try first | [P1S standard](concept/Inlays-P1S.3mf) | [Standard set](concept/Inlays.stl) |
+| `InlaysLoose` | 0.20 mm, for tight pockets | [P1S loose](concept/InlaysLoose-P1S.3mf) | [Loose set](concept/InlaysLoose.stl) |
+
+![White control symbols, four grille stripes and three microphone rings shown installed and arranged for printing](concept/inlays.png)
+
+Open the 3MF **as a project** and slice it with white PLA selected. For STL imports, keep the layout flat at 100%. Use **0.08 mm Extra Fine**, a **0.16 mm first layer** at 20 mm/s for both walls and infill, Arachne, 2 walls, 0.40 mm line widths, 5 top and bottom layers, 100% infill and 0.05 mm elephant foot compensation. Leave supports, brim and auxiliary fan off. The rings finish at layer 5 and the remaining pieces at layer 6.
+
+| Individual STL and STEP in the [archive](concept/Stereo-parts.zip) | Quantity | Standard dimensions in mm |
+|---|---:|---|
+| `InlayMinus` / `InlayPlus` | 1 each | 7.80 × 1.30 / 7.80 × 7.80, both 0.56 thick |
+| `InlayMicCapsule` / `InlayMicStand` | 1 each | 3.20 × 6.30 / 7.80 × 7.40, both 0.56 thick |
+| `InlayStripe` | 4 | 11.80 × 1.40 × 0.56 |
+| `InlayMicRing` | 3 | Ø8.40 outside, Ø6.20 inside, 0.48 thick |
+
+These are clearance fits for light adhesive retention. [Dry-fit the pieces](concept/README.md#install-the-white-inlays) before gluing. Physical fit depends on the printed recesses. The older cyan renders show the paint-fill option.
 
 #### Stereo casting tools and compression stops
 

@@ -26,7 +26,9 @@ Print one Stop, one CorePin and the TrialMould pair next. Cast a bushing, fit it
 
 Use the [P1S settings by part](../README.md#recommended-print-settings) with the [print quantities and bounding dimensions](../README.md#printed-parts-list). Keep the archive orientations. Center each 244 mm part on its own plate and check the bed exclusions and purge line. Keep the acoustic openings, optical tracks and bores clear.
 
-- Print Tray, Deck and Controls in Bambu PLA Matte Charcoal. Check the jack bridge on Tray. Print Deck face down with [support under the control-panel ledge](../README.md#stereo-enclosure-and-gauges). The cyan symbols, stripes and rings are recessed paint fills. Keep paint out of the microphone ports.
+- Print Tray, Deck and Controls in Bambu PLA Matte Charcoal. Use textured PEI for Tray and Controls. Check the jack bridge on Tray.
+- Print **Deck** grille face down on the **Bambu Cool Plate SuperTack** at 45 °C with the auxiliary fan off. Use **Hilbert Curve** for the bottom surface, 25 mm/s initial layer speed and 40 mm/s initial layer infill. Follow the [deck settings](../README.md#stereo-deck-on-supertack) for support under the control-panel ledge.
+- Print **Controls** as one charcoal panel with the symbols facing up. Print the [11 white inlays](../README.md#white-inlays) separately on smooth PEI. The existing deck and panel accept these parts without modification.
 - Use black PETG for Carrier, Clamp, MicBridge, Rack, Hood and Stop. Keep the hood opaque. Print each stop flange down and check the bore and sleeve length.
 - Use Bambu PLA Basic Jade White for Reflector and leave the broad reflecting face smooth.
 - Choose one Diffuser variant in Bambu PETG Translucent Clear. Use the [upright 0.16 mm profile](../README.md#clear-petg-diffuser-settings) with an 8 mm brim. Check that the walls fill the panel in Preview. The frosted STL has texture on both broad faces and smooth ends. The smooth version also has a STEP file.
@@ -89,6 +91,17 @@ Cut four 6 × 4 hood pads and six 3 × 2 pieces for two three-layer radio stacks
 
 ![Rear jack, ventilation and removable whip](rear.png)
 
+## Install the white inlays
+
+Start with the [standard P1S project](Inlays-P1S.3mf) or [standard STL](Inlays.stl). Each layout produces all 11 pieces in one color. Keep the inlays flat while removing them from the cooled plate. Install before fitting the buttons and microphone boards.
+
+![Locations of all eleven white inlays on the deck and button panel](inlays.png)
+
+1. Clear any support residue or loose strands from the recesses. Dry-fit each piece with tweezers. It should seat with light fingertip pressure. If a piece binds, try its counterpart from the [looser P1S project](InlaysLoose-P1S.3mf) or [looser STL](InlaysLoose.stl). Forcing a thin part can buckle it.
+2. Place the short bar under minus and the cross under plus. Fit the microphone stand with its foot toward the front edge, then fit the capsule in the central recess. Keep the strip of charcoal between the two pieces visible.
+3. Place one long stripe above and below each speaker grille. The symbols and stripes are 0.56 mm thick in 0.60 mm recesses. The three decorative rings are 0.48 mm thick in 0.55 mm recesses. They sit on the exterior. The cast microphone seals still go underneath the deck.
+4. Use a toothpick to transfer a tiny dot of PLA-compatible adhesive to the back of each piece. For the rings, keep adhesive toward the outer edge, away from the Ø3.20 mm sound ports. Seat gently and check all three openings are clear before the adhesive sets. Let it cure before installing electronics.
+
 ## Populate and close the deck
 
 ![Underside of the populated deck with speaker stops, mic bridges and control leads](underside.png)
@@ -102,6 +115,6 @@ Cut four 6 × 4 hood pads and six 3 × 2 pieces for two three-layer radio stacks
 
 ## Regenerate and verify
 
-Run [Stereo.FCMacro](Stereo.FCMacro) in FreeCAD 1.1 in a working copy. It writes both FCStd files and the archive alongside the macro. Hide UnscrewFirst and LiftOffDeck to inspect the tray. Run `python concept/foam_templates.py` with ReportLab installed to recreate the foam PDF. Adjust the template source separately if seal sizes change. The images are separate renders.
+Run [Stereo.FCMacro](Stereo.FCMacro) in FreeCAD 1.1 in a working copy. It writes both FCStd files, the archive and both inlay layout STLs alongside the macro. If you change the inlays, replace the corresponding STL in each Bambu Studio project before slicing. Hide UnscrewFirst and LiftOffDeck to inspect the tray. Run `python concept/foam_templates.py` with ReportLab installed to recreate the foam PDF. Adjust the template source separately if seal sizes change. The images are separate renders.
 
 The macro checks installed solids, modeled cable and antenna clearances, USB plug access, sampled vertical lid removal and exported files. Actual shrinkage, button travel, cable flexibility, acoustic sealing and RF performance require the hardware. Finish with the [bench acceptance list](../README.md#hardware-acceptance-checklist).

@@ -39,6 +39,7 @@ X, Y, Z = V(1,0,0), V(0,1,0), V(0,0,1)
 signs = (-1, 1)
 ink, slate, dark, rubber = "303541", "505c70", "131923", "d68350"
 ice, gold, metal = "3fdce5", "e4ae54", "bdc8d0"
+white = "f4f5ef"
 base, lid, light, rf, elec, sound, controls, aerial = (
     "Tray", "Deck", "Lighting", "Radio", "Electronics", "Acoustics", "Controls", "Antenna")
 parts, prints, zones = [], {}, []
@@ -67,6 +68,29 @@ def add(group,name,a,color,export=None,rotation=None):
     return a
 def keep(name,a):
     zones.append((name,a))
+
+# Separate white prints for the existing recesses. Offset every edge,
+# including the inside of each port ring. Leave space underneath for glue.
+inlay_gaps = {"Inlays": .10, "InlaysLoose": .20}
+inlay_sets = {name: {} for name in inlay_gaps}
+def inlay(group, label, name, pocket):
+    is_ring = name == "InlayMicRing"
+    height = .48 if is_ring else .56
+    face = max((f for f in pocket.Faces if f.BoundBox.ZLength < 1e-6),
+               key=lambda f: f.CenterOfMass.z)
+    for layout, gap in inlay_gaps.items():
+        if is_ring:
+            x, y, z = face.CenterOfMass
+            inner, outer = sorted(e.Curve.Radius for e in face.Edges)
+            piece = ring(x,y,z-height,outer-gap,inner+gap,height)
+        else:
+            piece = face.makeOffset2D(-gap).extrude(V(0,0,-height))
+        assert piece.isValid() and len(piece.Solids)==1, label
+        assert piece.cut(pocket).Volume < 1e-6 and height < pocket.BoundBox.ZLength, label
+        inlay_sets[layout].setdefault(name,piece)
+        if layout == "Inlays":
+            add(group,label,piece,white,name)
+
 def pilot(x,y,z,limit=depth):
     return cyl(x,y,z-limit,bore/2,limit+1)
 def nut(x,y,z,flats,h,hole):
@@ -343,7 +367,8 @@ for sign in signs:
     openings.append(groove)
     for j in signs:
         openings.append(box(x-6,y+j*45-.8,H+T-.6,12,1.6,1,.75))
-        add(lid,"Paint stripe",box(x-6,y+j*45-.8,H+T-.6,12,1.6,.6,.75),ice)
+        inlay(lid,"Grille stripe inlay","InlayStripe",
+              box(x-6,y+j*45-.8,H+T-.6,12,1.6,.6,.75))
 
 # Label/port side against the gasket. X sides open for both solder rows.
 for n,x,y in [(1,C,20+mic_pitch*math.sqrt(3)/2),(2,C-mic_pitch/2,20),(3,C+mic_pitch/2,20)]:
@@ -356,7 +381,7 @@ for n,x,y in [(1,C,20+mic_pitch*math.sqrt(3)/2),(2,C-mic_pitch/2,20),(3,C+mic_pi
     add(sound,"Mic capsule",box(x-1.6,y-2.2,z-1.05,3.2,4.4,1.05),dark)
     add(sound,"Port gasket",ring(x,y,z+mic_t,3.5,1.75,mic_seal),rubber)
     openings.extend([cyl(x,y,H-1,1.6,6),ring(x,y,H+T-.55,4.3,3,1)])
-    add(lid,"Paint ring",ring(x,y,H+T-.55,4.3,3,.55),ice)
+    inlay(lid,"M%d port inlay"%n,"InlayMicRing",ring(x,y,H+T-.55,4.3,3,.55))
     seat=ring(x,y,z-1,9,mic_d/2+.28,H-z+1.5).cut(box(x-11,y-4,z-2,22,8,7))
     bosses.extend(seat.Solids)
     for sign in signs:
@@ -374,6 +399,7 @@ for n,x,y in [(1,C,20+mic_pitch*math.sqrt(3)/2),(2,C-mic_pitch/2,20),(3,C+mic_pi
 # Service insert. Through aperture plus a shallow lip carrying four screws.
 openings.extend([box(C-38,75,H-1,76,46,6,5),box(C-46.3,72.7,H+1.55,92.6,50.6,3,7)])
 panel=box(C-46,73,H+1.55,92,50,T-1.55,6.8)
+symbol_names = {-1: ["Minus"], 0: ["MicCapsule","MicStand"], 1: ["Plus"]}
 for x in (C-42,C+42):
     for y in (80,116):
         bosses.append(cyl(x,y,H-6.7,3.6,8))
@@ -393,7 +419,7 @@ for i in (-1,0,1):
     for j,col in zip(signs,("111822","e35247")):
         add(controls,"Button tail",cyl(x,y+j*1.75,seat-20.59,1.35,12.19),col)
     keep("Button wire bend",box(x-2.7,y-4,seat-20.59,5.4,8,12.19))
-    # Recessed, paint-fillable symbols on the fixed face of the panel.
+    # The microphone capsule and its stand occupy disconnected pockets.
     v,h=88,H+T-.6
     if i:
         marks=[box(x-4,v-.75,h,8,1.5,.6,.65)]
@@ -404,9 +430,10 @@ for i in (-1,0,1):
         marks=[box(x-1.7,v-2,h,3.4,6.5,.6,1.65),
                join(cup,box(x-.6,v-5.9,h,1.2,2.4,.6),box(x-2.6,v-6.25,h,5.2,1.05,.6,.45),
                     *[box(x+j*3.45-.55,v-.1,h,1.1,1.45,.6) for j in signs])]
-    for mark in marks:
+    assert len(symbol_names[i]) == len(marks)
+    for name,mark in zip(symbol_names[i],marks):
         panel=panel.cut(mark)
-        add(controls,"Key marking",mark,ice)
+        inlay(controls,name+" inlay","Inlay"+name,mark)
 add(controls,"Control insert",panel,slate,"Controls")
 add(base,"Lower shell",cut(join(tray,*pads),drains),ink,"Tray")
 add(lid,"Acoustic deck",cut(join(deck,*bosses),openings),"363e4d","Deck",(X,180))
@@ -613,6 +640,24 @@ def frost(folder):
     m=Mesh.Mesh(str(folder/"DiffuserFrosted.stl"))
     assert m.isSolid() and m.countComponents()==1
 
+# One complete set per STL. Space all eleven loose pieces for easy removal.
+def export_inlays(path, pieces):
+    rows = [("InlayStripe",)*4, ("InlayMicRing",)*3,
+            ("InlayMinus","InlayMicCapsule","InlayMicStand","InlayPlus")]
+    shapes = []
+    for row,names in enumerate(rows):
+        for col,name in enumerate(names):
+            shape = pieces[name].copy()
+            b = shape.BoundBox
+            shape.translate(V(16*(col-(len(names)-1)/2)-b.Center.x,
+                              13*row-b.Center.y,-b.ZMin))
+            shapes.append(shape)
+    mesh = MeshPart.meshFromShape(Shape=Part.makeCompound(shapes),LinearDeflection=.01,
+                                  AngularDeflection=.10,Relative=False)
+    mesh.write(str(path))
+    reread = Mesh.Mesh(str(path))
+    assert reread.isSolid() and reread.countComponents()==11, path
+
 # Archive in build orientation. The FCStd keeps assembly coordinates.
 with tempfile.TemporaryDirectory() as tmp:
     folder=Path(tmp)
@@ -633,9 +678,14 @@ with tempfile.TemporaryDirectory() as tmp:
         assert abs(imported.Volume-shape.Volume)<.01,name
         print("Verified",name,flush=True)
     frost(folder)
+    for name,pieces in inlay_sets.items():
+        export_inlays(folder/(name+".stl"),pieces)
     with zipfile.ZipFile(out/"Stereo-parts.zip","w",zipfile.ZIP_DEFLATED) as bundle:
         for f in sorted(folder.iterdir()):
             bundle.write(f,f.name)
+    for name in inlay_sets:
+        path = out/(name+".stl")
+        path.write_bytes((folder/path.name).read_bytes())
 
 
 if App.GuiUp:
