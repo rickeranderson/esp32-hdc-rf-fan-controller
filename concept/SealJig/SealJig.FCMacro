@@ -1,0 +1,199 @@
+"""Britton speaker seal jig. Run in FreeCAD 1.1. Dimensions in mm.
+
+Makes two sizes of open frame, each with two interchangeable templates.
+All parts are saved flat for printing. Change SLOT only after checking the actual
+blade on scrap. Rebuild the Bambu project separately after a geometry edit.
+"""
+import math
+import tempfile
+import zipfile
+from pathlib import Path
+
+import FreeCAD as App
+import Part
+import Mesh
+import MeshPart
+
+out = Path(__file__).resolve().parent
+V = App.Vector
+# Match the fixed-rim seals in Stereo.FCMacro and foam_templates.py.
+RI, RO = 19.35, 21.20
+SLOT = 0.90
+D = 42.0
+FRAME, GUIDE = 1.92, 1.60
+TAPE = 10.0
+PITCH = 36.0
+# Centre the entire quarter, including the low inside corners, across the tape.
+Y0 = D / 2 - (RO + RI / math.sqrt(2)) / 2
+PIN_GAP = 0.225  # radial
+SWEEP = 52.5     # half-angle, including blade runout beyond the 45 degree cuts
+R_MIN, R_MAX = 16.5, 24.0
+Z = -1
+H = 6
+
+
+def block(x, y, w, d, h, z=0, radius=0):
+    body = Part.makeBox(w, d, h, V(x, y, z))
+    if radius:
+        body = body.makeFillet(radius, [e for e in body.Edges if e.BoundBox.ZLength > .01])
+    return body
+
+
+def cylinder(x, y, r, z=Z, h=H):
+    return Part.makeCylinder(r, h, V(x, y, z))
+
+
+def capsule(a, b, r):
+    """Straight slot with round stops at a and b."""
+    x, y = a
+    u, v = b
+    length = math.hypot(u - x, v - y)
+    s = block(x, y - r, length, 2 * r, H, Z)
+    s.rotate(V(x, y, 0), V(0, 0, 1), math.degrees(math.atan2(v - y, u - x)))
+    return s.fuse([cylinder(x, y, r), cylinder(u, v, r)]).removeSplitter()
+
+
+def xy(x, r, angle):
+    t = math.radians(angle)
+    return (x + r * math.sin(t), Y0 + r * math.cos(t))
+
+
+def arc_slot(x, r):
+    """A curved slot with true circular edges and semicircular caps."""
+    half = SLOT / 2
+
+    def point(offset, angle):
+        return V(*xy(x, r + offset, angle), Z)
+
+    def tip(sign):
+        t = math.radians(SWEEP)
+        return point(0, sign * SWEEP) + V(sign * half * math.cos(t), -half * math.sin(t), 0)
+
+    a, b = point(half, -SWEEP), point(half, SWEEP)
+    c, d = point(-half, SWEEP), point(-half, -SWEEP)
+    triples = [(a, point(half, 0), b), (b, tip(1), c),
+               (c, point(-half, 0), d), (d, tip(-1), a)]
+    edges = [Part.Arc(*t).toShape() for t in triples]
+    return Part.Face(Part.Wire(edges)).extrude(V(0, 0, H))
+
+
+def make_frame(length, pins, stations):
+    # The cutting mat is the floor. Local reliefs clear both sets
+    # of blade tips while leaving straight fences along the rest of the tape.
+    body = block(0, 0, length, D, FRAME, radius=4)
+    body = body.cut(block(18.6, (D - TAPE) / 2 - .25, length - 37.2, TAPE + .5, H, Z))
+    for i in range(stations + 1):
+        x = 27 + i * PITCH
+        body = body.cut(block(x - 8.5, 13.6, 17, 5, H, Z, 1.2))
+    for x in (0, length):
+        # Lift either guide from the ends without disturbing the stock.
+        body = body.cut(cylinder(x, D / 2, 5.4))
+    for x, y, r in pins:
+        pin = cylinder(x, y, r, FRAME - .1, 1.86)
+        lead = Part.makeCone(r, r - .48, .48, V(x, y, FRAME + 1.76))
+        body = body.fuse(pin).fuse(lead)
+    return body.removeSplitter()
+
+
+def engraving(letter, x, y):
+    # Recessed block letters avoid a font dependency or loose stencil islands.
+    def poly(points):
+        pts = [V(x + u, y + v, GUIDE - .48) for u, v in points]
+        return Part.Face(Part.makePolygon(pts + [pts[0]])).extrude(V(0, 0, 1))
+
+    if letter == 'A':
+        outer = poly([(-3.6, 0), (-1.1, 8), (1.1, 8), (3.6, 0),
+                      (2.0, 0), (1.5, 1.9), (-1.5, 1.9), (-2.0, 0)])
+        return outer.cut(poly([(-1.1, 3.25), (1.1, 3.25), (0, 6.8)]))
+    outer = poly([(-3, 0), (1.7, 0), (3.2, 1.4), (3.2, 3.2), (2.2, 4.1),
+                  (3, 5), (3, 6.6), (1.6, 8), (-3, 8)])
+    for h in (1.35, 4.65):
+        outer = outer.cut(poly([(-1.5, h), (1.0, h), (1.55, h + .55),
+                                (1.55, h + 1.45), (1, h + 2), (-1.5, h + 2)]))
+    return outer
+
+
+def make_guide(length, pins, letter, slots):
+    body = block(0, 0, length, D, GUIDE, radius=4)
+    for i, (x, y, r) in enumerate(pins):
+        # The right hole floats along X to tolerate longitudinal shrinkage.
+        hole = capsule((x - .6, y), (x + .6, y), r + PIN_GAP) if i else cylinder(x, y, r + PIN_GAP)
+        body = body.cut(hole).cut(engraving(letter, x, 6))
+    return body.cut(slots).removeSplitter()
+
+
+def make_set(stations, prefix):
+    length = 54 + PITCH * stations
+    xs = [45 + i * PITCH for i in range(stations)]
+    pins = [(10, 24, 2.50), (length - 10, 24, 3.00)]
+    frame = make_frame(length, pins, stations)
+    arcs = [arc_slot(x, r) for x in xs for r in (RI, RO)]
+    ends = [capsule(xy(x, R_MIN, a), xy(x, R_MAX, a), SLOT / 2)
+            for x in xs for a in (-45, 45)]
+    guides = [make_guide(length, pins, 'A', arcs), make_guide(length, pins, 'B', ends)]
+    assert .8 <= SLOT <= 1.05 and RO - RI - SLOT >= .79
+    assert pins[0][2] + PIN_GAP < pins[1][2]
+    assert (TAPE - (RO - RI / math.sqrt(2))) / 2 > 1
+    assert not frame.common(block(19, (D - TAPE) / 2, length - 38, TAPE, 2)).Solids
+    for guide, slots in zip(guides, (arcs, ends)):
+        seated = guide.copy()
+        seated.translate(V(0, 0, FRAME))
+        assert seated.common(frame).Volume < .00001
+        for i, slot in enumerate(slots):
+            assert slot.distToShape(frame)[0] > .6, 'Blade path reaches frame'
+            assert all(slot.distToShape(s)[0] > .79 for s in slots[i+1:]), 'Thin web'
+        # Check that all the through slots remain open.
+        assert all(guide.common(slot).Volume < .00001 for slot in slots)
+    for x in xs:
+        for r in (RI, RO):
+            for angle in (-45, 45):
+                p = V(*xy(x, r, angle), GUIDE / 2)
+                for guide in guides:
+                    gap = guide.distToShape(Part.Vertex(p))[0]
+                    assert abs(gap - SLOT / 2) < .0001, 'Off-centre intersection'
+    return [(prefix + 'Frame', frame), (prefix + 'A-Curves', guides[0]),
+            (prefix + 'B-Ends', guides[1])]
+
+
+def export_parts():
+    with tempfile.TemporaryDirectory() as tmp:
+        folder = Path(tmp)
+        for name, shape in parts:
+            assert shape.isValid() and len(shape.Solids) == 1, name
+            stl, step = [folder / (name + ext) for ext in ('.stl', '.step')]
+            shape.exportStep(str(step))
+            recovered = Part.read(str(step))
+            assert recovered.isValid() and len(recovered.Solids) == 1
+            assert abs(recovered.Volume - shape.Volume) < .01
+            mesh = MeshPart.meshFromShape(Shape=shape, LinearDeflection=.008,
+                                          AngularDeflection=.08, Relative=False)
+            mesh.write(str(stl))
+            recovered = Mesh.Mesh(str(stl))
+            assert recovered.isSolid() and recovered.countComponents() == 1, name
+            print(name, 'volume', round(shape.Volume, 3), 'facets', recovered.CountFacets)
+        with zipfile.ZipFile(out / 'SealJig-parts.zip', 'w', zipfile.ZIP_DEFLATED) as z:
+            for f in sorted(folder.iterdir()):
+                z.write(f, f.name)
+
+
+def save_layout():
+    import FreeCADGui as Gui
+    doc = App.newDocument('SealJig')
+    for i, (name, shape) in enumerate(parts):
+        obj = doc.addObject('Part::Feature', 'JigPart')
+        obj.Label = name
+        obj.Shape = shape.copy()
+        obj.Placement = App.Placement(V(208 * (i // 3), (2 - i % 3) * (D + 6), 0), App.Rotation())
+        obj.ViewObject.ShapeColor = [(0.20, .32, .42), (.10, .60, .56), (.98, .65, .23)][i % 3]
+        obj.ViewObject.DisplayMode = 'Shaded'
+        obj.ViewObject.Deviation = .1
+    doc.recompute()
+    Gui.activeDocument().activeView().viewTop()
+    Gui.activeDocument().activeView().fitAll()
+    doc.saveAs(str(out / 'SealJig.FCStd'))
+
+
+parts = make_set(4, '') + make_set(1, 'Trial-')
+export_parts()
+if App.GuiUp:
+    save_layout()

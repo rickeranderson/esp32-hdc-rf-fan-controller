@@ -80,6 +80,8 @@ FootMould makes four Ø13 × 3 discs, about 1.59 mL total. Seat them in the 1 de
 
 ## Cutting the foam
 
+For repeatable speaker seals, the optional [printed cutting jig](SealJig/README.md) holds the tape while you cut the arcs and ends. It uses the same seal dimensions as the paper patterns. Use the foam sheet below for the hood and radio pads with either method.
+
 Print the [foam sheet](Foam-templates.pdf) at **100% or actual size**. Verify the 100 mm line and 20 mm square. Keep the release liner on the 2 × 10 EVA tape while cutting. Make sixteen quarter arcs. Join four arcs per seal with butt joints without stretching, gaps or overlaps. Check the four completed rings against the layout before sticking them onto the fixed rims. Leave the moving faces clear.
 
 Cut four 6 × 4 hood pads and six 3 × 2 pieces for two three-layer radio stacks. The small circular foam patterns are backups only. Use the cast 15A silicone rings in the normal build.
